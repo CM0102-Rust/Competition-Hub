@@ -1,0 +1,161 @@
+# The competition editor, screen by screen
+
+`cm0102-hub-editor.exe` opens beside the game and works on the `central` folder. It never touches your exe or your database. **The files it writes only work in `cm0102-hub.exe` and `cm0102-hub-64.exe`**: the original game does not read them. The game reads the files when a **new career** starts, and the career keeps its rules in the save.
+
+**In short:** open a competition or take one from the catalogue, change it, look at the line at the foot of the window (it says what is wrong), save, start a new career.
+
+- **Everything can be undone**, step by step, until you save.
+- **PT / EN** and the light or dark mode are at the top right.
+- **Red is an error, amber is a warning.** The game also checks every file when it starts and says what it had to put right.
+
+## Home
+
+What your folder has, what you changed, and where to begin.
+
+![home](images/editor/01-home.png)
+
+## The catalogue
+
+1,107 competitions as they are, or were, really played. Look for a country, a tournament or a format. Each one says how it works, when it is played, what is not as in reality, and what changes in your game if you use it. Undo takes it all back.
+
+![catalogue](images/editor/02-catalogue.png)
+
+![catalogue country](images/editor/03-catalogue-country.png)
+
+![catalogue competition](images/editor/04-catalogue-competition.png)
+
+![catalogue brazil](images/editor/05-catalogue-brazil.png)
+
+![catalogue search](images/editor/06-catalogue-search.png)
+
+## New competition and new nation
+
+A competition begins as a copy of another one. A nation begins with the clubs of your database.
+
+![new competition](images/editor/07-new-competition.png)
+
+![new nation](images/editor/08-new-nation.png)
+
+## Sharing
+
+A pack is one file with everything you choose. It names clubs by ID and by name, so it can work in another database too.
+
+![make a pack](images/editor/10-make-a-pack.png)
+
+![import](images/editor/09-import.png)
+
+## Menus
+
+The left side shows the menu as the game draws it. Drag the rows at the right.
+
+![menus](images/editor/11-menus.png)
+
+![menus europe](images/editor/12-menus-europe.png)
+
+![menus england](images/editor/13-menus-england.png)
+
+## A league, tab by tab
+
+Identity, rules, clubs and money, table, calendar, stages, entrants, turnover, changes by year, ready-made options and the file itself.
+
+![league identity](images/editor/14-league-identity.png)
+
+![league rules](images/editor/15-league-rules.png)
+
+![league table](images/editor/16-league-table.png)
+
+![league screen](images/editor/17-league-screen.png)
+
+![league calendar](images/editor/18-league-calendar.png)
+
+![league stages](images/editor/19-league-stages.png)
+
+![league entrants](images/editor/20-league-entrants.png)
+
+![league turnover](images/editor/21-league-turnover.png)
+
+![league years](images/editor/22-league-years.png)
+
+![league presets](images/editor/23-league-presets.png)
+
+![league file](images/editor/24-league-file.png)
+
+## A cup, tab by tab
+
+The stages are drawn as a diagram: drag a place onto another to change who meets whom.
+
+![cup identity](images/editor/25-cup-identity.png)
+
+![cup rules](images/editor/26-cup-rules.png)
+
+![cup table](images/editor/27-cup-table.png)
+
+![cup calendar](images/editor/28-cup-calendar.png)
+
+![cup stages](images/editor/29-cup-stages.png)
+
+![cup entrants](images/editor/30-cup-entrants.png)
+
+![cup presets](images/editor/31-cup-presets.png)
+
+![cup file](images/editor/32-cup-file.png)
+
+## A nation, tab by tab
+
+Season dates, transfer windows and loans, foreigners and bench, cards and bans, awards, menu.
+
+![nation identity](images/editor/33-nation-identity.png)
+
+![nation season](images/editor/34-nation-season.png)
+
+![nation transfers](images/editor/35-nation-transfers.png)
+
+![nation squad](images/editor/36-nation-squad.png)
+
+![nation discipline](images/editor/37-nation-discipline.png)
+
+![nation awards](images/editor/38-nation-awards.png)
+
+![nation menu](images/editor/39-nation-menu.png)
+
+![nation years](images/editor/40-nation-years.png)
+
+![nation presets](images/editor/41-nation-presets.png)
+
+![nation file](images/editor/42-nation-file.png)
+
+## General rules
+
+Cards in matches between nations, groups of nations, registration of players, currencies.
+
+![general discipline](images/editor/43-general-discipline.png)
+
+![general nations](images/editor/44-general-nations.png)
+
+![general money](images/editor/45-general-money.png)
+
+![general menus](images/editor/46-general-menus.png)
+
+![general presets](images/editor/47-general-presets.png)
+
+![general file](images/editor/48-general-file.png)
+
+## Another database
+
+When a database gives competitions other names, this page says what the game took each one for, and lets you correct it.
+
+![database](images/editor/49-database.png)
+
+## Dark mode
+
+The same editor with the moon at the top right.
+
+![dark home](images/editor-dark/01-home.png)
+
+![dark catalogue competition](images/editor-dark/04-catalogue-competition.png)
+
+![dark league screen](images/editor-dark/17-league-screen.png)
+
+![dark league calendar](images/editor-dark/18-league-calendar.png)
+
+![dark cup stages](images/editor-dark/29-cup-stages.png)
