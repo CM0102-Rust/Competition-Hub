@@ -30,11 +30,20 @@ What your folder has, what you changed, and where to begin.
 
 ## New competition and new nation
 
-A competition begins as a copy of another one. A nation begins with the clubs of your database.
+**A new country is one page.** Search for it at the left. In green is what the catalogue has ready; "no file" means that nobody has written the rules of that competition yet. Click the **+** beside the country.
 
-![new competition](images/editor/07-new-competition.png)
+![find a country](images/editor/08-find-a-country.png)
+
+1. **Start from** the ready set of the catalogue, the rules of another country, or zero. The season comes from your database, and you can only choose seasons that have a file.
+2. **Competitions**: untick what you do not want. Clubs, Rules, Calendar and Money open right there. An amber note says when your database has fewer clubs than the competition asks for.
+3. **Rules of the country**: bench, substitutions, foreigners, transfers, cards, awards. The number that goes up and down is one for both sides. Where a play-off or a group decides, each league says how in its stages.
+4. **Use it in my game**, then **Save**, then start a new career with the country chosen. Without Save, nothing reaches the game.
 
 ![new nation](images/editor/08-new-nation.png)
+
+**A new competition** starts as a copy of another one, of any country and of any season that has a file. For a league, say which division it goes under and how many clubs go up and down: the editor links the two.
+
+![new competition](images/editor/07-new-competition.png)
 
 ## Sharing
 

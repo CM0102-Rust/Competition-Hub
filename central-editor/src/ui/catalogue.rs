@@ -96,10 +96,14 @@ fn folders(app: &App) -> impl Iterator<Item = PathBuf> {
 
 impl CataloguePage {
     /// Reads the list, when it was not read yet.
-    fn look(&mut self, app: &App) {
+    pub fn look(&mut self, app: &App) {
         if self.list.is_none() {
             self.list = Some(folders(app).find_map(|f| catalogue::find(&f)).map(|f| Catalogue::read(&f)));
         }
+    }
+
+    pub fn list_mut(&mut self) -> Option<&mut Catalogue> {
+        self.list.as_mut()?.as_mut()
     }
 
     fn open(&mut self, set: usize) -> Option<Rc<Open>> {

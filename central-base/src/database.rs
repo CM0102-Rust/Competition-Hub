@@ -122,7 +122,7 @@ const GIVEN: usize = 2;
 const SHORT: usize = 3;
 
 /// Rows by name (`folded`), by rank.
-#[derive(Default)]
+#[derive(Clone, Default)]
 struct Names([HashMap<String, Vec<usize>>; 4]);
 
 impl Names {
@@ -160,6 +160,7 @@ impl Names {
     }
 }
 
+#[derive(Clone)]
 pub struct Database {
     pub clubs: Vec<Club>,
     pub nations: Vec<Nation>,

@@ -46,7 +46,7 @@ pub enum Status {
     New,
 }
 
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub struct Entry {
     /// What the game plays where the player has no file of his: the original's, or what this database asks for in its place.
     pub original: Option<Json>,
@@ -97,6 +97,7 @@ impl Entry {
     }
 }
 
+#[derive(Clone)]
 pub struct Pack {
     path: PathBuf,
     pub json: Json,
@@ -169,6 +170,7 @@ pub struct Edit {
     pub value: Option<Json>,
 }
 
+#[derive(Clone)]
 struct Step {
     /// Key, before and after.
     files: Vec<(String, Option<Json>, Option<Json>)>,
@@ -178,6 +180,7 @@ struct Step {
     at: Instant,
 }
 
+#[derive(Clone)]
 pub struct Project {
     pub folder: Option<PathBuf>,
     pub db: Option<Database>,

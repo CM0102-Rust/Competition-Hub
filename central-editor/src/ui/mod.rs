@@ -4,6 +4,7 @@
 pub mod capture;
 mod catalogue;
 mod config;
+mod country;
 mod diagram;
 mod entrants;
 mod form;
@@ -23,6 +24,7 @@ use crate::hub::lang::{pick, Lang};
 use crate::hub::schema;
 use crate::hub::validate::{Finding, Level};
 use crate::model::bracket::{bracket, counted};
+use crate::model::country::first_season;
 use crate::model::dates::by_stages;
 use crate::model::exchange;
 use crate::model::links::needed;
@@ -103,7 +105,9 @@ pub struct App {
     waiting: Option<Waiting>,
     closing: bool,
     competition: Option<wizards::CompetitionPage>,
-    nation: Option<wizards::NationPage>,
+    country: country::CountryPage,
+    /// What the catalogue has for the nations and the competitions without a file.
+    ready: side::Ready,
     import: Option<wizards::ImportPage>,
     pack: Option<wizards::PackPage>,
     links: Option<links::LinksPage>,
@@ -139,13 +143,15 @@ impl App {
             Some(_) => egui::ThemePreference::Dark,
             None => config.theme(),
         });
-        let year = config.year;
         let folder = match &capture {
             Some(c) => c.folder.clone(),
             None => config::own_folder().or(config.folder.clone()).filter(|f| f.is_dir()),
         };
+        let project = folder.as_deref().map_or_else(Project::new, Project::open);
+        // the season the careers of this folder start in; without a game, the last one that was shown
+        let year = if project.db.is_some() { first_season(&project) } else { config.year };
         App {
-            project: folder.as_deref().map_or_else(Project::new, Project::open),
+            project,
             lang,
             page: Page::Home,
             year,
@@ -164,7 +170,8 @@ impl App {
             waiting: None,
             closing: false,
             competition: None,
-            nation: None,
+            country: Default::default(),
+            ready: Default::default(),
             import: None,
             pack: None,
             links: None,
@@ -240,9 +247,12 @@ impl App {
             self.say(text, true);
         }
         self.project = p;
+        if self.project.db.is_some() {
+            self.year = first_season(&self.project);
+        }
         (self.listed, self.checked, self.page) = (None, None, Page::Home);
-        (self.competition, self.nation, self.import, self.pack, self.links) = (None, None, None, None, None);
-        (self.menus, self.catalogue) = Default::default();
+        (self.competition, self.import, self.pack, self.links) = (None, None, None, None);
+        (self.menus, self.catalogue, self.country, self.ready) = Default::default();
         self.lists = Lists::default();
         self.config.folder = self.project.folder.clone();
         self.keep_config();
@@ -477,7 +487,7 @@ impl App {
         match page {
             Page::NewCompetition => self.competition = Some(wizards::CompetitionPage::start(self, from.as_deref(), None, None)),
             Page::Pack => self.pack = Some(wizards::PackPage::start(self)),
-            Page::NewNation => self.nation = None,
+            Page::NewNation => self.country = Default::default(),
             _ => {}
         }
         self.page = page;
@@ -571,7 +581,7 @@ impl App {
             ui.set_max_width(ui.available_width().min(WIDEST));
             match self.page {
                 Page::NewCompetition => wizards::competition(self, ui),
-                Page::NewNation => wizards::nation(self, ui),
+                Page::NewNation => country::page(self, ui),
                 Page::Import => wizards::import(self, ui),
                 Page::Pack => wizards::pack(self, ui),
                 Page::Database => links::page(self, ui),
@@ -796,8 +806,19 @@ impl App {
         self.goto = None;
         match page {
             "home" => self.page = Page::Home,
+            // (with a search in the list at the left: "home=mexico")
+            _ if page.starts_with("home=") => {
+                self.page = Page::Home;
+                let title = self.side.look_for(&page["home=".len()..], &self.tree);
+                self.side.focus = title;
+            }
             "new-competition" => self.start(Page::NewCompetition),
             "pack" => self.start(Page::Pack),
+            // (of a country: "new-competition=eng")
+            _ if page.starts_with("new-competition=") => {
+                self.competition = Some(wizards::CompetitionPage::of_nation(self, &page["new-competition=".len()..]));
+                self.page = Page::NewCompetition;
+            }
             _ if page.starts_with("catalogue") => {
                 self.page = Page::Catalogue;
                 let mut catalogue = catalogue::CataloguePage::default();
@@ -817,8 +838,10 @@ impl App {
             _ if page.starts_with("new-nation") => {
                 self.start(Page::NewNation);
                 let name = page.split_once('=').map_or("", |x| x.1);
+                let (name, more) = name.split_once('/').unwrap_or((name, ""));
                 if let Some(id) = self.project.db.as_ref().and_then(|db| db.nation(name)).map(|n| n.id) {
-                    self.nation = Some(wizards::NationPage::start(self, id));
+                    self.country = country::CountryPage::start(id);
+                    self.country.show(more);
                 }
             }
             _ if page.starts_with("import") => {
@@ -866,12 +889,16 @@ impl eframe::App for App {
                 Page::File(k, _) => Some(k.clone()),
                 _ => None,
             };
-            match self.side.show(ui, &self.tree, now.as_deref(), &self.page, self.lang) {
+            let mut catalogue = std::mem::take(&mut self.catalogue);
+            catalogue.look(self);
+            self.ready.look(&self.project, catalogue.list_mut(), &self.side, &self.tree, self.lang);
+            self.catalogue = catalogue;
+            match self.side.show(ui, &self.tree, now.as_deref(), &self.page, &self.ready, self.lang) {
                 Some(side::Asked::Open(k)) => self.open_file(&k),
                 Some(side::Asked::Page(page)) => self.page = page,
                 Some(side::Asked::Turn(k, on)) => self.project.turn(&k, on),
                 Some(side::Asked::NewNation(id)) => {
-                    self.nation = Some(wizards::NationPage::start(self, id));
+                    self.country = country::CountryPage::start(id);
                     self.page = Page::NewNation;
                 }
                 Some(side::Asked::NewCompetition(id, nation)) => {
@@ -1215,7 +1242,7 @@ mod tests {
         let mut app = App::new(&ctx, Some(capture));
         app.read_import(&pack);
         app.capture_page("new-nation=Austria");
-        assert!(app.nation.is_some() && app.import.as_ref().is_some_and(|i| i.import.missing.len() == 4));
+        assert!(app.country.is_chosen() && app.import.as_ref().is_some_and(|i| i.import.missing.len() == 4));
         // a tree of three levels in the menu of England, and one of all the nations in the whole one
         let tree = |text: &str| Json::parse(text).unwrap().arr().to_vec();
         crate::model::menus::set(&mut app.project, "nation:eng", tree(r#"["eng_prm", {"menu": "The other ones, with a rather long name", "items": [{"menu": "Deeper", "items": ["eng_prm", "nope"]}, "-"]}, {"comp": "eng_prm", "hidden": true}]"#), "");

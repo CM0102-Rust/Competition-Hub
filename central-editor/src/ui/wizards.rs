@@ -1,16 +1,17 @@
 //! What is made step by step: a competition, a playable nation, a pack; and an import, with the clubs that were not found.
 
-use super::form::{add_button, flow};
+use super::form::flow;
 use super::picker::{self, Item};
 use super::theme::{self, colors, small};
 use super::{side, App, Page};
 use crate::hub::lang::{pick, Lang};
 use crate::hub::schema::{self, words};
 use crate::model::bracket::counted;
+use crate::model::country::{self, Source};
 use crate::model::exchange::{self, Choice, Import};
-use crate::model::project::{self, Status};
+use crate::model::project::{self, Project, Status};
 use crate::model::tree::word;
-use crate::model::wizard::{self, clubs_of, Division, NewCompetition, NewNation, MAX_DIVISIONS};
+use crate::model::wizard::{self, NewCompetition};
 use eframe::egui::{self, collapsing_header::CollapsingState, Align, DragValue, Id, Layout, RichText, TextEdit, Ui};
 use std::collections::BTreeSet;
 use std::rc::Rc;
@@ -38,25 +39,32 @@ fn buttons(ui: &mut Ui, make: &str, missing: Option<&str>, lang: Lang) -> (bool,
     }).inner
 }
 
-/// The season a new file is made for, the one the calendars show.
-fn season(ui: &mut Ui, year: &mut i32, lang: Lang) {
-    theme::setting(ui, pick(lang, "Season", "Temporada"), pick(lang, "The dates and the rules copied are the ones of this season", "As datas e as regras copiadas são as desta temporada"), |ui| {
-        ui.horizontal(|ui| {
-            ui.add(DragValue::new(year).range(1990..=2100).speed(0.05));
-            ui.label(small(ui, format!("{year}/{:02}", (*year + 1) % 100)));
-        });
-    });
-}
-
 // ------------------------------------------------------------------------------------------------ a competition
 
 pub struct CompetitionPage {
     pub n: NewCompetition,
     /// One the database does not have.
     pub new: bool,
+    /// The season the copied rules are of; `None`: the first there is a file of.
+    of: Option<Source>,
+    /// The project with the competition the rules are copied from as it is in that season.
+    rules: Option<((String, Source, u64), Result<Project, String>)>,
+    /// The league a new division goes under, "" for none; `None`: the last one of the country.
+    above: Option<String>,
+    /// How many clubs go up and down between the two.
+    exchanged: i64,
 }
 
 impl CompetitionPage {
+    /// Another one for a nation of the project.
+    pub fn of_nation(app: &App, nation: &str) -> CompetitionPage {
+        // the lowest division: what is made most is another one under it
+        let all = country::comps_of(&app.project, &format!("nation:{nation}"));
+        let league = |k: &&String| app.project.file(k).is_some_and(|f| f.at("class.type").str() == Some("league"));
+        let first = all.iter().rfind(league).or(all.first()).cloned();
+        CompetitionPage::start(app, first.as_deref(), None, None)
+    }
+
     /// With the rules of `from`, for a competition of the database when one was picked.
     pub fn start(app: &App, from: Option<&str>, comp: Option<i32>, nation: Option<i32>) -> CompetitionPage {
         let p = &app.project;
@@ -76,6 +84,7 @@ impl CompetitionPage {
         CompetitionPage {
             n: NewCompetition { from, nation, confederation, comp, name: String::new(), short: String::new(), abbreviation: String::new(), reputation: 10 },
             new: comp.is_none(),
+            of: None, rules: None, above: None, exchanged: 2,
         }
     }
 }
@@ -88,9 +97,11 @@ pub fn competition(app: &mut App, ui: &mut Ui) {
         None => CompetitionPage::start(app, None, None, None),
     };
     heading(ui, t("New competition", "Competição nova"), t("It starts with the rules, the calendar and the stages of another one; everything can be changed after.", "Ela começa com as regras, o calendário e as fases de outra; tudo pode ser mudado depois."));
-    let (mut made, mut gave_up, mut year) = (None, false, app.year);
+    let (mut made, mut gave_up) = (None, false);
+    let mut catalogue = std::mem::take(&mut app.catalogue);
+    catalogue.look(app);
     theme::card(ui, |ui| {
-        let (p, lists) = (&app.project, &app.lists);
+        let (p, lists, year) = (&app.project, &app.lists, app.year);
         let place = match w.n.confederation.as_deref() {
             None => t("The nation of its clubs, or the confederation", "O país dos clubes dela, ou a confederação"),
             Some("fifa" | "caf") => t("Every career plays it", "Toda carreira a joga"),
@@ -151,16 +162,76 @@ pub fn competition(app: &mut App, ui: &mut Ui) {
             }
         });
         theme::setting(ui, t("Rules copied from", "Regras copiadas de"), t("The competition most like it", "A competição mais parecida"), |ui| {
-            let shown = if w.n.from.is_empty() { t("Choose", "Escolher").to_string() } else { p.name(&w.n.from) };
-            if let Some(x) = picker::picker(ui, Id::new("new competition from"), shown, 300.0, lang, || lists.comps.clone()) {
-                w.n.from = x.value;
+            let c = catalogue.list_mut();
+            let of_it = c.as_deref().and_then(|c| c.comps.iter().find(|x| x.id == w.n.from)).map(|x| x.name.clone());
+            let shown = if w.n.from.is_empty() { t("Choose", "Escolher").to_string() } else if p.file(&w.n.from).is_some() { p.name(&w.n.from) } else { of_it.unwrap_or(w.n.from.clone()) };
+            // the ones of the project, and then the others the catalogue has
+            let items = || {
+                let mut all = lists.comps.to_vec();
+                let mut seen: BTreeSet<&str> = BTreeSet::new();
+                if let Some(c) = c.as_deref() {
+                    let others = c.comps.iter().filter(|x| p.file(&x.id).is_none() && seen.insert(&x.id));
+                    all.extend(others.map(|x| Item::new(x.id.as_str(), x.name.as_str(), format!("{}, {}", c.places[c.sets[x.set].place].name[lang as usize], t("catalogue", "catálogo")))));
+                }
+                Rc::new(all)
+            };
+            if let Some(x) = picker::picker(ui, Id::new("new competition from"), shown, 300.0, lang, items) {
+                (w.n.from, w.of) = (x.value, None);
             }
         });
-        season(ui, &mut year, lang);
+        // only the seasons there is a file of
+        let seasons = country::seasons_of(catalogue.list_mut().as_deref(), p, &w.n.from, lang);
+        let of = w.of.filter(|of| seasons.iter().any(|s| s.0 == *of)).or(seasons.first().map(|s| s.0)).unwrap_or(Source::Game);
+        if !seasons.is_empty() {
+            theme::setting(ui, t("Season of the rules", "Temporada das regras"), t("The ones there is a file of", "As que têm arquivo"), |ui| {
+                let shown = seasons.iter().find(|s| s.0 == of).map_or(String::new(), |s| s.1.clone());
+                let items = || Rc::new(seasons.iter().enumerate().map(|(i, s)| Item::new(i.to_string(), s.1.as_str(), "")).collect());
+                if let Some(s) = picker::picker(ui, Id::new("season of the new competition"), shown, 300.0, lang, items).and_then(|x| seasons.get(x.value.parse::<usize>().ok()?)) {
+                    w.of = Some(s.0);
+                }
+            });
+        }
+        let now = (w.n.from.clone(), of, p.revision);
+        if w.rules.as_ref().is_none_or(|r| r.0 != now) {
+            w.rules = Some((now, country::with_comp(p, catalogue.list_mut(), &w.n.from, of)));
+        }
+        let rules = w.rules.as_ref().map(|r| &r.1);
+        // a league of a country goes under another one
+        let league = rules.and_then(|r| r.as_ref().ok()?.file(&w.n.from)).is_some_and(|f| f.at("class.type").str() == Some("league"));
+        let under = match &w.n.nation {
+            Some(n) if league && !n.is_empty() => country::bottoms(p, &format!("nation:{n}")),
+            _ => Vec::new(),
+        };
+        let above = w.above.clone().filter(|a| a.is_empty() || under.contains(a)).or(under.first().cloned()).filter(|a| !a.is_empty());
+        if !under.is_empty() {
+            let help = t("Under it, clubs go up and down every year. Alone, nobody does", "Abaixo dela, clubes sobem e caem todo ano. Solta, ninguém sobe nem cai");
+            theme::setting(ui, t("Where it goes", "Onde ela entra"), help, |ui| {
+                let alone = t("Alone", "Solta");
+                let name = |k: &str| format!("{} {}", t("Under", "Abaixo de"), p.name(k));
+                let items = || Rc::new(under.iter().map(|k| Item::new(k.as_str(), name(k), "")).chain([Item::new("", alone, "")]).collect());
+                if let Some(x) = picker::picker(ui, Id::new("the league above"), above.as_deref().map_or(alone.to_string(), name), 300.0, lang, items) {
+                    w.above = Some(x.value);
+                }
+                if above.is_some() {
+                    ui.horizontal(|ui| {
+                        ui.add(DragValue::new(&mut w.exchanged).range(1..=8).speed(0.03));
+                        ui.label(small(ui, t("go up and down", "sobem e caem")));
+                    });
+                }
+            });
+        }
         let result = match w.n.nation.as_deref() {
             Some("") => Err(t("choose the nation or the confederation", "escolha o país ou a confederação").to_string()),
             _ if !w.new && w.n.comp.is_none() => Err(t("choose the competition", "escolha a competição").to_string()),
-            _ => wizard::competition(p, &w.n, year, lang),
+            _ => match rules {
+                Some(Ok(r)) => wizard::competition(r, &w.n, year, lang).map(|mut files| {
+                    if let Some(above) = &above {
+                        country::connect(p, &mut files, above, w.exchanged);
+                    }
+                    files
+                }),
+                _ => Err(t("choose the competition whose rules are copied", "escolha a competição de onde vêm as regras").to_string()),
+            },
         };
         if let Ok(files) = &result {
             ui.label(small(ui, format!("{} central\\{}", t("It will be saved in", "Vai ser gravada em"), p.path_of(&files[0].0))));
@@ -170,7 +241,7 @@ pub fn competition(app: &mut App, ui: &mut Ui) {
         gave_up = cancel;
         made = result.ok().filter(|_| create);
     });
-    app.set_year(year);
+    app.catalogue = catalogue;
     match made {
         Some(files) => {
             let key = files[0].0.clone();
@@ -179,177 +250,6 @@ pub fn competition(app: &mut App, ui: &mut Ui) {
         }
         None if gave_up => app.page = Page::Home,
         None => app.competition = Some(w),
-    }
-}
-
-// ------------------------------------------------------------------------------------------------ a nation
-
-pub struct NationPage {
-    pub n: NewNation,
-    each: usize,
-}
-
-impl NationPage {
-    pub fn start(app: &App, nation: i32) -> NationPage {
-        let n = NewNation::propose(&app.project, nation, app.year);
-        let each = n.divisions.first().map_or(12, |d| d.clubs.len()).max(4);
-        NationPage { n, each }
-    }
-}
-
-/// Which competition of the database a division or a cup is, or its new name.
-fn which(ui: &mut Ui, app: &App, nation: i32, d: &mut Division, id: Id) {
-    let lang = app.lang;
-    let t = |en, pt| pick(lang, en, pt);
-    let Some(db) = &app.project.db else { return };
-    let shown = d.comp.and_then(|c| db.comps.iter().find(|x| x.id == c)).map_or(t("A new one", "Uma nova").to_string(), |c| c.name.clone());
-    let items = || {
-        let mut comps: Vec<_> = db.comps.iter().filter(|c| c.nation == nation && !c.name.is_empty()).collect();
-        comps.sort_by_key(|c| -c.reputation);
-        Rc::new(std::iter::once(Item::new("", t("A new one", "Uma nova"), "")).chain(comps.iter().map(|c| Item::new(c.id.to_string(), c.name.as_str(), t("of the database", "da base")))).collect())
-    };
-    ui.horizontal(|ui| {
-        if let Some(x) = picker::picker(ui, id, shown, 260.0, lang, items) {
-            d.comp = x.value.parse().ok();
-            if d.comp.is_some() {
-                d.name = x.name;
-            }
-        }
-        if d.comp.is_none() {
-            field(ui, &mut d.name, t("Name", "Nome"), 240.0);
-        }
-    });
-}
-
-pub fn nation(app: &mut App, ui: &mut Ui) {
-    let lang = app.lang;
-    let t = |en, pt| pick(lang, en, pt);
-    let mut w = app.nation.take();
-    heading(ui, t("New playable nation", "País jogável novo"), t("The game sets its competitions up from the clubs of the database, whatever division they are in.", "O jogo monta as competições dele com os clubes da base, estejam na divisão que estiverem."));
-    let (mut made, mut gave_up, mut year) = (None, false, app.year);
-    let mut start = None;
-    theme::card(ui, |ui| {
-        let p = &app.project;
-        let Some(db) = &p.db else {
-            ui.label(t("Open the game's folder first: the nations and their clubs come from its database.", "Abra antes a pasta do jogo: os países e os clubes vêm da base dela."));
-            return;
-        };
-        theme::setting(ui, t("Nation", "País"), t("One without a file yet", "Um que ainda não tem arquivo"), |ui| {
-            let taken: BTreeSet<i32> = p.files().filter(|(k, _)| k.starts_with("nation:")).filter_map(|(k, _)| p.nation_id(k)).collect();
-            let items = || {
-                let mut count = std::collections::HashMap::new();
-                project::clubs(db).for_each(|c| *count.entry(c.nation).or_insert(0i64) += 1);
-                let mut free: Vec<_> = db.nations.iter().filter(|n| !n.name.is_empty() && !taken.contains(&n.id)).collect();
-                free.sort_by_key(|n| crate::model::tree::fold(&n.name));
-                Rc::new(free.iter().map(|n| Item::new(n.id.to_string(), n.name.as_str(), counted(*count.get(&n.id).unwrap_or(&0), t("club", "clube"), t("clubs", "clubes")))).collect())
-            };
-            let shown = w.as_ref().and_then(|w| db.nations.iter().find(|n| n.id == w.n.nation)).map_or(t("Choose the nation", "Escolher o país"), |n| n.name.as_str()).to_string();
-            if let Some(x) = picker::picker(ui, Id::new("new nation"), shown, 300.0, lang, items) {
-                start = x.value.parse().ok();
-            }
-        });
-        let Some(w) = &mut w else { return };
-        theme::setting(ui, t("Rules copied from", "Regras copiadas de"), t("Season, windows, squad, discipline and the way the leagues are played", "Temporada, janelas, elenco, disciplina e o jeito de jogar as ligas"), |ui| {
-            let shown = p.name(&w.n.rules);
-            if let Some(x) = picker::picker(ui, Id::new("new nation rules"), shown, 300.0, lang, || app.lists.nations.clone()) {
-                w.n.rules = format!("nation:{}", x.value);
-            }
-        });
-        season(ui, &mut year, lang);
-        theme::setting(ui, t("Divisions", "Divisões"), t("Clubs that go up and down between two of them", "Clubes que sobem e caem entre duas delas"), |ui| {
-            ui.horizontal(|ui| {
-                let mut count = w.n.divisions.len();
-                if ui.add(DragValue::new(&mut count).range(1..=MAX_DIVISIONS).speed(0.03)).changed() {
-                    w.n.resize(p, count);
-                }
-                ui.label(small(ui, t("divisions", "divisões")));
-                ui.add_space(10.0);
-                ui.add(DragValue::new(&mut w.n.exchanged).range(0..=8).speed(0.03));
-                ui.label(small(ui, t("go up and down", "sobem e caem")));
-            });
-            ui.horizontal(|ui| {
-                if ui.button(t("Fill by reputation", "Preencher pela reputação")).on_hover_text(t("The most reputed clubs of the nation, from the first division down", "Os clubes de mais reputação do país, da primeira divisão para baixo")).clicked() {
-                    w.n.by_reputation(p, w.each);
-                }
-                ui.add(DragValue::new(&mut w.each).range(4..=32).speed(0.05));
-                ui.label(small(ui, t("clubs in each", "clubes em cada")));
-            });
-        });
-    });
-    if let Some(w) = &mut w {
-        let p = &app.project;
-        let db = p.db.as_ref();
-        let clubs = db.map(|db| clubs_of(db, w.n.nation)).unwrap_or_default();
-        for i in 0..w.n.divisions.len() {
-            let placed: BTreeSet<i32> = w.n.divisions.iter().flat_map(|d| d.clubs.iter().copied()).collect();
-            theme::card(ui, |ui| {
-                let d = &mut w.n.divisions[i];
-                ui.horizontal(|ui| {
-                    ui.label(theme::title(format!("{} {}", t("Division", "Divisão"), i + 1), 17.0));
-                    ui.label(small(ui, counted(d.clubs.len() as i64, t("club", "clube"), t("clubs", "clubes"))));
-                });
-                which(ui, app, w.n.nation, d, Id::new(("division", i)));
-                ui.add_space(4.0);
-                let mut out = None;
-                flow(ui, d.clubs.len(), 210.0, |ui, k| {
-                    ui.horizontal(|ui| {
-                        ui.spacing_mut().item_spacing.x = 2.0;
-                        if theme::mini(ui, "✖", t("Take out", "Tirar"), 20.0, None).clicked() {
-                            out = Some(k);
-                        }
-                        let name = clubs.iter().find(|c| c.id == d.clubs[k]).map_or("?", |c| c.name.as_str());
-                        ui.add(egui::Label::new(RichText::new(name).size(14.0)).truncate());
-                    });
-                });
-                if let Some(k) = out {
-                    d.clubs.remove(k);
-                }
-                let r = add_button(ui, t("Club", "Clube"));
-                let items = || Rc::new(clubs.iter().filter(|c| !placed.contains(&c.id)).map(|c| Item::new(c.id.to_string(), c.name.as_str(), format!("{} {}", t("reputation", "reputação"), c.reputation))).collect());
-                if let Some(id) = picker::open(ui, Id::new(("division club", i)), &r, lang, true, items).and_then(|x| x.value.parse().ok()) {
-                    d.clubs.push(id);
-                }
-            });
-        }
-        theme::card(ui, |ui| {
-            let mut on = w.n.cup.is_some();
-            ui.horizontal(|ui| {
-                ui.label(theme::title(t("Cup", "Copa"), 17.0));
-                if theme::switch(ui, on, true).clicked() {
-                    on = !on;
-                    w.n.cup = on.then(|| NewNation::propose(p, w.n.nation, year).cup.unwrap_or_default());
-                }
-                let from = wizard::cup_of(p, &w.n.rules).map_or(String::new(), |k| format!("; {} {}", t("the rules of", "com as regras de"), p.name(k)));
-                ui.label(small(ui, format!("{}{from}", t("knockout, with every club of the divisions", "mata-mata, com todos os clubes das divisões"))));
-            });
-            if let Some(cup) = &mut w.n.cup {
-                which(ui, app, w.n.nation, cup, Id::new("cup"));
-            }
-        });
-        theme::card(ui, |ui| {
-            let result = wizard::nation(p, &w.n, year, lang);
-            if let Ok(files) = &result {
-                let names: Vec<String> = files.iter().map(|f| p.path_of(&f.0)).collect();
-                ui.label(small(ui, format!("{}: {}", t("Files", "Arquivos"), names.join(", "))));
-                ui.add_space(4.0);
-            }
-            let (create, cancel) = buttons(ui, t("Make the nation", "Criar o país"), result.as_ref().err().map(String::as_str), lang);
-            gave_up = cancel;
-            made = result.ok().filter(|_| create);
-        });
-    }
-    app.set_year(year);
-    if let Some(id) = start {
-        w = Some(NationPage::start(app, id));
-    }
-    match made {
-        Some(files) => {
-            let first = files.iter().map(|f| f.0.clone()).find(|k| k.starts_with("nation:"));
-            app.project.change(files.into_iter().map(|(k, f)| (k, Some(f))).collect(), None, "");
-            app.open_file(&first.unwrap_or_default());
-        }
-        None if gave_up => app.page = Page::Home,
-        None => app.nation = w,
     }
 }
 

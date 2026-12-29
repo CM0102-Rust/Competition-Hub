@@ -417,10 +417,16 @@ pub(crate) unsafe fn began(this: u32, rounds: u32, league: bool) -> u8 {
 /// The day and the month (from 1) the new edition is set up on, when it is not the nation's turnover: `dates.setup`, or the
 /// day of its draw (`dates.draw`), which the screen of the competition tells from the other one on.
 pub(crate) fn own_day(play: &Play) -> Option<(u32, u32)> {
-    if play.is_division() {
+    if of_the_nation(play) {
         return None; // the turnover of its ladder is its own
     }
     day_of(play.value("dates.draw")).or_else(|| day_of(play.value("dates.setup")))
+}
+
+/// Whether the season of a competition turns over with its nation, whatever its `dates.setup`: a league always, and what is a level of a
+/// ladder. (The editor wrote in new leagues the first day of the nation's season, which in some nations comes after the first round.)
+fn of_the_nation(play: &Play) -> bool {
+    play.is_division() || play.file.at("class.type").str() == Some("league")
 }
 
 /// The day and the month (from 1) of a date of a file.
@@ -436,7 +442,7 @@ pub(crate) unsafe fn waits_for_draw(this: u32, play: &Play) -> bool {
     }
     let league = League(this).comp_type() == comp_type::LEAGUE;
     let rounds = if league { League(this).round_dates() } else if Cup(this).season_set_up() != 0 { Cup(this).round_table() } else { 0 };
-    let since = day_of(play.value("dates.setup")).map_or_else(|| last_turnover(League(this).competition(), G_CURRENT_DATE), |day| last_own_day(day, G_CURRENT_DATE));
+    let since = day_of(play.value("dates.setup")).filter(|_| !of_the_nation(play)).map_or_else(|| last_turnover(League(this).competition(), G_CURRENT_DATE), |day| last_own_day(day, G_CURRENT_DATE));
     first_match(this, rounds, league).is_some_and(|first| first < since)
 }
 

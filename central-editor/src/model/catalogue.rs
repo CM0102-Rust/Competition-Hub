@@ -64,6 +64,8 @@ pub struct Set {
     pub label: Said,
     pub era: String,
     pub about: Said,
+    /// Whether it has the rules of the country.
+    pub nation: bool,
     /// The competitions that are not played with it.
     off: Vec<String>,
     pub comps: Range<usize>,
@@ -73,6 +75,8 @@ pub struct Place {
     pub name: Said,
     /// A country; else a confederation, the world or the national teams.
     pub country: bool,
+    /// The names a database may give the country, by the newest file of it.
+    pub nation: Option<Vec<String>>,
     /// The newest first.
     pub sets: Vec<usize>,
     order: usize,
@@ -218,7 +222,7 @@ pub fn find(folder: &Path) -> Option<PathBuf> {
 struct Found {
     place: String,
     eras: Vec<(String, Vec<String>, Json)>,
-    db: Option<String>,
+    db: Option<Vec<String>>,
 }
 
 fn look(folder: &Path, place: &str) -> Found {
@@ -228,7 +232,7 @@ fn look(folder: &Path, place: &str) -> Found {
         (!names.is_empty()).then(|| (era, names, read_file(&at.join(SET)).unwrap_or(Json::Null)))
     }).collect();
     let newest = eras.iter().rev().find_map(|(era, names, _)| Some(folder.join(place).join(era).join(names.iter().find(|n| n.starts_with("nation_"))?)));
-    let db = newest.and_then(|n| read_file(&n).ok()).and_then(|f| f.at("identity.db").str().map(str::to_string));
+    let db = newest.and_then(|n| read_file(&n).ok()).map(|f| names(&f).map(str::to_string).collect::<Vec<_>>()).filter(|n| !n.is_empty());
     Found { place: place.to_string(), eras, db }
 }
 
@@ -274,9 +278,10 @@ impl Catalogue {
                 }
                 let era = says.get("era").str().filter(|t| !t.is_empty()).unwrap_or(&era).to_string();
                 let label = Some(both(says.get("label"))).filter(|l| l.iter().any(|t| !t.is_empty())).unwrap_or_else(|| [0, 1].map(|_| format!("{place} {era}")));
+                let nation = names.iter().any(|n| n.starts_with("nation_"));
                 let off = says.get("inactive").arr().iter().filter_map(|i| i.str().map(str::to_string)).collect();
                 let year = id.split('/').nth(1).and_then(|y| y.parse().ok()).unwrap_or(0);
-                out.sets.push(Set { id, place: out.places.len(), year, label, era, about: both(says.get("about")), off, comps: first..out.comps.len() });
+                out.sets.push(Set { id, place: out.places.len(), year, label, era, about: both(says.get("about")), nation, off, comps: first..out.comps.len() });
             }
             let mut sets: Vec<usize> = (0..out.sets.len()).filter(|s| out.sets[*s].place == out.places.len()).collect();
             sets.sort_by_key(|s| std::cmp::Reverse(out.sets[*s].year));
@@ -288,10 +293,10 @@ impl Catalogue {
                     // the name of the set without its era; in English, the one the nation has in the databases
                     None => {
                         let [en, pt] = newest.label.clone().map(|l| l.trim_end_matches(newest.era.as_str()).trim().to_string());
-                        [db.filter(|_| en == pt).unwrap_or(en), pt]
+                        [db.as_ref().and_then(|n| n.first().cloned()).filter(|_| en == pt).unwrap_or(en), pt]
                     }
                 };
-                out.places.push(Place { name, country: order == 99, sets, order });
+                out.places.push(Place { name, country: order == 99, nation: db, sets, order });
             }
         }
         for c in &mut out.comps {

@@ -53,6 +53,7 @@ const BETWEEN_NATIONS: [(&str, &str, bool, &[&str]); 19] = [
 ];
 
 /// What was made for a database.
+#[derive(Clone)]
 pub struct Fitted {
     /// The pack; `Null` for a database that needs none.
     pub pack: Json,

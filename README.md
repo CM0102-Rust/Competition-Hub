@@ -71,13 +71,11 @@ Drag the rows of the Competitions menu, put them in submenus, rename or hide the
 
 ## New playable nations
 
-Choose the country, how many divisions, how many clubs go up and down, and the nation whose rules it starts from. The editor fills the divisions with the clubs in your database, by reputation, and makes a cup.
+Click the **+** beside the country. Start from the ready set of the catalogue, from the rules of another country, or from zero, with the clubs of your database. Everything is on [one page](docs/COMPETITION_EDITOR.md#new-competition-and-new-nation): competitions, clubs, calendar, money and the rules of the country.
 
-| Romania: divisions made from nothing | Switzerland: divisions the database already names |
-|---|---|
-| ![Romania](docs/images/nation-romania.png) | ![Switzerland](docs/images/nation-switzerland.png) |
+![Romania, from the catalogue](docs/images/editor/08-new-nation.png)
 
-Or take the country ready-made from the catalogue, with its real format. This is the newest part and the one that most needs testing: a small nation may lack clubs or players for the format you choose.
+This is the newest part and the one that most needs testing: a small nation may lack clubs or players for the format you choose.
 
 ## The calendar: generate it, then adjust it
 

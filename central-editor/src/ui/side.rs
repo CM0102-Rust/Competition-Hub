@@ -3,10 +3,13 @@
 use super::theme::{self, colors, small};
 use super::Page;
 use crate::hub::lang::{pick, Lang};
-use crate::model::project::Status;
+use crate::model::catalogue::Catalogue;
+use crate::model::country::sets_of;
+use crate::model::project::{Project, Status};
 use crate::model::tree::{fold, Branch, Group, Row};
 use eframe::egui::{self, Align, Color32, FontId, Id, Layout, RichText, Sense, TextEdit, Ui, Vec2};
-use std::collections::BTreeSet;
+use crate::hub::pack::names;
+use std::collections::{BTreeSet, HashMap};
 
 #[derive(Clone, Copy, PartialEq, Default)]
 enum Filter {
@@ -28,6 +31,53 @@ pub struct Side {
     pub focus: bool,
 }
 
+/// What the catalogue has for what the game does not set up: the seasons of each nation, and the one of each competition of the
+/// database. The files of a nation are read when it is open in the list.
+#[derive(Default)]
+pub struct Ready {
+    /// The folder and the language they were read of.
+    of: Option<(u64, Lang)>,
+    nations: HashMap<i32, String>,
+    comps: HashMap<i32, String>,
+    read: BTreeSet<i32>,
+}
+
+impl Ready {
+    pub fn look(&mut self, p: &Project, c: Option<&mut Catalogue>, side: &Side, tree: &[Branch], lang: Lang) {
+        let (Some(c), Some(db)) = (c, &p.db) else { return };
+        if self.of != Some((c.stamp, lang)) {
+            *self = Ready { of: Some((c.stamp, lang)), ..Ready::default() };
+            for b in tree.iter().filter(|b| b.group == Group::Others) {
+                let Some(id) = b.nation_id else { continue };
+                let sets = sets_of(c, p, id);
+                if !sets.is_empty() {
+                    self.nations.insert(id, sets.iter().map(|s| c.era(*s, lang)).collect::<Vec<_>>().join(", "));
+                }
+            }
+        }
+        let looking = !side.search.trim().is_empty();
+        for b in tree.iter().filter(|b| b.group != Group::International && b.rows.iter().any(|r| r.key.is_none())) {
+            let Some(id) = b.nation_id.filter(|id| !self.read.contains(id)) else { continue };
+            if !side.open.contains(&b.title) && !(looking && fold(&b.title).contains(&fold(side.search.trim()))) {
+                continue;
+            }
+            self.read.insert(id);
+            for set in sets_of(c, p, id) {
+                let open = c.open(set);
+                for f in open.files.iter().filter(|(k, _)| !k.starts_with("nation:")).map(|x| x.1) {
+                    if let Some(row) = db.comp(names(f)) {
+                        self.comps.entry(row.id).or_insert_with(|| c.era(set, lang));
+                    }
+                }
+            }
+        }
+    }
+
+    pub fn of_nation(&self, id: i32) -> Option<&str> {
+        self.nations.get(&id).map(String::as_str)
+    }
+}
+
 pub enum Asked {
     Open(String),
     /// One of the pages that are of no file.
@@ -47,6 +97,13 @@ enum Line<'a> {
 const HIGH: f32 = 28.0;
 
 impl Side {
+    /// For the captures: a search, with what it finds open.
+    pub fn look_for(&mut self, text: &str, tree: &[Branch]) -> bool {
+        self.search = text.to_string();
+        self.open.extend(tree.iter().filter(|b| fold(&b.title).contains(&fold(text))).map(|b| b.title.clone()));
+        false
+    }
+
     /// Opens the branch of a file and brings it into view.
     pub fn reveal(&mut self, tree: &[Branch], key: &str) {
         let has = |b: &&Branch| b.key.as_deref() == Some(key) || b.rows.iter().any(|r| r.key.as_deref() == Some(key));
@@ -56,7 +113,7 @@ impl Side {
         }
     }
 
-    pub fn show(&mut self, ui: &mut Ui, tree: &[Branch], now: Option<&str>, page: &Page, lang: Lang) -> Option<Asked> {
+    pub fn show(&mut self, ui: &mut Ui, tree: &[Branch], now: Option<&str>, page: &Page, ready: &Ready, lang: Lang) -> Option<Asked> {
         let t = |en, pt| pick(lang, en, pt);
         let mut asked = None;
         ui.add_space(8.0);
@@ -153,13 +210,13 @@ impl Side {
                 match l {
                     Line::Group(g) => group_title(&mut line, *g, lang),
                     Line::Branch(b, open) => {
-                        if self.branch(&mut line, b, *open, now, lang, &mut asked) {
+                        if self.branch(&mut line, b, *open, now, ready, lang, &mut asked) {
                             if !self.open.remove(&b.title) {
                                 self.open.insert(b.title.clone());
                             }
                         }
                     }
-                    Line::Row(b, r) => row(&mut line, b, r, now, lang, &mut asked),
+                    Line::Row(b, r) => row(&mut line, b, r, now, ready, lang, &mut asked),
                 }
             }
         });
@@ -167,7 +224,7 @@ impl Side {
     }
 
     /// Whether its arrow was clicked.
-    fn branch(&self, ui: &mut Ui, b: &Branch, open: bool, now: Option<&str>, lang: Lang, asked: &mut Option<Asked>) -> bool {
+    fn branch(&self, ui: &mut Ui, b: &Branch, open: bool, now: Option<&str>, ready: &Ready, lang: Lang, asked: &mut Option<Asked>) -> bool {
         let c = colors(ui);
         let chosen = b.key.is_some() && b.key.as_deref() == now;
         let r = background(ui, chosen, &b.title);
@@ -188,6 +245,11 @@ impl Side {
                 (Group::Others, Some(id)) => {
                     if theme::mini(ui, "➕", pick(lang, "Make it playable", "Tornar jogável"), 22.0, None).clicked() {
                         *asked = Some(Asked::NewNation(id));
+                    }
+                    if let Some(seasons) = ready.of_nation(id) {
+                        let newest = seasons.split(", ").next().unwrap_or("");
+                        ui.add(egui::Label::new(RichText::new(format!("{} {newest}", pick(lang, "catalogue", "catálogo"))).size(12.0).color(c.green)).extend())
+                            .on_hover_text(format!("{}: {seasons}", pick(lang, "Ready in the catalogue. Click on the plus sign to use it", "Pronto no catálogo. Clique no sinal de mais para usar")));
                     }
                 }
                 _ => dot(ui, b.status, b.changed, lang),
@@ -249,7 +311,7 @@ fn dot(ui: &mut Ui, status: Option<Status>, changed: bool, lang: Lang) {
     r.on_hover_text(text);
 }
 
-fn row(ui: &mut Ui, b: &Branch, r: &Row, now: Option<&str>, lang: Lang, asked: &mut Option<Asked>) {
+fn row(ui: &mut Ui, b: &Branch, r: &Row, now: Option<&str>, ready: &Ready, lang: Lang, asked: &mut Option<Asked>) {
     let c = colors(ui);
     let chosen = r.key.is_some() && r.key.as_deref() == now;
     let back = background(ui, chosen, &r.name);
@@ -273,7 +335,11 @@ fn row(ui: &mut Ui, b: &Branch, r: &Row, now: Option<&str>, lang: Lang, asked: &
             ui.label(RichText::new("📦").size(12.0).color(c.grey)).on_hover_text(pick(lang, "From a pack", "De um pacote"));
         }
         dot(ui, r.status, r.changed, lang);
-        let note = small(ui, r.note.as_str());
+        let there = r.comp.filter(|_| r.key.is_none()).and_then(|id| ready.comps.get(&id));
+        let note = match there {
+            Some(season) => RichText::new(format!("{} {season}", pick(lang, "in the catalogue,", "no catálogo,"))).size(12.5).color(c.green),
+            None => small(ui, r.note.as_str()),
+        };
         ui.add(egui::Label::new(if chosen { note.color(on_chosen) } else { note }).extend());
         ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
             let color = if chosen { on_chosen } else if dim { c.grey } else { c.text };
@@ -287,12 +353,15 @@ fn row(ui: &mut Ui, b: &Branch, r: &Row, now: Option<&str>, lang: Lang, asked: &
     if back.clicked() {
         match (&r.key, r.comp) {
             (Some(k), _) => *asked = Some(Asked::Open(k.clone())),
+            // the competitions of a country come with the country
+            (None, _) if b.group == Group::Others && b.nation_id.is_some() => *asked = b.nation_id.map(Asked::NewNation),
             (None, Some(id)) => *asked = Some(Asked::NewCompetition(id, b.nation_id.filter(|_| b.group == Group::Playable))),
             _ => {}
         }
     }
     if r.key.is_none() {
-        back.on_hover_text(pick(lang, "The game does not set this competition up. Click to make a file for it", "O jogo não monta esta competição. Clique para criar um arquivo para ela"));
+        let ready = r.comp.is_some_and(|id| ready.comps.contains_key(&id));
+        back.on_hover_text(if ready { pick(lang, "The catalogue has its file. Click to use it", "O catálogo tem o arquivo dela. Clique para usar") } else { pick(lang, "The game does not set this competition up. Click to make a file for it", "O jogo não monta esta competição. Clique para criar um arquivo para ela") });
     }
 }
 

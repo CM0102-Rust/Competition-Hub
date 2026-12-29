@@ -175,6 +175,12 @@ pub fn competition(p: &Project, n: &NewCompetition, year: i32, lang: Lang) -> Re
     let league = f.at("class.type").str() == Some("league");
     if league {
         f.set("rules.promotion", object(["direct", "playoff_up", "playoff_down", "relegated"].map(|k| (k, 0i64.into()))));
+        // of a division in parts, each with a row of its own in the database, one table: the clubs of those rows are not of this one
+        if !f.at("table.section").is_null() {
+            f.remove("stages");
+            f.set("constructor.stages", 0i64);
+            ["section", "label", "clubs_per"].iter().for_each(|k| { f.remove(&format!("table.{k}")); });
+        }
         if f.get("stages").arr().iter().all(|s| matches!(s.get("decides").str(), Some("promotion" | "relegation"))) {
             f.remove("stages");
             f.set("constructor.stages", 0i64);
@@ -694,7 +700,7 @@ pub fn nation(p: &Project, n: &NewNation, year: i32, lang: Lang) -> Result<Vec<(
         let rounds = like.at("calendar.rounds").arr();
         let first = rounds.first().map_or(season.get("start").clone(), |r| r.get("date").clone());
         let last = like.at("calendar.after_christmas").arr().last().or(rounds.last()).map_or(season.get("end").clone(), |r| r.get("date").clone());
-        f.set("dates", object([("setup", season.get("start").clone()), ("start", first), ("end", last), ("close", season.get("end").clone())]));
+        f.set("dates", object([("start", first), ("end", last), ("close", season.get("end").clone())]));
         let weekday = usual_weekday(like.get("calendar")).unwrap_or("sat");
         let slot = rounds.first().map_or("afternoon".into(), |r| r.get("slot").clone());
         f.set("generator", object([("weekdays", vec![Json::from(weekday)].into()), ("midweek", vec![Json::from("wed")].into()), ("slot", slot), ("legs", f.at("rules.legs").clone()), ("min_rest_days", 2i64.into())]));
@@ -725,6 +731,7 @@ pub fn nation(p: &Project, n: &NewNation, year: i32, lang: Lang) -> Result<Vec<(
         let rounds = cup_rounds(teams as i64, old.ok_or_else(|| say("the cup chosen for the rules has no rounds", "a copa escolhida para as regras não tem rodadas"))?);
         let league = &out[1].1;
         f.set("dates", league.get("dates").clone());
+        f.set("dates.setup", season.get("start").clone());
         f.set("generator", object([("weekdays", vec![Json::from("wed")].into()), ("midweek", vec![Json::from("tue")].into()), ("slot", "evening".into()), ("min_rest_days", 2i64.into())]));
         let mut request = Request::read(&[&f], &nation, year, lang)?;
         // away from the rounds of the leagues, at least on other days
@@ -1049,6 +1056,31 @@ pub mod tests {
                 let sizes: Vec<_> = n.divisions.iter().map(|d| format!("{} {}{}", d.clubs.len(), d.name, if d.comp.is_some() { "" } else { " (new)" })).collect();
                 log += &format!("== {line}: rules {}, {} clubs, {:?}, cup {:?}\n", n.rules, clubs_of(p.db.as_ref().unwrap(), row).len(), sizes, n.cup.as_ref().map(|c| (&c.name, c.comp)));
                 nation(&p, &n, 2001, Lang::Pt)
+            } else if words[1] == "country" {
+                // "NAME country CODE set|bare|RULES", as the page of a country does it, with the catalogue of the repository
+                use super::super::{catalogue::Catalogue, country};
+                let row = p.db.as_ref().unwrap().nations.iter().find(|n| n.code == words[2]).unwrap().id;
+                let mut c = Catalogue::read(std::path::Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../central/catalogo")));
+                let start = match words[3] {
+                    "set" => country::Start::Set(country::sets_of(&c, &p, row)[0]),
+                    "bare" => country::Start::Bare,
+                    id => country::Start::Rules(id.to_string(), country::rules(Some(&c), &p, Lang::Pt).into_iter().find(|x| x.0 == id).unwrap().2[0].0),
+                };
+                let year = country::first_season(&p);
+                log += &format!("== {line}: {start:?}, {year}\n");
+                country::draft(&p, Some(&mut c), row, &start, year, Lang::Pt).map(|d| {
+                    let keys: Vec<String> = d.files().map(|x| x.0.clone()).filter(|k| d.file(k) != p.file(k)).collect();
+                    keys.into_iter().map(|k| (k.clone(), d.file(&k).unwrap().clone())).collect()
+                })
+            } else if words[1] == "under" {
+                // "NAME under NATION FROM N name": a new division under the last one
+                use super::super::country;
+                log += &format!("== {line}\n");
+                let n = NewCompetition { from: words[3].into(), nation: Some(words[2].into()), confederation: None, comp: None, name: words[5..].join(" "), short: String::new(), abbreviation: String::new(), reputation: 5 };
+                competition(&p, &n, 2001, Lang::Pt).map(|mut files| {
+                    country::connect(&p, &mut files, &country::bottoms(&p, &format!("nation:{}", words[2]))[0], words[4].parse().unwrap());
+                    files
+                })
             } else {
                 log += &format!("== {line}\n");
                 let of = (words[2] != "-").then(|| words[2].to_string());
@@ -1091,6 +1123,10 @@ pub mod tests {
         let more = [&own[..], &[object([("count", 1i64.into()), ("source", "a file of the program".into())])]].concat();
         p.edit(&n.from, &[super::super::project::tests::set("entrants", more)]);
         assert_eq!((entrants(p.file(&n.from).unwrap()), entrants(&competition(&p, &n, 2001, Lang::En).unwrap()[0].1)), (own.len() + 1, own.len()), "not the one the original's code picks");
+        // a division of parts with rows of their own is one table, with clubs of its own
+        let n = NewCompetition { from: "ger_regional".into(), nation: Some("ger".into()), confederation: None, comp: None, name: "Oberliga".into(), ..n };
+        let file = competition(&p, &n, 2001, Lang::En).unwrap().remove(0).1;
+        assert!(file.at("table.section").is_null() && file.get("stages").arr().is_empty() && file.at("table.clubs").int().is_some());
         assert!(competition(&p, &NewCompetition { from: String::new(), ..n }, 2001, Lang::En).is_err());
     }
 }

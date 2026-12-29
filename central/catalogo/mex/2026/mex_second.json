@@ -4,7 +4,7 @@
  "kind": "competition",
  "id": "mex_second",
  "engine": "data",
- "identity": {"db": "Mexican First Division A", "db_aliases": ["Liga de Expansion MX"], "nation": "mex"},
+ "identity": {"db": "Mexican First Division A", "db_aliases": ["Liga de Expansion MX", "Liga Premier de México"], "nation": "mex"},
  "class": {"type": "league"},
  "about": {
   "pt": "Dezesseis clubes (Cruz Azul Hidalgo, Durango e Piratas são novos). Dois torneios de turno único com liguilla de oito clubes cada; os dois campeões se enfrentam no Campeão dos Campeões.",

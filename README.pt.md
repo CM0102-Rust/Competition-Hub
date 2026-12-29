@@ -68,13 +68,11 @@ A linha só mostra. Quem sobe e quem cai é dito pelas regras da liga, e o edito
 
 ## Países jogáveis novos
 
-Escolha o país, quantas divisões, quantos sobem e caem, e o país de onde vêm as regras. O editor enche as divisões com os clubes da sua base, por reputação, e faz uma copa.
+Clique no **+** ao lado do país. Comece do conjunto pronto do catálogo, das regras de outro país ou do zero, com os clubes da sua base. Tudo fica [numa tela só](docs/COMPETITION_EDITOR.md#new-competition-and-new-nation): competições, clubes, calendário, dinheiro e as regras do país.
 
-| Romênia: divisões criadas do zero | Suíça: divisões que a base já tem |
-|---|---|
-| ![Romênia](docs/images/nation-romania.png) | ![Suíça](docs/images/nation-switzerland.png) |
+![Romênia, do catálogo](docs/images/editor/08-new-nation.png)
 
-Ou pegue o país pronto do catálogo, com o formato real. É a parte mais nova e a que mais precisa de teste: um país pequeno pode não ter clubes ou jogadores para o formato escolhido.
+É a parte mais nova e a que mais precisa de teste: um país pequeno pode não ter clubes ou jogadores para o formato escolhido.
 
 ## O calendário: gere, depois ajuste
 
