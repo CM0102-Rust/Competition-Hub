@@ -6,11 +6,13 @@
 //! (`our_central.tmp`), so editing the folder never changes a career in progress. A saved game without them (from the
 //! original game, NickPatcher, CLZ or an older build of ours) takes the folder's, as the options do, but turns nothing off.
 use super::*;
+use cm0102_central::country;
 use cm0102_central::discipline::{number_bodies, OWN};
 use cm0102_central::fit::copied;
 pub(crate) use cm0102_central::discipline::WORLD;
 use cm0102_central::json::{object, Json};
 use cm0102_central::library::LIBRARY;
+use cm0102_central::pack::original as library_file;
 use cm0102_central::pack::{goes_with_the_leagues, in_one_draw, of_another_size, over_made, FAMILIES};
 use cm0102_central::rules::of_nations;
 use cm0102_central::season::overlay;
@@ -184,19 +186,52 @@ impl Store {
         let nation = |e: &Edited| e.file.at("identity.nation").str().map(str::to_string);
         let by_hub: Vec<String> = self.edited.iter().filter(|e| e.file.at("class.type").str() == Some("league") && (by_data(&self, e.key) || !LIBRARY.iter().any(|(k, _)| *k == e.key))).filter_map(nation).collect();
         let nations: Vec<String> = self.edited.iter().filter(|e| of_another_size(e.key, &e.file)).filter_map(nation).filter(|n| by_hub.contains(n)).collect();
-        for (key, text) in LIBRARY.iter().filter(|(k, t)| t.contains("\"sections\"") && !self.edited.iter().any(|e| e.key == *k)).collect::<Vec<_>>() {
+        for (key, _) in LIBRARY.iter().filter(|(k, t)| t.contains("\"sections\"") && !self.edited.iter().any(|e| e.key == *k)).collect::<Vec<_>>() {
             let with_them = |f: &Json| goes_with_the_leagues(key, f) && f.at("identity.nation").str().is_some_and(|n| nations.iter().any(|x| x == n));
-            let Some(mut one) = Json::parse(text).ok().filter(with_them).and_then(|f| in_one_draw(&f)) else { continue };
+            let Some(mut one) = library_file(key).filter(|f| with_them(f)).and_then(in_one_draw) else { continue };
             for (member, v) in [("format", "cm0102-central"), ("kind", "competition"), ("id", *key), ("engine", "data")] {
                 one.set(member, v);
             }
             self.add(&one, "the size of its country's leagues").unwrap_or_else(announce);
             self.edited.iter_mut().filter(|e| e.key == *key).for_each(|e| e.before = Some(Json::Null));
         }
+        self.of_the_nations();
         let mut files: Vec<(&str, Json)> = self.edited.iter().map(|e| (e.key, (*e.file).clone())).collect();
         number_bodies(&mut files).into_iter().for_each(announce);
         self.edited.iter_mut().zip(files).for_each(|(e, (_, file))| e.file = Arc::new(file));
         self
+    }
+
+    /// The numbers the competitions take from their nations (`country`), into the files in force; the ones the player has no file of go
+    /// in with the nation he changed.
+    fn of_the_nations(&mut self) {
+        let with_no_file: Vec<(&str, String)> = LIBRARY.iter().filter(|(k, _)| !self.edited.iter().any(|e| e.key == *k)).filter_map(|(k, _)| {
+            let nation = country::nation_of(library_file(k)?)?;
+            let now = &self.edited.iter().find(|e| e.key == nation)?.file;
+            let was = library_file(&nation)?;
+            country::TAKEN.iter().any(|(own, of)| country::follows(k, &Json::Null, own) && now.at(of).int().is_some_and(|n| was.at(of).int() != Some(n))).then_some((*k, nation))
+        }).collect();
+        for (key, nation) in with_no_file {
+            let bare = object([("format", "cm0102-central".into()), ("version", VERSION.into()), ("kind", "competition".into()), ("id", key.into())]);
+            self.add(&bare, &format!("the bench of {}", nation)).unwrap_or_else(announce);
+            self.edited.iter_mut().filter(|e| e.key == key).for_each(|e| e.before = Some(Json::Null));
+        }
+        for k in 0..self.edited.len() {
+            let Some(nation) = country::nation_of(&self.edited[k].file) else { continue };
+            let now = self.edited.iter().find(|e| e.key == nation).map(|e| e.file.clone()).or_else(|| self.original(&nation));
+            for (own, of) in country::TAKEN {
+                if !country::follows(self.edited[k].key, &self.edited[k].raw, own) {
+                    continue;
+                }
+                // with none of the nation, the original's; a new one's constructor then keeps its own
+                let n = now.as_ref().and_then(|n| n.at(of).int()).or_else(|| self.original(self.edited[k].key)?.at(own).int());
+                let file = Arc::make_mut(&mut self.edited[k].file);
+                match n {
+                    Some(n) => _ = file.set(own, n),
+                    None => _ = file.remove(own),
+                }
+            }
+        }
     }
 
     /// A new competition that says nothing of its cards counts them in it alone; one of national teams, with the original's of them (a national
@@ -872,6 +907,31 @@ mod tests {
         assert_eq!((of(&s, 0), s.edited.len()), (("eng_conf", THIS_DATABASE.to_string(), bench, Some(24)), 2));
         let s = s.without(&conf);
         assert_eq!((s.edited.iter().map(|e| e.key).collect::<Vec<_>>(), s.inactive.len()), (vec!["eng_prm"], 1));
+    }
+
+    /// The bench of a nation goes to its competitions but to the ones with a number of their own, the original's or the player's, and
+    /// only what he wrote says it in the save.
+    #[test]
+    fn the_bench_of_a_nation() {
+        let doc = |text: &str| Json::parse(&format!(r#"{{"format": "cm0102-central", "version": 2, {}}}"#, text)).unwrap();
+        let mut s = Store::new();
+        for text in [r#""kind": "nation", "id": "eng", "squad": {"subs_named": 7}"#, r#""kind": "competition", "id": "eng_second", "rules": {"bench": 5}"#,
+            r#""kind": "competition", "id": "eng_charity", "rules": {"subs": "nation"}"#,
+            r#""kind": "nation", "id": "alb", "like": "cro", "squad": {"subs_named": 9, "subs_used": 5}"#,
+            r#""kind": "competition", "id": "alb_first", "identity": {"nation": "alb"}, "class": {"type": "league"}, "rules": {"bench": "nation", "subs": "nation"}"#,
+            r#""kind": "competition", "id": "alb_cup", "identity": {"nation": "alb"}, "class": {"type": "cup"}, "rules": {"bench": 4, "subs": "nation"}"#] {
+            s.add(&doc(text), "test").unwrap();
+        }
+        let s = s.numbered();
+        let of = |s: &Store, id: &str| s.edited.iter().find(|e| e.key == id).map(|e| ["rules.bench", "rules.subs"].map(|p| e.file.at(p).int().unwrap()));
+        let all = |s: &Store| ["eng_prm", "eng_fa_cup", "eng_second", "eng_charity", "alb_first", "alb_cup", "sco_prm"].map(|id| of(s, id));
+        let want = [Some([7, 3]), Some([7, 3]), Some([5, 3]), Some([7, 3]), Some([9, 5]), Some([4, 5]), None];
+        assert_eq!(all(&s), want);
+        let mut back = Store::new();
+        back.add(&s.pack(), "the saved game").unwrap();
+        assert_eq!(all(&back.numbered()), want);
+        let s = s.without(&["nation:eng".to_string()]);
+        assert_eq!((of(&s, "eng_prm"), of(&s, "eng_charity")), (None, Some([7, 3])));
     }
 
     #[test]

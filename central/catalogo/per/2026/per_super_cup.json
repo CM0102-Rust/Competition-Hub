@@ -20,7 +20,7 @@
  "class": {"type": "super_cup"},
  "optional": true,
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
- "rules": {"match_category": 6, "club_type": 1, "bench": 9, "subs": 5},
+ "rules": {"match_category": 6, "club_type": 1, "bench": "nation", "subs": "nation"},
  "table": {"prize_fund": 0},
  "stages": [
   {

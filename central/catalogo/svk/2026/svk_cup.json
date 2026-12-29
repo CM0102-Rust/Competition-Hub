@@ -25,7 +25,7 @@
  },
  "new_competition": {"name": "Slovak Cup", "short_name": "Slovak Cup", "abbreviation": "SC", "reputation": 7},
  "constructor": {"year": "game", "discipline": "own", "importance": 20},
- "rules": {"bench": 9, "subs": 5, "club_type": 1},
+ "rules": {"bench": "nation", "subs": "nation", "club_type": 1},
  "table": {"clubs": 292, "prize_fund": 50000},
  "dates": {"start": "18/08", "end": "05/06"},
  "generator": {

@@ -243,12 +243,12 @@ mod tests {
             (["rules.bench", "rules.subs", "table.clubs"].map(|k| file.at(k).int()), i.added.len())
         };
         std::fs::write(&path, export(&p, "eng_prm").unwrap().text()).unwrap();
-        assert_eq!(put_in(&q), ([Some(9), Some(3), Some(20)], 0));
+        assert_eq!(put_in(&q), ([Some(9), None, Some(20)], 0)); // (the substitutions are the nation's)
         // with only what it changes: added to it
         std::fs::write(&path, r#"{"format": "cm0102-central", "version": 2, "kind": "competition", "id": "eng_prm", "rules": {"bench": 8}}"#).unwrap();
         assert_eq!(put_in(&q), ([Some(8), Some(4), Some(20)], 1));
         q.undo();
-        assert_eq!(put_in(&q).0, [Some(8), Some(3), Some(20)]);
+        assert_eq!(put_in(&q).0, [Some(8), None, Some(20)]);
         std::fs::write(&path, "{}").unwrap();
         assert!(read(&q, &path, Lang::En).is_err());
         // a pack that only turns competitions off

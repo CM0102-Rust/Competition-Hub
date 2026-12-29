@@ -10,6 +10,7 @@
 //! starts (`fit`, in `central-base`): the same ones are made here, and are what a file is shown, compared and taken back to. What
 //! is saved is still what differs from the library's, for the game puts a player's file in the place of the one it made.
 
+use crate::hub::country::{nation_of, number, NATION, TAKEN};
 use crate::hub::database::{Club, Database};
 use crate::hub::fit::{fit, Fitted};
 use crate::hub::json::{object, Json};
@@ -401,8 +402,8 @@ impl Project {
     }
 
     fn of_library() -> Project {
-        let files = LIBRARY.iter().filter_map(|(key, text)| {
-            let file = Json::parse(text).ok()?;
+        let files = LIBRARY.iter().filter_map(|(key, _)| {
+            let file = original(key)?.clone();
             Some((key.to_string(), Entry { original: Some(file.clone()), saved: Some(file.clone()), now: Some(file), ..Entry::default() }))
         });
         Project {
@@ -630,6 +631,21 @@ impl Project {
     /// Every file in force, by key.
     pub fn files(&self) -> impl Iterator<Item = (&String, &Json)> {
         self.files.iter().filter_map(|(k, e)| Some((k, e.now.as_ref()?)))
+    }
+
+    /// The competitions of a nation with a bench of their own, and how many sit on it and may come on.
+    pub fn own_benches(&self, nation: &str) -> Vec<(String, [Option<i64>; 2])> {
+        let of = self.files().filter(|(_, f)| nation_of(f).as_deref() == Some(nation));
+        of.filter(|(_, f)| TAKEN.iter().any(|t| f.at(t.0).int().is_some())).map(|(k, f)| (k.clone(), TAKEN.map(|t| number(f, t.0, self.file(nation))))).collect()
+    }
+
+    /// These competitions with the bench of their nation in the place of their own.
+    pub fn with_the_nation(&self, keys: &[String]) -> Vec<(String, Option<Json>)> {
+        keys.iter().filter_map(|k| {
+            let mut f = self.file(k)?.clone();
+            TAKEN.iter().for_each(|t| _ = f.set(t.0, NATION));
+            Some((k.clone(), Some(f)))
+        }).collect()
     }
 
     pub fn entry(&self, key: &str) -> Option<&Entry> {
@@ -1286,7 +1302,7 @@ pub mod tests {
         for (key, _) in LIBRARY {
             assert_eq!(p.entry(key).unwrap().status(), Status::Edited, "{key}");
             p.edit(key, &[Edit { path: "label".into(), value: None }]);
-            assert_eq!(p.file(key).unwrap().text().trim_end(), library(key).trim_end(), "{key}");
+            assert_eq!(p.file(key), original(key), "{key}");
         }
         p.save(Lang::En).unwrap();
         assert!(!f.0.join("central/eng_prm.json").exists() && f.0.join("central/eng_prm.json.bak").exists());
@@ -1348,7 +1364,7 @@ pub mod tests {
         p.edit("eng_prm", &[set("rules.subs", 5i64)]);
         assert_eq!(p.unsaved(), ["eng_prm"]);
         p.undo();
-        assert_eq!((p.file("eng_prm").unwrap().at("rules.bench").int(), p.file("eng_prm").unwrap().at("rules.subs").int()), (Some(7), Some(3)));
+        assert_eq!((p.file("eng_prm").unwrap().at("rules.bench").int(), p.file("eng_prm").unwrap().at("rules.subs").str()), (Some(7), Some(NATION)));
         p.undo();
         assert_eq!(p.entry("eng_prm").unwrap().status(), Status::Original);
         assert!(!p.can_undo() && p.can_redo());
@@ -1524,6 +1540,24 @@ pub mod tests {
         p.file(key).unwrap().at("rules.bench").int()
     }
 
+    /// A competition with the bench of its nation goes with it; one with a number of its own, even the original's, stays, and may be sent back.
+    #[test]
+    fn the_bench_of_a_nation() {
+        let f = Folder::new("bench");
+        let mut p = Project::open(&f.0);
+        let own = |p: &Project| p.own_benches("nation:eng").into_iter().map(|x| x.0).collect::<Vec<_>>();
+        assert_eq!(own(&p), ["eng_charity", "eng_fa_trophy"]);
+        p.edit("eng_prm", &[set("rules.bench", 5i64)]);
+        assert_eq!(own(&p), ["eng_charity", "eng_fa_trophy", "eng_prm"]);
+        p.edit("nation:eng", &[set("squad.subs_named", 7i64)]);
+        assert_eq!(p.save(Lang::En).unwrap(), ["eng_prm.json", "nation_eng.json"]);
+        assert_eq!(Json::parse(&f.read("eng_prm.json")).unwrap().at("rules.bench").int(), Some(5));
+        let mut p = Project::open(&f.0);
+        assert_eq!((bench(&p, "eng_prm"), p.file("eng_first").unwrap().at("rules.bench").str()), (Some(5), Some(NATION)));
+        p.change(p.with_the_nation(&["eng_prm".to_string()]), None, "");
+        assert_eq!((own(&p).len(), p.entry("eng_prm").unwrap().status()), (2, Status::Original));
+    }
+
     /// No file is written over but the one the competition came from, whatever its name.
     #[test]
     fn a_save_writes_over_nothing_else() {
@@ -1554,7 +1588,7 @@ pub mod tests {
         let mut p = Project::open(&f.0);
         assert_eq!(p.unread.iter().map(|u| u.0.as_str()).collect::<Vec<_>>(), ["eng_prm.json", "out.json, ../../outside", "pack.json"]);
         assert!(p.unread[0].1[1].contains("central de competições") && p.unread[1].1[0].contains("not an id"));
-        assert_eq!((bench(&p, "eng_prm"), bench(&p, "eng_first"), p.off().len(), p.file("../../outside")), (Some(5), Some(8), 0, None));
+        assert_eq!((bench(&p, "eng_prm"), bench(&p, "eng_first"), p.off().len(), p.file("../../outside")), (None, Some(8), 0, None));
         // nor the second of one id in a pack
         put(&f, "out.json", format!(r#"{{"format": "cm0102-central", "kind": "pack", "files": [{}, {}]}}"#, part("eng_first", r#""rules": {"bench": 8}"#), part("eng_first", r#""rules": {"bench": 6}"#)));
         p = Project::open(&f.0);

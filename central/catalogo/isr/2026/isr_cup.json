@@ -25,7 +25,7 @@
  },
  "new_competition": {"name": "Israel State Cup", "short_name": "Israel State Cup", "abbreviation": "ISC", "reputation": 9},
  "constructor": {"year": "game", "discipline": "own", "importance": 20},
- "rules": {"bench": 9, "subs": 5, "club_type": 1},
+ "rules": {"bench": "nation", "subs": "nation", "club_type": 1},
  "table": {"clubs": 186, "prize_fund": 100000},
  "dates": {"start": "15/09", "end": "29/05"},
  "generator": {

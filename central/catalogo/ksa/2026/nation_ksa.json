@@ -37,6 +37,8 @@
   "signing_limits": null
  },
  "squad": {
+  "subs_named": 9,
+  "subs_used": 5,
   "foreigners_squad": 10,
   "non_eu_squad": null,
   "foreigners_named": {"ksa_cup": 10, "ksa_super_cup": 10, "default": 8},

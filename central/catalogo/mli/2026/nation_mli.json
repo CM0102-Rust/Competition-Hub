@@ -50,6 +50,8 @@
   "signing_limits": null
  },
  "squad": {
+  "subs_named": 9,
+  "subs_used": 5,
   "foreigners_squad": null,
   "non_eu_squad": null,
   "foreigners_named": null,

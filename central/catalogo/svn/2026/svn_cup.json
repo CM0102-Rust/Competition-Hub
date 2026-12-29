@@ -25,7 +25,7 @@
  },
  "new_competition": {"name": "Slovenian Cup", "short_name": "Slovenian Cup", "abbreviation": "SC", "reputation": 7},
  "constructor": {"year": "game", "discipline": "own", "importance": 20},
- "rules": {"bench": 9, "subs": 5, "club_type": 1},
+ "rules": {"bench": "nation", "subs": "nation", "club_type": 1},
  "table": {"clubs": 124, "prize_fund": 50000},
  "dates": {"start": "10/08", "end": "29/05"},
  "generator": {

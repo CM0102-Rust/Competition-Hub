@@ -40,7 +40,7 @@
  },
  "new_competition": {"name": "Czech Cup", "short_name": "Czech Cup", "abbreviation": "CZC", "reputation": 8},
  "constructor": {"year": "game", "discipline": "own", "importance": 20},
- "rules": {"bench": 9, "subs": 5, "club_type": 1},
+ "rules": {"bench": "nation", "subs": "nation", "club_type": 1},
  "table": {"clubs": 158, "prize_fund": 100000},
  "dates": {"setup": "01/07", "start": "24/07", "end": "12/05"},
  "stages": [

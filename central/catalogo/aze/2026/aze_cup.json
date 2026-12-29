@@ -24,7 +24,7 @@
  },
  "new_competition": {"name": "Azerbaijan Cup", "short_name": "Azerbaijan Cup", "abbreviation": "AC", "reputation": 7},
  "constructor": {"year": "game", "discipline": "own", "importance": 20},
- "rules": {"bench": 9, "subs": 5, "club_type": 1},
+ "rules": {"bench": "nation", "subs": "nation", "club_type": 1},
  "table": {"clubs": 34, "prize_fund": 50000},
  "dates": {"start": "07/10", "end": "15/05"},
  "generator": {

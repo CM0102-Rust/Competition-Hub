@@ -21,7 +21,7 @@
  "new_competition": {"name": "Trinidad and Tobago League Cup", "short_name": "and Tobago League Cup", "abbreviation": "TAT", "reputation": 2},
  "optional": true,
  "constructor": {"year": "game", "discipline": "own", "importance": 12},
- "rules": {"bench": 9, "subs": 5, "club_type": 1},
+ "rules": {"bench": "nation", "subs": "nation", "club_type": 1},
  "table": {"clubs": 12, "prize_fund": 5000},
  "dates": {"start": "08/09", "end": "24/10"},
  "generator": {

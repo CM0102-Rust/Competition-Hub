@@ -20,7 +20,7 @@
  },
  "new_competition": {"name": "Ukrainian Cup", "short_name": "Ukrainian Cup", "abbreviation": "UC", "reputation": 9},
  "constructor": {"year": "game", "discipline": "own", "importance": 20},
- "rules": {"bench": 9, "subs": 5, "club_type": 1},
+ "rules": {"bench": "nation", "subs": "nation", "club_type": 1},
  "table": {"clubs": 69, "prize_fund": 100000},
  "dates": {"start": "08/08", "end": "22/05"},
  "generator": {

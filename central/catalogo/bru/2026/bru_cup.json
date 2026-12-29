@@ -20,7 +20,7 @@
  },
  "new_competition": {"name": "Brunei FA Cup", "short_name": "Brunei FA Cup", "abbreviation": "BFC", "reputation": 1},
  "constructor": {"year": "game", "discipline": "own", "importance": 20},
- "rules": {"bench": 9, "subs": 5, "club_type": 1},
+ "rules": {"bench": "nation", "subs": "nation", "club_type": 1},
  "table": {"clubs": 12, "prize_fund": 2000},
  "dates": {"start": "14/02", "end": "08/05"},
  "generator": {

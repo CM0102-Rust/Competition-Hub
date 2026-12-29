@@ -26,7 +26,7 @@
  },
  "new_competition": {"name": "Surinamese Cup", "short_name": "Surinamese Cup", "abbreviation": "SC", "reputation": 2},
  "constructor": {"year": "game", "discipline": "own", "importance": 20},
- "rules": {"bench": 9, "subs": 5, "club_type": 1},
+ "rules": {"bench": "nation", "subs": "nation", "club_type": 1},
  "table": {"clubs": 35, "prize_fund": 5000},
  "dates": {"start": "02/10", "end": "05/06"},
  "generator": {

@@ -40,7 +40,7 @@
   "loans": {"mode": "window_only"},
   "free_transfer": true
  },
- "squad": {"foreigners_named": null, "non_eu_named": 5, "naturalisation": {"years": 10, "eu_too": true, "country_of": "club"}},
+ "squad": {"subs_named": 9, "subs_used": 5, "foreigners_named": null, "non_eu_named": 5, "naturalisation": {"years": 10, "eu_too": true, "country_of": "club"}},
  "b_teams": {
   "pairs": [
    [

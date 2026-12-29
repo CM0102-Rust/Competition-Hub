@@ -21,7 +21,7 @@
  },
  "new_competition": {"name": "Icelandic Cup", "short_name": "Icelandic Cup", "abbreviation": "IC", "reputation": 5},
  "constructor": {"year": "game", "discipline": "own", "importance": 20},
- "rules": {"bench": 9, "subs": 5, "club_type": 1},
+ "rules": {"bench": "nation", "subs": "nation", "club_type": 1},
  "table": {"clubs": 32, "prize_fund": 15000},
  "dates": {"start": "04/05", "end": "31/10"},
  "generator": {

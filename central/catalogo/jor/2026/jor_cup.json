@@ -24,7 +24,7 @@
  },
  "new_competition": {"name": "Jordan FA Cup", "short_name": "Jordan FA Cup", "abbreviation": "JFC", "reputation": 5},
  "constructor": {"year": "game", "discipline": "own", "importance": 20},
- "rules": {"bench": 9, "subs": 5, "club_type": 1},
+ "rules": {"bench": "nation", "subs": "nation", "club_type": 1},
  "table": {"clubs": 36, "prize_fund": 15000},
  "dates": {"start": "28/08", "end": "29/05"},
  "generator": {

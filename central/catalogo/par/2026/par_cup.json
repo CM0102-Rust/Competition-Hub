@@ -29,7 +29,7 @@
  "class": {"type": "cup"},
  "optional": true,
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
- "rules": {"match_category": 4, "club_type": 1, "bench": 9, "subs": 5},
+ "rules": {"match_category": 4, "club_type": 1, "bench": "nation", "subs": "nation"},
  "table": {"clubs": 74, "prize_fund": 120000},
  "stages": [
   {

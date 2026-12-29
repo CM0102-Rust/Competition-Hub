@@ -31,7 +31,7 @@
  "identity": {"db": "Egypt Cup", "db_aliases": ["Egyptian Cup"], "nation": "egy", "roles": ["nation.main_cup"]},
  "class": {"type": "cup", "modes": {}},
  "constructor": {"year": "game", "discipline": "own", "importance": 20, "stages": 0},
- "rules": {"bench": 9, "subs": 5, "club_type": 1},
+ "rules": {"bench": "nation", "subs": "nation", "club_type": 1},
  "table": {"clubs": 72, "prize_fund": 0},
  "stages": [
   {

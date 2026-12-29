@@ -7,6 +7,7 @@
 use super::picker::{self, Item, Lists};
 use super::theme::{self, colors, small};
 use super::{entrants, rounds};
+use crate::hub::country::{nation_of, NATION, TAKEN};
 use crate::hub::json::Json;
 use crate::hub::lang::{pick, Lang};
 use crate::hub::rounds::{easter_text, from_easter};
@@ -506,6 +507,9 @@ impl<'a> Form<'a> {
             let kind = schema::chosen(f.kind, one.v);
             let on_the_side = single(kind) || few(kind, one.v) || matches!(kind, Kind::List(item) if single_now(*item, &Json::Null)) || one.v.is_null();
             if on_the_side { self.row(ui, f, &one) } else { self.block(ui, f, &one) }
+            if one.path == TAKEN[1].1 {
+                super::pages::own_benches(self, ui);
+            }
         }
         self.rest(ui, &[fields], at);
     }
@@ -802,6 +806,12 @@ impl<'a> Form<'a> {
         });
     }
 
+    /// The number the nation of this competition has for a field it may take from it.
+    fn of_the_nation(&self, path: &str) -> Option<i64> {
+        let of = TAKEN.iter().find(|t| t.0 == path)?.1;
+        self.p.file(&nation_of(self.file)?)?.at(of).int()
+    }
+
     /// A value that may have more than one form, with the button that changes from one to the other.
     fn one_of(&mut self, ui: &mut Ui, kinds: &'static [Kind], at: &At<'a>, null: Option<Text2>, width: f32) {
         let Some(now) = schema::form_of(kinds, at.v) else {
@@ -817,13 +827,18 @@ impl<'a> Form<'a> {
             let items = || Rc::new(forms.iter().map(|i| Item::new(i.to_string(), form_name(kinds[*i], lang), if *i == now { form.t("as it is", "como está") } else { "" })).collect());
             let id = form.id(&at.path, "form");
             if let Some(i) = picker::open(ui, id, &r, lang, false, items).and_then(|x| x.value.parse::<usize>().ok()).filter(|i| *i != now) {
-                form.put(&at.path, schema::blank(kinds[i]));
+                // (a number of its own begins at the one of the nation)
+                let of_the_nation = form.of_the_nation(&at.path).filter(|_| matches!(kinds[i], Kind::Int(..)));
+                form.put(&at.path, of_the_nation.map_or_else(|| schema::blank(kinds[i]), Json::from));
             }
         };
         if single(kinds[now]) {
             ui.horizontal(|ui| {
                 ui.spacing_mut().item_spacing.x = 4.0;
                 self.control(ui, kinds[now], at, null, width - 28.0);
+                if let Some(n) = self.of_the_nation(&at.path).filter(|_| at.v.str() == Some(NATION)) {
+                    ui.label(RichText::new(n.to_string()).color(colors(ui).grey));
+                }
                 let r = theme::mini(ui, "⏷", self.t("Another way to fill it in", "Outro jeito de preencher"), 24.0, None);
                 switch(self, ui, r);
             });

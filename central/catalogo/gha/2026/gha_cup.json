@@ -24,7 +24,7 @@
  },
  "new_competition": {"name": "Ghanaian FA Cup", "short_name": "Ghanaian FA Cup", "abbreviation": "GFC", "reputation": 6},
  "constructor": {"year": "game", "discipline": "own", "importance": 20},
- "rules": {"bench": 9, "subs": 5, "club_type": 1},
+ "rules": {"bench": "nation", "subs": "nation", "club_type": 1},
  "table": {"clubs": 110, "prize_fund": 30000},
  "dates": {"start": "23/10", "end": "12/06"},
  "generator": {

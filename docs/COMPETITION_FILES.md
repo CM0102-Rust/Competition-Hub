@@ -132,7 +132,7 @@ In `identity`: `db` (the name in the database), `db_aliases` (the other names th
 
 **Everything explicit** (decision 6): the file writes every field, even what the original leaves at the default (the Premier's bench, `Cup::Cup`'s default); the default is read once from the exe by the tool that generates the original files. What the code works out as it goes is `null` or a text (`"teams": null`, `"home": "drawn"`), and the hub leaves it alone.
 
-**Bench and substitutions:** `bench` (substitutes named) and `subs` (substitutions allowed) hold for every match of the competition; `final_bench` and `final_subs`, only for the final (all its matches). A stage may have its own (`bench` and `subs` inside it, in `stages`). The first one the file says holds: the final's, the stage's, the competition's. Each goes from 0 to 9. Null, `"parent"` or absent: it says nothing.
+**Bench and substitutions:** `bench` (substitutes named) and `subs` (substitutions allowed) hold for every match of the competition; `final_bench` and `final_subs`, only for the final (all its matches). A stage may have its own (`bench` and `subs` inside it, in `stages`). The first one the file says holds: the final's, the stage's, the competition's. Each goes from 0 to 9. Null, `"parent"` or absent: it says nothing. In `rules`, `"nation"` is the number of the country (`squad.subs_named` and `squad.subs_used`, §8.3); a competition of the original that has the same number as its country says it without writing it, so a change of the country's goes to all of them, and one that writes a number, even the original's, keeps it.
 
 **Tiebreaks:** `wins`, `goal_difference`, `goals_for`, `head_to_head`, `away_goals`, `stored_order` (the engine's codes 1 to 6, correctly named: 3 is wins, 4 is head-to-head). The game holds up to four. In a competition played from the file (§3.5) the list has as many as the regulations ask for, in this order, and these too:
 
@@ -1026,7 +1026,9 @@ In the original they are 2 years in Spain and Portugal, 10 in Italy, Finland and
            "foreigners_named": 3, "extra_slots": [ { "nations": [ "afc" ], "count": 1 } ] }
 ```
 
-The other members (`b_teams`, `reserve_squads`, `subs_named`...) describe the code, and the engine does not read them. The bench and the substitutions belong to each competition (§3.1).
+**Bench.** `subs_named` (on the bench) and `subs_used` (substitutions), from 0 to 9, hold in every competition of the country that has no number of its own (§3.1), in every year: in `variants` they are not read.
+
+The other members (`b_teams`, `reserve_squads`...) describe the code, and the engine does not read them: the editor shows them without letting them be changed.
 
 ### 8.4 Discipline (`discipline`)
 

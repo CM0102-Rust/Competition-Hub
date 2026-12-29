@@ -26,7 +26,7 @@
  "new_competition": {"name": "Israel League Cup", "short_name": "Israel League Cup", "abbreviation": "ILC", "reputation": 7},
  "optional": true,
  "constructor": {"year": "game", "discipline": "own", "importance": 12},
- "rules": {"bench": 9, "subs": 5, "club_type": 1},
+ "rules": {"bench": "nation", "subs": "nation", "club_type": 1},
  "table": {"clubs": 14, "prize_fund": 80000},
  "dates": {"start": "08/09", "end": "30/01"},
  "generator": {

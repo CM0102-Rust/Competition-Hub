@@ -23,7 +23,7 @@
  },
  "new_competition": {"name": "Sri Lanka FA Cup", "short_name": "Sri Lanka FA Cup", "abbreviation": "SLF", "reputation": 1},
  "constructor": {"year": "game", "discipline": "own", "importance": 20},
- "rules": {"bench": 9, "subs": 5, "club_type": 1},
+ "rules": {"bench": "nation", "subs": "nation", "club_type": 1},
  "table": {"clubs": 24, "prize_fund": 2000},
  "dates": {"start": "25/07", "end": "03/10"},
  "generator": {

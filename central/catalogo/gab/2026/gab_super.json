@@ -28,7 +28,7 @@
  "new_competition": {"name": "Gabon Super Cup", "short_name": "Gabon Super Cup", "abbreviation": "GSC", "reputation": 1},
  "optional": true,
  "constructor": {"year": "game", "discipline": "own", "importance": 12},
- "rules": {"bench": 9, "subs": 5, "club_type": 1},
+ "rules": {"bench": "nation", "subs": "nation", "club_type": 1},
  "table": {"clubs": 2, "prize_fund": 0},
  "stages": [
   {

@@ -24,7 +24,7 @@
  },
  "new_competition": {"name": "Gibraltar Cup", "short_name": "Gibraltar Cup", "abbreviation": "GC", "reputation": 2},
  "constructor": {"year": "game", "discipline": "own", "importance": 20},
- "rules": {"bench": 9, "subs": 5, "club_type": 1},
+ "rules": {"bench": "nation", "subs": "nation", "club_type": 1},
  "table": {"clubs": 12, "prize_fund": 5000},
  "dates": {"start": "31/01", "end": "13/03"},
  "generator": {

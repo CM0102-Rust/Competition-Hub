@@ -23,7 +23,7 @@
  },
  "new_competition": {"name": "Niger Cup", "short_name": "Niger Cup", "abbreviation": "NC", "reputation": 2},
  "constructor": {"year": "game", "discipline": "own", "importance": 20},
- "rules": {"bench": 9, "subs": 5, "club_type": 1},
+ "rules": {"bench": "nation", "subs": "nation", "club_type": 1},
  "table": {"clubs": 16, "prize_fund": 5000},
  "dates": {"start": "06/10", "end": "05/06"},
  "generator": {

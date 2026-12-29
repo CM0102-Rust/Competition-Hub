@@ -36,7 +36,7 @@
  },
  "new_competition": {"name": "Austrian Cup", "short_name": "Austrian Cup", "abbreviation": "AUC", "reputation": 11},
  "constructor": {"year": "game", "discipline": "own", "importance": 20},
- "rules": {"bench": 9, "subs": 5, "club_type": 1},
+ "rules": {"bench": "nation", "subs": "nation", "club_type": 1},
  "table": {"clubs": 64, "prize_fund": 150000},
  "dates": {"start": "24/07", "end": "01/05"},
  "stages": [

@@ -21,7 +21,7 @@
  },
  "new_competition": {"name": "Belarusian Cup", "short_name": "Belarusian Cup", "abbreviation": "BC", "reputation": 6},
  "constructor": {"year": "game", "discipline": "own", "importance": 20},
- "rules": {"bench": 9, "subs": 5, "club_type": 1},
+ "rules": {"bench": "nation", "subs": "nation", "club_type": 1},
  "table": {"clubs": 69, "prize_fund": 30000},
  "dates": {"start": "26/04", "end": "05/12"},
  "generator": {

@@ -361,8 +361,8 @@ pub static RULES: &[Field] = &[
     f("club_type", "Who plays", "Quem joga", "Clubs of one nation, of several, or national teams", "Clubes de um país, de vários, ou seleções", Code(CLUB_TYPES)),
     f("club_sides", "Played by clubs", "Jogada por clubes", "Clubs, not national teams", "Clubes, não seleções", Switch(1)),
     f("comp_type", "Record in the game", "Registro no jogo", "Kept as a cup or as a league", "Guardada como copa ou como liga", Code(&[(1, "Cup", "Copa"), (2, "League", "Liga")])),
-    f("bench", "Substitutes on the bench", "Reservas no banco", "How many players sit on the bench", "Quantos jogadores ficam no banco", Int(0, 9)),
-    f("subs", "Substitutions", "Substituições", "How many players may come on", "Quantos jogadores podem entrar", Int(0, 9)),
+    f("bench", "Substitutes on the bench", "Reservas no banco", "How many players sit on the bench", "Quantos jogadores ficam no banco", OF_THE_NATION),
+    f("subs", "Substitutions", "Substituições", "How many players may come on", "Quantos jogadores podem entrar", OF_THE_NATION),
     f("final_bench", "Bench in the final", "Banco na final", "How many players sit on the bench in the final", "Quantos jogadores ficam no banco na final", Int(0, 9)),
     f("final_subs", "Substitutions in the final", "Substituições na final", "How many players may come on in the final", "Quantos jogadores podem entrar na final", Int(0, 9)),
     f("fixed_numbers", "Fixed shirt numbers", "Numeração fixa", "Each player keeps his number, with a list handed in before the first round", "Cada jogador mantém o número, com a lista entregue antes da 1ª rodada", Switch(2)),
@@ -745,6 +745,8 @@ pub static CONFLICTS: &[Field] = &[
 
 // ------------------------------------------------------------------------------------------------ stages
 
+/// The bench of a competition: a number of its own, or the one of its nation (`country`).
+static OF_THE_NATION: Kind = OneOf(&[Int(0, 9), Choice(&[(crate::country::NATION, "The same as the country", "O mesmo do país")])]);
 static PARENT: Kind = Choice(&[("parent", "The same as the competition", "O mesmo da competição")]);
 
 pub static LABELS: &[Field] = &[

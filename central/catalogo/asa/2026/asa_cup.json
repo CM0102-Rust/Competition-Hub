@@ -22,7 +22,7 @@
  },
  "new_competition": {"name": "American Samoa Cup", "short_name": "American Samoa Cup", "abbreviation": "ASC", "reputation": 1},
  "constructor": {"year": "game", "discipline": "own", "importance": 20},
- "rules": {"bench": 9, "subs": 5, "club_type": 1},
+ "rules": {"bench": "nation", "subs": "nation", "club_type": 1},
  "table": {"clubs": 11, "prize_fund": 2000},
  "dates": {"start": "24/03", "end": "07/11"},
  "generator": {

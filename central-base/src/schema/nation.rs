@@ -180,7 +180,7 @@ pub static SEASON: &[Field] = &[
     f("end_day", "Turnover day", "Dia da virada", "The season is closed and the next one is set up", "A temporada fecha e a seguinte é montada", Date),
     f("season_year", "Year of the season", "Ano da temporada", "The year that names the season", "O ano que dá nome à temporada", Group(YEAR)),
     f("calendar_year", "Inside one year", "Dentro de um ano", "The season starts and ends in the same year", "A temporada começa e termina no mesmo ano", Bool),
-    f("year_step", "A new season each year", "Uma temporada por ano", "Whether the year of the season moves at the turnover", "Se o ano da temporada anda na virada", Switch(1)),
+    f("year_step", "A new season each year", "Uma temporada por ano", "Whether the year of the season moves at the turnover", "Se o ano da temporada anda na virada", Fixed),
     f("start_moved_4_weeks", "Year four weeks later", "Ano quatro semanas depois", "The year of the season is that of four weeks after the first day", "O ano da temporada é o de quatro semanas depois do primeiro dia", Bool),
     f("unselected", "When the nation is not chosen", "Quando o país não é escolhido", "The dates used when the nation is not played in the career", "As datas usadas quando o país não é jogado na carreira", Group(&[
         f("start", "First day", "Primeiro dia", "The season starts on this day", "A temporada começa neste dia", Date),
@@ -279,7 +279,7 @@ pub static TRANSFERS: &[Field] = &[
         f("defect", "Defect of the original", "Defeito do original", "A defect kept as in the original", "Um defeito mantido como no original", Fixed),
     ])).null("None", "Nenhum"),
     f("rules_id", "Rules in the original", "Regras no original", "The nation's place in the original's table of rules", "O lugar do país na tabela de regras do original", Fixed),
-    f("rules_class", "Rules of another nation", "Regras de outro país", "The nation whose rules are used", "O país cujas regras são usadas", Nation),
+    f("rules_class", "Rules of another nation", "Regras de outro país", "The nation whose rules are used", "O país cujas regras são usadas", Fixed),
 ];
 
 // ------------------------------------------------------------------------------------------------ squad
@@ -329,10 +329,10 @@ pub static SQUAD: &[Field] = &[
     f("non_eu_squad_by_division", "Outside the Union, by division", "Fora da União, por divisão", "The limit in the squad for each division", "O limite no elenco para cada divisão", Map(BY_COMPETITION, &LIMIT_OR_NONE)).null("The same for all", "O mesmo para todas"),
     f("foreigners_signing", "Foreigners to sign", "Estrangeiros a contratar", "The most a club may have when it signs another", "O máximo que o clube pode ter ao contratar outro", LIMIT),
     f("foreigners_outside_top", "Foreigners below the top league", "Estrangeiros abaixo da primeira divisão", "The most a club of the lower divisions may have", "O máximo dos clubes das divisões de baixo", OneOf(&[LIMIT, Choice(&[("category_b_only", "Only in category B", "Só na categoria B")])])),
-    f("reserve_foreigners_named", "Foreigners in a reserve match", "Estrangeiros no jogo dos reservas", "The most foreigners in a reserve match", "O máximo de estrangeiros num jogo dos reservas", Int(0, 50)),
-    f("subs_named", "Substitutes on the bench", "Reservas no banco", "The bench of the nation's matches", "O banco dos jogos do país", Int(0, 9)),
-    f("subs_used", "Substitutions", "Substituições", "How many players may come on", "Quantos jogadores podem entrar", Int(0, 9)),
-    f("subs_source", "Bench taken from", "Banco tirado de", "The competition the bench comes from", "A competição de onde vem o banco", Comp),
+    f("reserve_foreigners_named", "Foreigners in a reserve match", "Estrangeiros no jogo dos reservas", "The most foreigners in a reserve match", "O máximo de estrangeiros num jogo dos reservas", Fixed),
+    f("subs_named", "Substitutes on the bench", "Reservas no banco", "In every competition of the nation that has no number of its own", "Em todas as competições do país que não têm um número próprio", Int(0, 9)),
+    f("subs_used", "Substitutions", "Substituições", "In every competition of the nation that has no number of its own", "Em todas as competições do país que não têm um número próprio", Int(0, 9)),
+    f("subs_source", "Bench taken from", "Banco tirado de", "Where the original's numbers were read", "De onde foram lidos os números do original", Fixed),
     f("cup_tied", "Played for another club", "Jogou por outro clube", "Where a player who already played for another club may not play", "Onde não pode jogar quem já jogou por outro clube", Group(&[
         f("mode", "Holds in", "Vale em", "The competitions where he may not play", "As competições em que ele não pode jogar", Choice(&[
             ("none", "Nowhere", "Nenhuma"),
@@ -361,22 +361,17 @@ pub static SQUAD: &[Field] = &[
     ]))).null("None", "Nenhuma"),
     f("not_foreign", "Not foreign", "Não são estrangeiros", "Nations whose players count as from here, by the first nationality or the second", "Países cujos jogadores contam como daqui, pela primeira nacionalidade ou pela segunda", NATIONS).null("Nobody else", "Ninguém mais"),
     f("naturalisation", "Becoming a citizen", "Naturalização", "Who gets the nationality by the years at a club of the nation", "Quem ganha a nacionalidade pelos anos num clube do país", Group(NATURALISATION)).null("Never", "Nunca"),
-    f("naturalisation_by_contract", "National by contract", "Nacional pelo contrato", "Who becomes a national when he signs again", "Quem vira nacional ao renovar", Group(&[
-        f("weeks_at_club", "Weeks at the club", "Semanas no clube", "The least time at the club", "O tempo mínimo no clube", Int(0, 999)),
-        f("brazilians", "Brazilians", "Brasileiros", "Whether they always become nationals", "Se sempre viram nacionais", Choice(&[("always", "Always", "Sempre")])),
-        f("non_eu_contract_before", "Contract from up to", "Contrato de até", "A player from outside the Union is no foreigner when his contract started up to this day", "O jogador de fora da União não é estrangeiro quando o contrato dele começou até este dia", Text),
-        f("others", "The others", "Os outros", "The chance of the others", "A chance dos outros", Choice(&[("1_in_3", "One in three", "Um em três")])),
-    ])),
+    f("naturalisation_by_contract", "National by contract", "Nacional pelo contrato", "Who becomes a national when he signs again", "Quem vira nacional ao renovar", Fixed),
     f("clubs_sign_only", "Clubs that sign only some", "Clubes que só contratam alguns", "Clubs that sign only players of certain nations, by the first nationality or the second", "Clubes que só contratam jogadores de certos países, pela primeira nacionalidade ou pela segunda", List(&Group(&[
         f("clubs", "Clubs", "Clubes", "The clubs it holds for", "Os clubes em que vale", List(&CLUB_OR_NAME)).always(),
         f("nations", "Nations", "Países", "Where their players are from", "De onde são os jogadores deles", NATIONS).always(),
         f("applies_to", "Holds for", "Vale para", "Every player, or only the ones of the club's own nation: a foreigner is free then", "Todo jogador, ou só os do país do clube: o estrangeiro fica livre", Choice(&[("everyone", "Every player", "Todo jogador"), ("nationals", "Players of the club's nation", "Jogadores do país do clube")])),
     ]))).null("None", "Nenhum"),
     f("contract_type_5_plays", "Trialists may play", "Jogador em teste pode jogar", "Players on trial may play official matches", "Jogadores em teste podem jogar partidas oficiais", Bool),
-    f("b_teams", "B teams", "Times B", "The clubs have B teams in the leagues", "Os clubes têm times B nas ligas", Bool),
-    f("b_team_joint_squad", "Squad with the B team", "Elenco com o time B", "The most players of the first team and the B team together", "O máximo de jogadores do time principal e do B juntos", Int(0, 100)).null("No limit", "Sem limite"),
-    f("reserve_squads", "Reserve squads", "Times de reservas", "The clubs have a reserve squad", "Os clubes têm um time de reservas", Bool),
-    f("second_national_sides", "Second national team", "Segunda seleção", "The nation has a B team", "O país tem uma seleção B", Bool),
+    f("b_teams", "B teams", "Times B", "The clubs have B teams in the leagues", "Os clubes têm times B nas ligas", Fixed),
+    f("b_team_joint_squad", "Squad with the B team", "Elenco com o time B", "The most players of the first team and the B team together", "O máximo de jogadores do time principal e do B juntos", Fixed),
+    f("reserve_squads", "Reserve squads", "Times de reservas", "The clubs have a reserve squad", "Os clubes têm um time de reservas", Fixed),
+    f("second_national_sides", "Second national team", "Segunda seleção", "The nation has a B team", "O país tem uma seleção B", Fixed),
 ];
 
 // ------------------------------------------------------------------------------------------------ discipline and calendar

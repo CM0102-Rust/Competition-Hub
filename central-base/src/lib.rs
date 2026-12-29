@@ -3,6 +3,7 @@
 //!
 //! - `awards`: what each individual award of a nation goes by, and the seasons they are of.
 //! - `calendar`: the calendar generator, a season's rounds and the conflicts between competitions.
+//! - `country`: what the competitions of a nation take from its file.
 //! - `entrants`: who plays a competition and the numbers of a knockout.
 //! - `json`: the files' value, read, edited and written.
 //! - `key_names`, `key_places`: the names the game looks for in the database, and where the original's has them.
@@ -31,6 +32,7 @@
 
 pub mod awards;
 pub mod calendar;
+pub mod country;
 pub mod database;
 pub mod discipline;
 pub mod entrants;

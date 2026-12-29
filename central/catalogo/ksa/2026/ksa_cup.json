@@ -35,7 +35,7 @@
  "identity": {"db": "Saudi King's Cup", "nation": "ksa", "roles": ["nation.main_cup"]},
  "class": {"type": "cup", "modes": {}},
  "constructor": {"year": "game", "discipline": "own", "importance": 20, "stages": 0},
- "rules": {"bench": 9, "subs": 5, "club_type": 1},
+ "rules": {"bench": "nation", "subs": "nation", "club_type": 1},
  "table": {"clubs": 32, "prize_fund": 800000},
  "stages": [
   {

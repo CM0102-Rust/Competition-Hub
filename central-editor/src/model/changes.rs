@@ -406,7 +406,7 @@ mod tests {
         assert_eq!(options_elsewhere(&p, "nation:sco"), [WORLD]);
         let files: Vec<(String, &Json)> = p.files().map(|(k, f)| (k.clone(), f)).collect();
         assert_eq!(place_of(&object([("targets", vec!["*".into()].into())]), &files).as_deref(), Some(WORLD));
-        for (name, place) in [("subs_all_9_5", true), ("foreign_none_eu", true), ("b_teams_50", true), ("fitness_nick_v3", false), ("no_work_permits", false)] {
+        for (name, place) in [("subs_all_9_5", true), ("foreign_none_eu", true), ("b_teams_50", false), ("fitness_nick_v3", false), ("no_work_permits", false)] {
             assert_eq!(of(name).1, place, "{name}");
         }
     }

@@ -24,7 +24,7 @@
  },
  "new_competition": {"name": "Taiwan FA Cup", "short_name": "Taiwan FA Cup", "abbreviation": "TFC", "reputation": 3},
  "constructor": {"year": "game", "discipline": "own", "importance": 20},
- "rules": {"bench": 9, "subs": 5, "club_type": 1},
+ "rules": {"bench": "nation", "subs": "nation", "club_type": 1},
  "table": {"clubs": 20, "prize_fund": 5000},
  "dates": {"start": "09/04", "end": "15/05"},
  "generator": {

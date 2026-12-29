@@ -25,7 +25,7 @@
  },
  "new_competition": {"name": "Mozambican Cup", "short_name": "Mozambican Cup", "abbreviation": "MC", "reputation": 4},
  "constructor": {"year": "game", "discipline": "own", "importance": 20},
- "rules": {"bench": 9, "subs": 5, "club_type": 1},
+ "rules": {"bench": "nation", "subs": "nation", "club_type": 1},
  "table": {"clubs": 16, "prize_fund": 15000},
  "dates": {"start": "25/05", "end": "05/12"},
  "generator": {

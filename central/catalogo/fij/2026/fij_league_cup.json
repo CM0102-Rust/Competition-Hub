@@ -21,7 +21,7 @@
  "new_competition": {"name": "Fiji District Cup", "short_name": "Fiji District Cup", "abbreviation": "FDC", "reputation": 1},
  "optional": true,
  "constructor": {"year": "game", "discipline": "own", "importance": 12},
- "rules": {"bench": 9, "subs": 5, "club_type": 1},
+ "rules": {"bench": "nation", "subs": "nation", "club_type": 1},
  "table": {"clubs": 8, "prize_fund": 2000},
  "dates": {"start": "21/08", "end": "12/09"},
  "generator": {

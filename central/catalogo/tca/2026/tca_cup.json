@@ -23,7 +23,7 @@
  },
  "new_competition": {"name": "Turks and Caicos Cup", "short_name": "Turks and Caicos Cup", "abbreviation": "TAC", "reputation": 1},
  "constructor": {"year": "game", "discipline": "own", "importance": 20},
- "rules": {"bench": 9, "subs": 5, "club_type": 1},
+ "rules": {"bench": "nation", "subs": "nation", "club_type": 1},
  "table": {"clubs": 8, "prize_fund": 2000},
  "dates": {"start": "25/11", "end": "05/06"},
  "generator": {

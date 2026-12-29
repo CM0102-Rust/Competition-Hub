@@ -22,7 +22,7 @@
  },
  "new_competition": {"name": "Equatorial Guinea Cup", "short_name": "Equatorial Guinea Cup", "abbreviation": "EGC", "reputation": 2},
  "constructor": {"year": "game", "discipline": "own", "importance": 20},
- "rules": {"bench": 9, "subs": 5, "club_type": 1},
+ "rules": {"bench": "nation", "subs": "nation", "club_type": 1},
  "table": {"clubs": 16, "prize_fund": 5000},
  "dates": {"start": "17/03", "end": "05/12"},
  "generator": {

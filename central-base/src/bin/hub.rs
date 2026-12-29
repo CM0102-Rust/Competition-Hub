@@ -212,7 +212,7 @@ fn key_by_name(path: &Path, json: &Json) -> String {
 /// The files of the paths, those inside packs too; an id of the original library stands for its file. Without paths, the
 /// original library.
 fn read(paths: &[String], lang: Lang) -> Result<Vec<Doc>, String> {
-    let built_in = |f: &(&str, &str)| Json::parse(f.1).map(|json| Doc { key: f.0.to_string(), shown: f.0.to_string(), json, in_pack: false });
+    let built_in = |f: &(&str, &str)| original(f.0).cloned().ok_or(String::new()).map(|json| Doc { key: f.0.to_string(), shown: f.0.to_string(), json, in_pack: false });
     if paths.is_empty() {
         return LIBRARY.iter().map(built_in).collect();
     }
@@ -481,7 +481,6 @@ fn bring_in(pack: &Path, out: &Path, replace: bool, db: Option<&Database>, lang:
 #[cfg(test)]
 mod tests {
     use super::*;
-    use cm0102_central::pack::original;
 
     struct Folder(PathBuf);
 

@@ -21,7 +21,7 @@
  "new_competition": {"name": "Vanuatu Champions Cup", "short_name": "Vanuatu Champions Cup", "abbreviation": "VCC", "reputation": 1},
  "optional": true,
  "constructor": {"year": "game", "discipline": "own", "importance": 12},
- "rules": {"bench": 9, "subs": 5, "club_type": 1},
+ "rules": {"bench": "nation", "subs": "nation", "club_type": 1},
  "table": {"clubs": 8, "prize_fund": 2000},
  "dates": {"start": "26/05", "end": "19/06"},
  "generator": {

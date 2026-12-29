@@ -25,7 +25,7 @@
  },
  "new_competition": {"name": "Latvian Cup", "short_name": "Latvian Cup", "abbreviation": "LC", "reputation": 4},
  "constructor": {"year": "game", "discipline": "own", "importance": 20},
- "rules": {"bench": 9, "subs": 5, "club_type": 1},
+ "rules": {"bench": "nation", "subs": "nation", "club_type": 1},
  "table": {"clubs": 50, "prize_fund": 15000},
  "dates": {"start": "30/03", "end": "14/11"},
  "generator": {

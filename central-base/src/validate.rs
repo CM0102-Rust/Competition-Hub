@@ -4,6 +4,7 @@
 //! An error is a file that is wrong: in itself, against the others or against the database. A warning is what the game
 //! leaves out of a right one, or what was probably not meant. `schema` has the members and what each one takes, `season` what
 //! the file says in a year, `rules` and `rounds` what the game has room for; here, what comes out of them together.
+use crate::country::{nation_of, NATION, TAKEN};
 use crate::awards;
 use crate::calendar::{days_of, edition, every, set_up_on};
 use crate::database::{folded, other_names, say, Database};
@@ -662,6 +663,7 @@ impl<'a> Checker<'a> {
         }
         self.options();
         if self.was != Some(doc) {
+            self.of_the_nation();
             self.unread();
         }
         self.clubs();
@@ -2300,6 +2302,23 @@ impl<'a> Checker<'a> {
             let one = round.and_then(|i| [format!("{list}.{i}"), format!("{list}.rounds.{i}")].into_iter().find(|p| !view.at(p).is_null()));
             if !self.told(&view.written(&list)) {
                 self.add(level, &view.written(&one.unwrap_or(list)), message);
+            }
+        }
+    }
+
+    /// The bench of a nation holds in every season, and a competition takes it only from a nation.
+    fn of_the_nation(&mut self) {
+        let doc = self.doc;
+        for (own, of) in TAKEN {
+            if doc.at(own).str() == Some(NATION) && nation_of(doc).is_none() {
+                self.add(Level::Warning, own, pick(self.lang, "This competition is of no country: write the number.", "Esta competição não é de um país: escreva o número.").to_string());
+            }
+            for k in (0..doc.get("variants").arr().len()).filter(|_| doc.get("kind").str() == Some("nation")) {
+                let path = format!("variants.{k}.{of}");
+                if doc.find(&path).is_some() {
+                    self.add(Level::Warning, &path, pick(self.lang, "The bench of a country is the same in every year: the game does not read this change. A competition may have one by year.",
+                        "O banco do país é o mesmo em todos os anos: o jogo não lê esta mudança. Uma competição pode ter um por ano.").to_string());
+                }
             }
         }
     }

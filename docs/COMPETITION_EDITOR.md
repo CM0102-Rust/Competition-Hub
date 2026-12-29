@@ -104,6 +104,8 @@ The stages are drawn as a diagram: drag a place onto another to change who meets
 
 Season dates, transfer windows and loans, foreigners and bench, cards and bans, awards, menu.
 
+The **bench and the substitutions** of the Squad page hold in every competition of the country, except the ones with numbers of their own. Those are listed there, with a button that makes them follow the country. On the **Rules** page of a competition you choose between "The same as the country" and a number.
+
 ![nation identity](images/editor/33-nation-identity.png)
 
 ![nation season](images/editor/34-nation-season.png)

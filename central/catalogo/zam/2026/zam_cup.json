@@ -25,7 +25,7 @@
  },
  "new_competition": {"name": "Zambian Cup", "short_name": "Zambian Cup", "abbreviation": "ZC", "reputation": 6},
  "constructor": {"year": "game", "discipline": "own", "importance": 20},
- "rules": {"bench": 9, "subs": 5, "club_type": 1},
+ "rules": {"bench": "nation", "subs": "nation", "club_type": 1},
  "table": {"clubs": 21, "prize_fund": 30000},
  "dates": {"start": "01/11", "end": "06/03"},
  "generator": {

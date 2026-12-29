@@ -3,6 +3,7 @@
 //!
 //! A club's ID is its place in one database and changes in the next: a pack leaves with the ID and the name of the
 //! database it was made on, and on the way in each club is looked for in the importer's.
+use crate::country;
 use crate::database::{folded, say, Database};
 use crate::json::{object, Json};
 use crate::lang::Lang;
@@ -13,10 +14,20 @@ use std::borrow::Cow;
 use std::collections::{BTreeSet, HashMap};
 use std::sync::OnceLock;
 
-/// The original library's file of a key.
+/// The original library's file of a key; what a competition has as its nation, by the word (`country`).
 pub fn original(key: &str) -> Option<&'static Json> {
     static FILES: OnceLock<HashMap<&str, Json>> = OnceLock::new();
-    FILES.get_or_init(|| LIBRARY.iter().filter_map(|f| Some((f.0, Json::parse(f.1).ok()?))).collect()).get(key)
+    let read = || {
+        let mut files: HashMap<&str, Json> = LIBRARY.iter().filter_map(|f| Some((f.0, Json::parse(f.1).ok()?))).collect();
+        let nations: HashMap<String, Json> = files.iter().filter(|f| f.0.starts_with("nation:")).map(|(k, f)| (k.to_string(), f.clone())).collect();
+        for f in files.values_mut() {
+            if let Some(nation) = country::nation_of(f).and_then(|n| nations.get(&n)) {
+                country::worded(f, nation);
+            }
+        }
+        files
+    };
+    FILES.get_or_init(read).get(key)
 }
 
 /// The competitions of the original's that one engine plays together: the finals and the qualifying ones, which give them their teams

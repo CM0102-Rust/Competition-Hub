@@ -15,7 +15,7 @@
  },
  "new_competition": {"name": "Malaysian FA Cup", "short_name": "Malaysian FA Cup", "abbreviation": "MFC", "reputation": 6},
  "constructor": {"year": "game", "discipline": "own", "importance": 20},
- "rules": {"bench": 9, "subs": 5, "club_type": 1},
+ "rules": {"bench": "nation", "subs": "nation", "club_type": 1},
  "table": {"clubs": 16, "prize_fund": 30000},
  "dates": {"start": "01/09", "end": "16/01"},
  "generator": {

@@ -34,7 +34,7 @@
   ],
   "free_transfer": false
  },
- "squad": {"foreigners_squad": 8, "foreigners_named": 8, "non_eu_squad": null, "non_eu_named": null},
+ "squad": {"subs_named": 9, "subs_used": 5, "foreigners_squad": 8, "foreigners_named": 8, "non_eu_squad": null, "non_eu_named": null},
  "discipline": [
   {
    "id": "national",

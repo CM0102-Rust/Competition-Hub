@@ -15,7 +15,7 @@
  },
  "new_competition": {"name": "Romanian Cup", "short_name": "Romanian Cup", "abbreviation": "RC", "reputation": 8},
  "constructor": {"year": "game", "discipline": "own", "importance": 20},
- "rules": {"bench": 9, "subs": 5, "club_type": 1},
+ "rules": {"bench": "nation", "subs": "nation", "club_type": 1},
  "table": {"clubs": 132, "prize_fund": 80000},
  "dates": {"start": "29/07", "end": "15/05"},
  "generator": {

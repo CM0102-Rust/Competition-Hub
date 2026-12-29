@@ -21,7 +21,7 @@
  },
  "new_competition": {"name": "São Tomé and Príncipe Cup", "short_name": "São Tomé and Príncipe Cup", "abbreviation": "STA", "reputation": 1},
  "constructor": {"year": "game", "discipline": "own", "importance": 20},
- "rules": {"bench": 9, "subs": 5, "club_type": 1},
+ "rules": {"bench": "nation", "subs": "nation", "club_type": 1},
  "table": {"clubs": 2, "prize_fund": 2000},
  "dates": {"start": "24/03", "end": "07/11"},
  "generator": {

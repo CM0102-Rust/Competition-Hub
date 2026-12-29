@@ -22,7 +22,7 @@
  },
  "new_competition": {"name": "Malawian Cup", "short_name": "Malawian Cup", "abbreviation": "MC", "reputation": 2},
  "constructor": {"year": "game", "discipline": "own", "importance": 20},
- "rules": {"bench": 9, "subs": 5, "club_type": 1},
+ "rules": {"bench": "nation", "subs": "nation", "club_type": 1},
  "table": {"clubs": 28, "prize_fund": 5000},
  "dates": {"start": "19/05", "end": "27/03"},
  "generator": {

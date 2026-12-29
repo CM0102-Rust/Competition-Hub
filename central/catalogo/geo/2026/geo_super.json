@@ -31,7 +31,7 @@
  "new_competition": {"name": "Georgian Super Cup", "short_name": "Georgian Super Cup", "abbreviation": "GSC", "reputation": 3},
  "optional": true,
  "constructor": {"year": "game", "discipline": "own", "importance": 12},
- "rules": {"bench": 9, "subs": 5, "club_type": 1},
+ "rules": {"bench": "nation", "subs": "nation", "club_type": 1},
  "table": {"clubs": 4, "prize_fund": 0},
  "stages": [
   {

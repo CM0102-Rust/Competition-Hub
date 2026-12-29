@@ -33,7 +33,7 @@
  },
  "class": {"type": "group_cup"},
  "constructor": {"year": "game", "discipline": "own", "importance": 12, "stages": 4},
- "rules": {"bench": 9, "subs": 5, "club_type": 1},
+ "rules": {"bench": "nation", "subs": "nation", "club_type": 1},
  "table": {"clubs": 16},
  "dates": {"start": "07/06", "end": "28/06"},
  "stages": [

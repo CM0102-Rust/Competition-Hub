@@ -22,7 +22,7 @@
  "new_competition": {"name": "Lesotho League Cup", "short_name": "Lesotho League Cup", "abbreviation": "LLC", "reputation": 1},
  "optional": true,
  "constructor": {"year": "game", "discipline": "own", "importance": 12},
- "rules": {"bench": 9, "subs": 5, "club_type": 1},
+ "rules": {"bench": "nation", "subs": "nation", "club_type": 1},
  "table": {"clubs": 8, "prize_fund": 2000},
  "dates": {"start": "25/09", "end": "06/02"},
  "generator": {

@@ -15,7 +15,7 @@
  },
  "new_competition": {"name": "Turkmenistan Cup", "short_name": "Turkmenistan Cup", "abbreviation": "TC", "reputation": 2},
  "constructor": {"year": "game", "discipline": "own", "importance": 20},
- "rules": {"bench": 9, "subs": 5, "club_type": 1},
+ "rules": {"bench": "nation", "subs": "nation", "club_type": 1},
  "table": {"clubs": 8, "prize_fund": 5000},
  "dates": {"start": "06/05", "end": "12/12"},
  "generator": {

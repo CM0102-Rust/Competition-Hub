@@ -3361,6 +3361,21 @@ pub(crate) unsafe fn cup_end_on_draw(cup: Cup, f: Fixture, tie: u32, feeder_tie:
     1
 }
 
+/// The rules of the third match of a tie, the last there is room for. The original's FA Trophy gives it no penalties: drawn again, the tie
+/// has no winner (the error boxes of lines 0x5aa and 0x4be, and the cup stops). It goes to extra time and penalties then, but where a draw
+/// ends the cup (`cup_replays_exhausted`).
+unsafe fn rules_of_the_last_match(cup: Cup, round: i32, tie: u32) -> u16 {
+    const EXTRA_TIME: u16 = 2;
+    const PENALTIES: u16 = 1;
+    const SHOOT_OUT: u16 = 0x20;
+    let rules = read_u16(round_record(cup, round) + cup_fixture_fields::ROUND_LATER_TIE_RULES);
+    if rules & (PENALTIES | SHOOT_OUT) != 0 || cup_replays_exhausted(cup, round, tie) {
+        return rules;
+    }
+    fixed!("0x51a150", "cup {} round {}: the last match of a tie had no penalties (drawn, the original stops the cup)", read_i32(read_usize(cup.addr() + 4)), round);
+    rules | EXTRA_TIME | PENALTIES
+}
+
 /// A single match drawn (`cup_decision::DRAW`): the replay.
 ///
 /// A copy of the match; before the first replay its date moves `cup_round::LEG_GAP_DAYS` days on (the byte unsigned);
@@ -3409,7 +3424,7 @@ pub(crate) unsafe fn cup_schedule_replay(cup: Cup, f: Fixture, slot: i32, played
         }
         1 => {
             covered!("gra_25 second replay");
-            p.set_tie_rules(read_u16(r + cup_fixture_fields::ROUND_LATER_TIE_RULES));
+            p.set_tie_rules(rules_of_the_last_match(cup, round, tie()));
             p.set_flags(p.flags() & !4);
         }
         _ => {
@@ -3456,7 +3471,7 @@ pub(crate) unsafe fn cup_schedule_deciding_match(cup: Cup, f: Fixture, slot: i32
     cup_follow_home_stadium(p);
     cup_clear_fixture_result(p);
     p.set_match_stats_slot(u32::MAX);
-    p.set_tie_rules(read_u16(round_record(cup, round) + cup_fixture_fields::ROUND_LATER_TIE_RULES));
+    p.set_tie_rules(rules_of_the_last_match(cup, round, tie));
     p.set_flags(p.flags() & 0xf0);
     add_fixture_to_calendar(p);
     1

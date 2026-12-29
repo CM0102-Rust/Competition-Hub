@@ -20,7 +20,7 @@
  },
  "new_competition": {"name": "Bosnian Cup", "short_name": "Bosnian Cup", "abbreviation": "BC", "reputation": 6},
  "constructor": {"year": "game", "discipline": "own", "importance": 20},
- "rules": {"bench": 9, "subs": 5, "club_type": 1},
+ "rules": {"bench": "nation", "subs": "nation", "club_type": 1},
  "table": {"clubs": 32, "prize_fund": 30000},
  "dates": {"start": "27/10", "end": "15/05"},
  "generator": {

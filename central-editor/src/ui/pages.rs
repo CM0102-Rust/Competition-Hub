@@ -233,6 +233,34 @@ fn member_cards(form: &mut Form, ui: &mut Ui, keys: &[&str]) {
     }
 }
 
+/// The competitions the bench of the nation does not reach, each with a way to it.
+pub fn own_benches(form: &mut Form, ui: &mut Ui) {
+    let own = form.p.own_benches(form.key);
+    if own.is_empty() {
+        return;
+    }
+    ui.label(small(ui, form.t("The bench above does not reach these competitions, which have numbers of their own:", "O banco acima não vale para estas competições, que têm números próprios:")));
+    let mut back: Vec<String> = Vec::new();
+    for (key, n) in &own {
+        ui.horizontal(|ui| {
+            let of = |n: Option<i64>| n.map_or("–".to_string(), |n| n.to_string());
+            let (bench, on, subs) = (of(n[0]), form.t("on the bench", "no banco"), form.t("substitutions", "substituições"));
+            if ui.link(form.p.name(key)).clicked() {
+                form.open = Some(key.clone());
+            }
+            ui.label(small(ui, format!("{bench} {on}, {} {subs}", of(n[1]))));
+            if ui.button(form.t("Use the country's", "Usar o do país")).clicked() {
+                back.push(key.clone());
+            }
+        });
+    }
+    if own.len() > 1 && ui.button(form.t("Use the country's in all of them", "Usar o do país em todas")).clicked() {
+        back = own.into_iter().map(|x| x.0).collect();
+    }
+    form.files.extend(form.p.with_the_nation(&back).into_iter().filter_map(|(k, f)| Some((k, f?))));
+    ui.separator();
+}
+
 /// The name in the hub, on and off, and what the database says.
 fn general(form: &mut Form, ui: &mut Ui) -> Option<Act> {
     let mut act = None;

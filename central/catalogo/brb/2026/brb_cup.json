@@ -23,7 +23,7 @@
  },
  "new_competition": {"name": "Barbados FA Cup", "short_name": "Barbados FA Cup", "abbreviation": "BFC", "reputation": 1},
  "constructor": {"year": "game", "discipline": "own", "importance": 20},
- "rules": {"bench": 9, "subs": 5, "club_type": 1},
+ "rules": {"bench": "nation", "subs": "nation", "club_type": 1},
  "table": {"clubs": 22, "prize_fund": 2000},
  "dates": {"start": "24/03", "end": "07/11"},
  "generator": {

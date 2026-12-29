@@ -14,6 +14,7 @@
 
 use super::central_store::{announce, any, comp_ids, edited, file, generation, nations, original};
 use super::*;
+use cm0102_central::country::TAKEN;
 use cm0102_central::json::{object, Json};
 use cm0102_central::rounds::WEEKDAYS;
 use cm0102_central::season::{changes, overlay, stage_at, stage_value, value, Season};
@@ -662,6 +663,7 @@ impl Reader<'_> {
         // of a nation of ours the game reads the days, their weekdays and the kind of year alone (`central_nation`); of the legends' the day
         // before it is chosen too
         let (dates, weekdays, years, flags) = if self.new() { (&DATES[..(3 + opt_legends::alone() as u32) as usize], &SEASON_WEEKDAYS[..2], &YEARS[..0], &FLAGS[..1]) } else { (&DATES[..], &SEASON_WEEKDAYS[..], &YEARS[..], &FLAGS[..]) };
+        TAKEN.iter().for_each(|t| _ = self.member(t.1, |v| whole(v, 0, 9))); // the competitions take them (`central_store`)
         Rules {
             key: self.key,
             nation,
@@ -694,7 +696,7 @@ impl Reader<'_> {
         // a variant gives its seasons the squad block, and of it only what the squads read
         let old = base.get("variants").arr();
         for (k, v) in self.file.get("variants").arr().iter().enumerate().filter(|(_, v)| !old.contains(v)) {
-            let squad = v.get("squad").members().iter().map(|(name, _)| format!("squad.{}", name)).filter(|path| unread(path) || path == "squad.contract_type_5_plays");
+            let squad = v.get("squad").members().iter().map(|(name, _)| format!("squad.{}", name)).filter(|path| unread(path) || path == "squad.contract_type_5_plays" || TAKEN.iter().any(|t| t.1 == path));
             let blocks = ["transfers", "season"].into_iter().filter(|block| v.has(block)).map(String::from);
             out.extend(squad.chain(blocks).map(|path| format!("variants.{}.{}", k, path)));
         }
@@ -2116,11 +2118,28 @@ mod tests {
             unread(key, &file)
         };
         assert!(nation_keys().all(|key| unread(key, &[]).is_empty()));
-        assert_eq!(unread("nation:bra", &[("squad.non_eu_squad", "3"), ("squad.subs_named", "9"), ("squad.foreigners_squad", "9")]), ["squad.non_eu_squad", "squad.subs_named"]);
+        assert_eq!(unread("nation:bra", &[("squad.non_eu_squad", "3"), ("squad.mistyped", "true"), ("squad.subs_named", "9"), ("squad.foreigners_squad", "9")]), ["squad.non_eu_squad", "squad.mistyped"]);
         assert_eq!(unread("nation:fra", &[("transfers.signing_limits.max_free", "2"), ("transfers.signing_limits.window", "1")]), ["transfers.signing_limits.window"]);
         assert_eq!(unread("nation:fra", &[("season.start", "\"01/08\""), ("season.unselected.end", "null"), ("squad.mistyped", "1"), ("transfers", "5"), ("notes", "\"x\"")]), ["squad.mistyped"]);
         assert_eq!(unread("nation:eng", &[("variants", r#"[{"from": 2003, "squad": {"non_eu_named": 1, "subs_named": 3, "contract_type_5_plays": true}, "season": {}}]"#)]),
             ["variants.0.squad.subs_named", "variants.0.squad.contract_type_5_plays", "variants.0.season"]);
+    }
+
+    /// What the editor lets a person change in these blocks is read of some nation at least.
+    #[test]
+    fn nothing_to_edit_is_read_of_no_nation() {
+        use cm0102_central::schema::{nation, Kind};
+        let of = |block: &'static str, fields: &'static [cm0102_central::schema::Field]| fields.iter().filter(|f| !matches!(f.kind, Kind::Fixed)).map(move |f| format!("{block}.{}", f.key));
+        let mut left: Vec<String> = of("transfers", nation::TRANSFERS).chain(of("squad", nation::SQUAD)).chain(of("season", nation::SEASON)).collect();
+        for key in nation_keys() {
+            let file = library(key);
+            left.retain(|path| {
+                let mut other = file.clone();
+                other.set(path, if file.at(path).is_null() { Json::from(1i64) } else { Json::Null });
+                !unread(key, &other).is_empty()
+            });
+        }
+        assert_eq!(left, Vec::<String>::new());
     }
 
     /// The options the nation files bring ready are values the game takes, each one another rule than the original's.

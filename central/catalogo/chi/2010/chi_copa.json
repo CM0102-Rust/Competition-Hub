@@ -34,7 +34,7 @@
  },
  "class": {"type": "cup"},
  "constructor": {"year": "game", "discipline": "own", "importance": 12},
- "rules": {"bench": 7, "subs": 3, "club_type": 1},
+ "rules": {"bench": "nation", "subs": "nation", "club_type": 1},
  "table": {"clubs": 76, "prize_fund": 200000},
  "dates": {"start": "27/03", "end": "08/12"},
  "stages": [

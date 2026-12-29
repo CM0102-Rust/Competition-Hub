@@ -23,7 +23,7 @@
  "new_competition": {"name": "Reunion League Cup", "short_name": "Reunion League Cup", "abbreviation": "RLC", "reputation": 1},
  "optional": true,
  "constructor": {"year": "game", "discipline": "own", "importance": 12},
- "rules": {"bench": 9, "subs": 5, "club_type": 1},
+ "rules": {"bench": "nation", "subs": "nation", "club_type": 1},
  "table": {"clubs": 14, "prize_fund": 2000},
  "dates": {"start": "25/02", "end": "01/08"},
  "generator": {
