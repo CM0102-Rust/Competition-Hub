@@ -514,7 +514,9 @@ unsafe fn exchange_again(top: League, play: &Play, above: &Level, below: &Level,
     let gone_up = up.iter().filter(|r| plays_at(club(r), &above.places)).count();
     let marked = down.iter().filter(|r| plays_at(club(r), &below.places) || status(r) == 3).count();
     let relegated: u32 = upper.iter().map(|t| t.relegated_count() as u32).sum();
-    let room = lower.iter().map(|t| t.promoted_count() as u32).sum::<u32>() + below.held.iter().map(|l| super::central_stages::won_promotions(League(*l))).sum::<u32>();
+    let of_held = |count: unsafe fn(League) -> u32| below.held.iter().map(|l| count(League(*l))).sum::<u32>();
+    let by_tables = lower.iter().map(|t| t.promoted_count() as u32).sum::<u32>();
+    let room = by_tables.max(of_held(central_stages::group_promotions)) + of_held(central_stages::won_promotions);
     let promoted = up.iter().filter(|r| state && matches!(status(r), 0 | 5)).count();
     let more = still_to_move(marked, relegated as usize, room.max(promoted as u32) as usize, gone_up, refused as usize);
     if more == 0 {
@@ -541,7 +543,7 @@ unsafe fn exchange_again(top: League, play: &Play, above: &Level, below: &Level,
     if came.is_empty() {
         return play.log(&format!("{} clubs go down and {} came up: nobody else may", marked.max(relegated as usize), gone_up));
     }
-    let title = central_mend::title(play);
+    let title = central_mend::title(above.held.first().and_then(|l| Play::at(*l)).as_ref().unwrap_or(play));
     if state {
         return play.log(&format!("{} up, {} down", central_mend::names(&came), central_mend::names(&went)));
     }

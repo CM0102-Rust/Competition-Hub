@@ -1825,6 +1825,12 @@ pub(crate) unsafe fn won_promotions(league: League) -> u32 {
     (0..play.stage_count()).map(of).sum()
 }
 
+/// How many places the promotion groups of a league give, by its file: held or not, for a database with too few clubs for all of them.
+pub(crate) unsafe fn group_promotions(league: League) -> u32 {
+    let Some(play) = Play::at(league.addr()) else { return 0 };
+    (0..play.stage_count()).filter_map(|k| play.stage(k)).filter(|s| !s.knockout() && s.value("decides").str() == Some("promotion")).map(|s| s.goes_up()).sum()
+}
+
 /// The last table of the season a club played in, or the group it was in inside it, as a number; `u32::MAX` for none.
 pub(crate) unsafe fn last_group(play: &Play, club: u32) -> u32 {
     let league = League(central::row_of(play.id).map_or(0, |row| comp_object(row)));
