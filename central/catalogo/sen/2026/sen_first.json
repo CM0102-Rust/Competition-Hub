@@ -22,7 +22,7 @@
    }
   ]
  },
- "new_competition": {"name": "Senegalese First Division", "short_name": "Senegalese First Division", "abbreviation": "SFD", "reputation": 8},
+ "new_competition": {"name": "Senegalese First Division", "short_name": "Senegalese First Division", "abbreviation": "SFD"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

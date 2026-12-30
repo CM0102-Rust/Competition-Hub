@@ -38,7 +38,7 @@
   "roles": [],
   "only_with_extra_division": true
  },
- "new_competition": {"name": "English National League South", "short_name": "National League South", "abbreviation": "NLS", "reputation": 2},
+ "new_competition": {"name": "English National League South", "short_name": "National League South", "abbreviation": "NLS"},
  "class": {"type": "league", "modes": {}},
  "constructor": {"discipline": 9, "importance": 20, "stages": 3, "year": "game", "ground_capacity": 3000, "ground_seated": 250},
  "rules": {

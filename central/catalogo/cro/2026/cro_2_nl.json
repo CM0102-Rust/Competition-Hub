@@ -35,7 +35,7 @@
  },
  "engine": "data",
  "identity": {"db": "Croatian Druga NL", "db_aliases": ["Druga NL", "Croatian Second Football League"], "nation": "cro", "tier": 3, "roles": []},
- "new_competition": {"name": "Croatian Druga NL", "short_name": "Druga NL", "abbreviation": "D3", "reputation": 5},
+ "new_competition": {"name": "Croatian Druga NL", "short_name": "Druga NL", "abbreviation": "D3"},
  "class": {"type": "league", "modes": {}},
  "constructor": {"discipline": 33, "importance": 20, "stages": 1, "year": "game"},
  "rules": {

@@ -23,7 +23,7 @@
    }
   ]
  },
- "new_competition": {"name": "Latvian Second Division", "short_name": "Latvian Second Division", "abbreviation": "LSD", "reputation": 2},
+ "new_competition": {"name": "Latvian Second Division", "short_name": "Latvian Second Division", "abbreviation": "LSD"},
  "constructor": {"year": "game", "discipline": "league", "importance": 20},
  "rules": {
   "legs": 2,

@@ -23,7 +23,7 @@
    }
   ]
  },
- "new_competition": {"name": "Vanuatu Second Division", "short_name": "Vanuatu Second Division", "abbreviation": "VSD", "reputation": 1},
+ "new_competition": {"name": "Vanuatu Second Division", "short_name": "Vanuatu Second Division", "abbreviation": "VSD"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

@@ -23,7 +23,7 @@
    }
   ]
  },
- "new_competition": {"name": "Tanzanian Second Division", "short_name": "Tanzanian Second Division", "abbreviation": "TSD", "reputation": 4},
+ "new_competition": {"name": "Tanzanian Second Division", "short_name": "Tanzanian Second Division", "abbreviation": "TSD"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

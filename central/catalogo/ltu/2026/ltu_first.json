@@ -18,7 +18,7 @@
    }
   ]
  },
- "new_competition": {"name": "Lithuanian First Division", "short_name": "Lithuanian First Division", "abbreviation": "LFD", "reputation": 6},
+ "new_competition": {"name": "Lithuanian First Division", "short_name": "Lithuanian First Division", "abbreviation": "LFD"},
  "constructor": {"year": "game", "discipline": "league", "importance": 20},
  "rules": {
   "legs": 4,

@@ -43,7 +43,7 @@
  "source": "2026",
  "engine": "data",
  "identity": {"db": "Finnish Third Division", "db_aliases": ["Kakkonen", "Finnish Kakkonen"], "nation": "fin", "roles": [], "tier": 4},
- "new_competition": {"name": "Finnish Third Division", "short_name": "Third Division", "abbreviation": "D3", "reputation": 2},
+ "new_competition": {"name": "Finnish Third Division", "short_name": "Third Division", "abbreviation": "D3"},
  "class": {"type": "league", "modes": null},
  "constructor": {"year": "start(0)", "discipline": 10, "importance": 20, "stages": 10, "ground_capacity": null, "ground_seated": null},
  "rules": {

@@ -27,7 +27,7 @@
    }
   ]
  },
- "new_competition": {"name": "Bulgarian Third Division", "short_name": "Bulgarian Third Division", "abbreviation": "BTD", "reputation": 3},
+ "new_competition": {"name": "Bulgarian Third Division", "short_name": "Bulgarian Third Division", "abbreviation": "BTD"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

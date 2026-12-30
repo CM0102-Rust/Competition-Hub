@@ -32,7 +32,7 @@
    }
   ]
  },
- "new_competition": {"name": "Rwandan Second Division", "short_name": "Rwandan Second Division", "abbreviation": "RSD", "reputation": 2},
+ "new_competition": {"name": "Rwandan Second Division", "short_name": "Rwandan Second Division", "abbreviation": "RSD"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

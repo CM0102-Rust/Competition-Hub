@@ -18,7 +18,7 @@
    }
   ]
  },
- "new_competition": {"name": "Indonesian First Division", "short_name": "Indonesian First Division", "abbreviation": "IFD", "reputation": 8},
+ "new_competition": {"name": "Indonesian First Division", "short_name": "Indonesian First Division", "abbreviation": "IFD"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

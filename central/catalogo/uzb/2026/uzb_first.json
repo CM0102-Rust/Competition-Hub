@@ -13,7 +13,7 @@
   "regulation": "2026",
   "not_as_real": []
  },
- "new_competition": {"name": "Uzbekistan Super League", "short_name": "Uzbekistan Super League", "abbreviation": "USL", "reputation": 9},
+ "new_competition": {"name": "Uzbekistan Super League", "short_name": "Uzbekistan Super League", "abbreviation": "USL"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

@@ -18,7 +18,7 @@
    }
   ]
  },
- "new_competition": {"name": "Gibraltar Premier Division", "short_name": "Premier Division", "abbreviation": "GPD", "reputation": 4},
+ "new_competition": {"name": "Gibraltar Premier Division", "short_name": "Premier Division", "abbreviation": "GPD"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

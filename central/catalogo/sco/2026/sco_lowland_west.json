@@ -39,7 +39,7 @@
  },
  "engine": "data",
  "identity": {"db": "Scottish Lowland League West", "db_aliases": ["Lowland League West"], "nation": "sco", "tier": 5, "roles": []},
- "new_competition": {"name": "Scottish Lowland League West", "short_name": "Lowland League West", "abbreviation": "LLW", "reputation": 1},
+ "new_competition": {"name": "Scottish Lowland League West", "short_name": "Lowland League West", "abbreviation": "LLW"},
  "class": {"type": "league", "modes": {}},
  "constructor": {"discipline": 24, "importance": 20, "stages": 0, "year": "game"},
  "rules": {

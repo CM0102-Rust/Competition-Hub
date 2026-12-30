@@ -30,7 +30,7 @@
    }
   ]
  },
- "new_competition": {"name": "Swiss Promotion League", "short_name": "Swiss Promotion League", "abbreviation": "SPL", "reputation": 4},
+ "new_competition": {"name": "Swiss Promotion League", "short_name": "Swiss Promotion League", "abbreviation": "SPL"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

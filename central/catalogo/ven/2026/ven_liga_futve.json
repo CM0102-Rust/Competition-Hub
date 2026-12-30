@@ -477,5 +477,5 @@
   ],
   "feeder": {"picks": 6, "b_teams": "never"}
  },
- "new_competition": {"name": "Venezuelan Liga FUTVE", "short_name": "Venezuelan Liga FUTVE", "abbreviation": "VLF", "reputation": 10}
+ "new_competition": {"name": "Venezuelan Liga FUTVE", "short_name": "Venezuelan Liga FUTVE", "abbreviation": "VLF"}
 }

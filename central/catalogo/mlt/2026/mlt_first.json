@@ -19,7 +19,7 @@
    }
   ]
  },
- "new_competition": {"name": "Maltese First Division", "short_name": "Maltese First Division", "abbreviation": "MFD", "reputation": 5},
+ "new_competition": {"name": "Maltese First Division", "short_name": "Maltese First Division", "abbreviation": "MFD"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 1,

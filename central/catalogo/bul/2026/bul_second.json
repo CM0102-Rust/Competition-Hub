@@ -23,7 +23,7 @@
    {"pt": "Quantos jogos tem a repescagem não foi achado: aqui, ida e volta.", "en": "How many matches the play-off has was not found: here, two legs."}
   ]
  },
- "new_competition": {"name": "Bulgarian Second Division", "short_name": "Bulgarian Second Division", "abbreviation": "BSD", "reputation": 5},
+ "new_competition": {"name": "Bulgarian Second Division", "short_name": "Bulgarian Second Division", "abbreviation": "BSD"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

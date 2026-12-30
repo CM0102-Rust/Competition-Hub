@@ -19,7 +19,7 @@
    {"pt": "As datas não foram achadas: aqui vão de 15/08 a 24/05.", "en": "The dates were not found: here they run from 15/08 to 24/05."}
   ]
  },
- "new_competition": {"name": "Kosovan Second Division", "short_name": "Kosovan Second Division", "abbreviation": "KSD", "reputation": 2},
+ "new_competition": {"name": "Kosovan Second Division", "short_name": "Kosovan Second Division", "abbreviation": "KSD"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

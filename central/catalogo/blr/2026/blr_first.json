@@ -13,7 +13,7 @@
   "regulation": "2026",
   "not_as_real": []
  },
- "new_competition": {"name": "Belarusian Premier League", "short_name": "Belarusian Premier League", "abbreviation": "BPL", "reputation": 8},
+ "new_competition": {"name": "Belarusian Premier League", "short_name": "Belarusian Premier League", "abbreviation": "BPL"},
  "constructor": {"year": "game", "discipline": "league", "importance": 20},
  "rules": {
   "legs": 2,

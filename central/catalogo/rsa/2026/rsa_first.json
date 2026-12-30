@@ -13,7 +13,7 @@
   "regulation": "2026/27",
   "not_as_real": []
  },
- "new_competition": {"name": "South African Premiership", "short_name": "South African Premiership", "abbreviation": "SAP", "reputation": 10},
+ "new_competition": {"name": "South African Premiership", "short_name": "South African Premiership", "abbreviation": "SAP"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

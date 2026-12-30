@@ -449,8 +449,7 @@
    "new_competition": {
     "name": "Chilean First Division",
     "short_name": "Chilean First",
-    "abbreviation": "CPD",
-    "reputation": 11
+    "abbreviation": "CPD"
    }
   },
   {
@@ -795,8 +794,7 @@
    "new_competition": {
     "name": "Chilean Second Division",
     "short_name": "Chilean Second",
-    "abbreviation": "CPB",
-    "reputation": 6
+    "abbreviation": "CPB"
    }
   },
   {
@@ -1031,8 +1029,7 @@
    "new_competition": {
     "name": "Chilean Cup",
     "short_name": "Chilean Cup",
-    "abbreviation": "COP",
-    "reputation": 9
+    "abbreviation": "COP"
    }
   }
  ]

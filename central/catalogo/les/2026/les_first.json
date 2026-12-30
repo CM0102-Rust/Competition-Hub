@@ -22,7 +22,7 @@
    }
   ]
  },
- "new_competition": {"name": "Lesotho First Division", "short_name": "Lesotho First Division", "abbreviation": "LFD", "reputation": 4},
+ "new_competition": {"name": "Lesotho First Division", "short_name": "Lesotho First Division", "abbreviation": "LFD"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

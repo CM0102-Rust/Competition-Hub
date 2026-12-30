@@ -27,7 +27,7 @@
    }
   ]
  },
- "new_competition": {"name": "Icelandic Second Division", "short_name": "Icelandic Second Division", "abbreviation": "ISD", "reputation": 3},
+ "new_competition": {"name": "Icelandic Second Division", "short_name": "Icelandic Second Division", "abbreviation": "ISD"},
  "constructor": {"year": "game", "discipline": "league", "importance": 20},
  "rules": {
   "legs": 2,

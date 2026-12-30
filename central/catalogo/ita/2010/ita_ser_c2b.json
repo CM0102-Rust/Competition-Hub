@@ -20,7 +20,7 @@
   "tier": 4,
   "roles": []
  },
- "new_competition": {"name": "Italian Lega Pro Seconda Divisione B", "short_name": "Seconda Divisione B", "abbreviation": "2DB", "reputation": 6},
+ "new_competition": {"name": "Italian Lega Pro Seconda Divisione B", "short_name": "Seconda Divisione B", "abbreviation": "2DB"},
  "class": {"type": "league", "modes": {"regroup": "latitude", "stages": "promotion_playoff_and_playout"}},
  "constructor": {"year": "game", "discipline": 17, "importance": 20, "stages": 2, "ground_capacity": null, "ground_seated": null},
  "rules": {

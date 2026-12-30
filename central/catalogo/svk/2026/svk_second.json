@@ -23,7 +23,7 @@
    }
   ]
  },
- "new_competition": {"name": "Slovak Second Division", "short_name": "Slovak Second Division", "abbreviation": "SSD", "reputation": 5},
+ "new_competition": {"name": "Slovak Second Division", "short_name": "Slovak Second Division", "abbreviation": "SSD"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

@@ -23,7 +23,7 @@
    }
   ]
  },
- "new_competition": {"name": "New Caledonia First Division", "short_name": "Caledonia First Division", "abbreviation": "NCF", "reputation": 3},
+ "new_competition": {"name": "New Caledonia First Division", "short_name": "Caledonia First Division", "abbreviation": "NCF"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

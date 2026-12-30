@@ -23,7 +23,7 @@
    }
   ]
  },
- "new_competition": {"name": "Guyanese First Division", "short_name": "Guyanese First Division", "abbreviation": "GFD", "reputation": 3},
+ "new_competition": {"name": "Guyanese First Division", "short_name": "Guyanese First Division", "abbreviation": "GFD"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

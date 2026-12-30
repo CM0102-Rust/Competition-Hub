@@ -26,7 +26,7 @@
   "tier": 3,
   "roles": []
  },
- "new_competition": {"name": "Italian Lega Pro Prima Divisione A", "short_name": "Prima Divisione A", "abbreviation": "1DA", "reputation": 8},
+ "new_competition": {"name": "Italian Lega Pro Prima Divisione A", "short_name": "Prima Divisione A", "abbreviation": "1DA"},
  "class": {"type": "league", "modes": {"regroup": "latitude", "stages": "promotion_playoff_and_playout"}},
  "constructor": {"year": "game", "discipline": 17, "importance": 20, "stages": 2, "ground_capacity": null, "ground_seated": null},
  "rules": {

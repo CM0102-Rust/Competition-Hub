@@ -22,7 +22,7 @@
    }
   ]
  },
- "new_competition": {"name": "Cypriot Third Division", "short_name": "Cypriot Third Division", "abbreviation": "CTD", "reputation": 4},
+ "new_competition": {"name": "Cypriot Third Division", "short_name": "Cypriot Third Division", "abbreviation": "CTD"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 1,

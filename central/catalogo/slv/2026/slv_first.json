@@ -18,7 +18,7 @@
    }
   ]
  },
- "new_competition": {"name": "Salvadoran First Division", "short_name": "Salvadoran First Division", "abbreviation": "SFD", "reputation": 7},
+ "new_competition": {"name": "Salvadoran First Division", "short_name": "Salvadoran First Division", "abbreviation": "SFD"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

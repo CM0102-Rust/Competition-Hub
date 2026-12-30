@@ -18,7 +18,7 @@
    }
   ]
  },
- "new_competition": {"name": "Romanian First Division", "short_name": "Romanian First Division", "abbreviation": "RFD", "reputation": 10},
+ "new_competition": {"name": "Romanian First Division", "short_name": "Romanian First Division", "abbreviation": "RFD"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

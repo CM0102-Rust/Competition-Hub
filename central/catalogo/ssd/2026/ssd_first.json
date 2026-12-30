@@ -23,7 +23,7 @@
    }
   ]
  },
- "new_competition": {"name": "South Sudanese First Division", "short_name": "Sudanese First Division", "abbreviation": "SSF", "reputation": 3},
+ "new_competition": {"name": "South Sudanese First Division", "short_name": "Sudanese First Division", "abbreviation": "SSF"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

@@ -44,7 +44,7 @@
   "tier": 3,
   "roles": []
  },
- "new_competition": {"name": "Polish II Liga", "short_name": "II Liga", "abbreviation": "3 L", "reputation": 5},
+ "new_competition": {"name": "Polish II Liga", "short_name": "II Liga", "abbreviation": "3 L"},
  "class": {"type": "league", "modes": {}},
  "constructor": {"discipline": 31, "importance": 20, "stages": 3, "year": "game"},
  "rules": {

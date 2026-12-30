@@ -13,7 +13,7 @@
   "regulation": "2026",
   "not_as_real": []
  },
- "new_competition": {"name": "Faroe Islands Premier League", "short_name": "Islands Premier League", "abbreviation": "FIP", "reputation": 5},
+ "new_competition": {"name": "Faroe Islands Premier League", "short_name": "Islands Premier League", "abbreviation": "FIP"},
  "constructor": {"year": "game", "discipline": "league", "importance": 20},
  "rules": {
   "legs": 3,

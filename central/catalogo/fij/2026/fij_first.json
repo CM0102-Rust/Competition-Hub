@@ -18,7 +18,7 @@
    }
   ]
  },
- "new_competition": {"name": "Fiji Premier League", "short_name": "Fiji Premier League", "abbreviation": "FPL", "reputation": 4},
+ "new_competition": {"name": "Fiji Premier League", "short_name": "Fiji Premier League", "abbreviation": "FPL"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

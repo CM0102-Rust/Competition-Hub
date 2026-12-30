@@ -10,7 +10,7 @@
   "nation": "ecu",
   "roles": ["nation.top_league"]
  },
- "new_competition": {"name": "Ecuadorian Serie A", "short_name": "Ecuadorian A", "abbreviation": "ESA", "reputation": 10},
+ "new_competition": {"name": "Ecuadorian Serie A", "short_name": "Ecuadorian A", "abbreviation": "ESA"},
  "about": {
   "pt": "Os 16 clubes se enfrentam em turno e returno, em 30 rodadas. Depois a tabela se divide em três grupos, e cada clube leva todos os pontos e gols. Do 1º ao 6º, disputam o título; do 7º ao 10º, uma vaga na Sul-Americana; do 11º ao 16º, fogem da queda. Dentro de cada grupo há outro turno e returno. O primeiro do hexagonal de cima é o campeão, sem final. Os dois últimos do de baixo caem para a Serie B.",
   "en": "The 16 clubs meet home and away, in 30 rounds. Then the table splits into three groups, and each club keeps all of its points and goals. The 1st to the 6th play for the title; the 7th to the 10th, for a place in the Copa Sudamericana; the 11th to the 16th, to stay up. Inside each group they meet home and away again. The first of the top six is the champion, without a final. The last two of the bottom six go down to the Serie B.",

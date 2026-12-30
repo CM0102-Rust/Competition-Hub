@@ -28,7 +28,7 @@
    }
   ]
  },
- "new_competition": {"name": "Luxembourg Third Division", "short_name": "Luxembourg Third Division", "abbreviation": "LTD", "reputation": 1},
+ "new_competition": {"name": "Luxembourg Third Division", "short_name": "Luxembourg Third Division", "abbreviation": "LTD"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

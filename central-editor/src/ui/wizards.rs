@@ -55,6 +55,8 @@ pub struct CompetitionPage {
     exchanged: i64,
     /// What would hold the save if it was made as it is, and the files that was looked for in.
     held: Option<(String, Vec<String>)>,
+    /// The reputation it gets from its clubs, as it was last looked at.
+    proposed: Option<i64>,
 }
 
 impl CompetitionPage {
@@ -84,9 +86,9 @@ impl CompetitionPage {
         let from = from.map(str::to_string).or_else(|| p.files().map(|x| x.0).find(same).cloned()).unwrap_or_default();
         let confederation = nation.is_none().then(|| p.file(&from).and_then(|f| f.at("identity.confederation").str()).unwrap_or("fifa").to_string());
         CompetitionPage {
-            n: NewCompetition { from, nation, confederation, comp, name: String::new(), short: String::new(), abbreviation: String::new(), reputation: 10 },
+            n: NewCompetition { from, nation, confederation, comp, name: String::new(), short: String::new(), abbreviation: String::new(), reputation: None },
             new: comp.is_none(),
-            of: None, rules: None, above: None, exchanged: 2, held: None,
+            of: None, rules: None, above: None, exchanged: 2, held: None, proposed: None,
         }
     }
 }
@@ -139,9 +141,24 @@ pub fn competition(app: &mut App, ui: &mut Ui) {
                     field(ui, &mut w.n.short, t("Short name", "Nome curto"), 150.0);
                     field(ui, &mut w.n.abbreviation, t("Letters", "Sigla"), 60.0);
                 });
-                ui.horizontal(|ui| {
+                ui.horizontal_wrapped(|ui| {
                     ui.label(small(ui, t("Reputation", "Reputação")));
-                    ui.add(DragValue::new(&mut w.n.reputation).range(1..=20).speed(0.05));
+                    // (without a number the file says none, and the game works it out from the clubs of the database it plays)
+                    if let Some(mut n) = w.n.reputation.or(w.proposed) {
+                        if ui.add(DragValue::new(&mut n).range(1..=20).speed(0.05)).changed() {
+                            w.n.reputation = Some(n);
+                        }
+                    }
+                    let from_clubs = match (&p.db, w.n.nation.is_some()) {
+                        (None, _) => t("worked out from its clubs when a career begins", "calculada pelos clubes dela quando a carreira começa"),
+                        (_, true) => t("from the strength of the clubs; from 1 to 20, change it if you want", "pela força dos clubes; de 1 a 20, mude se quiser"),
+                        (_, false) => t("the usual one between nations; from 1 to 20, change it if you want", "a de costume entre países; de 1 a 20, mude se quiser"),
+                    };
+                    if w.n.reputation.is_none() {
+                        ui.label(small(ui, from_clubs));
+                    } else if ui.button(t("Clear", "Limpar")).clicked() {
+                        w.n.reputation = None;
+                    }
                 });
                 return;
             }
@@ -235,6 +252,9 @@ pub fn competition(app: &mut App, ui: &mut Ui) {
                 _ => Err(t("choose the competition whose rules are copied", "escolha a competição de onde vêm as regras").to_string()),
             },
         };
+        if result.is_err() {
+            (w.held, w.proposed) = (None, None);
+        }
         if let Ok(files) = &result {
             ui.label(small(ui, format!("{} central\\{}", t("It will be saved in", "Vai ser gravada em"), p.path_of(&files[0].0))));
             // looked at once the choices stop changing
@@ -245,6 +265,7 @@ pub fn competition(app: &mut App, ui: &mut Ui) {
                 } else {
                     let mut with = p.clone();
                     with.change(files.iter().map(|(k, f)| (k.clone(), Some(f.clone()))).collect(), None, "");
+                    w.proposed = with.standing(&files[0].0).map(|s| s.0);
                     let old: Vec<_> = app.findings.iter().map(|f| (&f.file, &f.path)).collect();
                     let new = with.findings(lang).into_iter().filter(|f| with.blocks(f) && !old.contains(&(&f.file, &f.path)));
                     w.held = Some((now, new.map(|f| format!("{}: {}", with.name(&f.file), f.message)).collect()));

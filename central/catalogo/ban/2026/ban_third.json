@@ -22,7 +22,7 @@
    }
   ]
  },
- "new_competition": {"name": "Dhaka Senior Division League", "short_name": "Senior Division League", "abbreviation": "DSD", "reputation": 1},
+ "new_competition": {"name": "Dhaka Senior Division League", "short_name": "Senior Division League", "abbreviation": "DSD"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 1,

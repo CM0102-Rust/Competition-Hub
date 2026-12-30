@@ -19,7 +19,7 @@
    }
   ]
  },
- "new_competition": {"name": "Malaysian First Division", "short_name": "Malaysian First Division", "abbreviation": "MFD", "reputation": 8},
+ "new_competition": {"name": "Malaysian First Division", "short_name": "Malaysian First Division", "abbreviation": "MFD"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

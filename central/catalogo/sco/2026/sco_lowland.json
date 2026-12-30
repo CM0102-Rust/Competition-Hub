@@ -41,7 +41,7 @@
   "tier": 5,
   "roles": []
  },
- "new_competition": {"name": "Scottish Lowland League East", "short_name": "Lowland League East", "abbreviation": "LLE", "reputation": 1},
+ "new_competition": {"name": "Scottish Lowland League East", "short_name": "Lowland League East", "abbreviation": "LLE"},
  "class": {"type": "league", "modes": {}},
  "constructor": {"discipline": 24, "importance": 20, "stages": 0, "year": "game"},
  "rules": {

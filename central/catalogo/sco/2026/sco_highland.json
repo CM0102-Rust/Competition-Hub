@@ -48,7 +48,7 @@
   "tier": 5,
   "roles": []
  },
- "new_competition": {"name": "Scottish Highland League", "short_name": "Highland League", "abbreviation": "SHL", "reputation": 1},
+ "new_competition": {"name": "Scottish Highland League", "short_name": "Highland League", "abbreviation": "SHL"},
  "class": {"type": "league", "modes": {}},
  "constructor": {"discipline": 24, "importance": 20, "stages": 4, "year": "game"},
  "rules": {

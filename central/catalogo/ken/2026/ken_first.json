@@ -19,7 +19,7 @@
    {"pt": "As datas não foram achadas: aqui vão de 09/10 a 29/05.", "en": "The dates were not found: here they run from 09/10 to 29/05."}
   ]
  },
- "new_competition": {"name": "Kenyan Premier League", "short_name": "Kenyan Premier League", "abbreviation": "KPL", "reputation": 7},
+ "new_competition": {"name": "Kenyan Premier League", "short_name": "Kenyan Premier League", "abbreviation": "KPL"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

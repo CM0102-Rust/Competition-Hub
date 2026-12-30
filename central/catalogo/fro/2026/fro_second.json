@@ -22,7 +22,7 @@
    }
   ]
  },
- "new_competition": {"name": "Faroese Second Division", "short_name": "Faroese Second Division", "abbreviation": "FSD", "reputation": 1},
+ "new_competition": {"name": "Faroese Second Division", "short_name": "Faroese Second Division", "abbreviation": "FSD"},
  "constructor": {"year": "game", "discipline": "league", "importance": 20},
  "rules": {
   "legs": 2,

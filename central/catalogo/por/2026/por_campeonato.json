@@ -49,7 +49,7 @@
   "tier": 4,
   "roles": []
  },
- "new_competition": {"name": "Campeonato de Portugal", "short_name": "Campeonato", "abbreviation": "CDP", "reputation": 3},
+ "new_competition": {"name": "Campeonato de Portugal", "short_name": "Campeonato", "abbreviation": "CDP"},
  "class": {"type": "league"},
  "constructor": {"discipline": 23, "importance": 20, "stages": 7, "year": "game"},
  "rules": {

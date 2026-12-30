@@ -164,7 +164,7 @@ const SHOWN: [&str; 5] = ["table.screen", "table.zones", "table.lines", "table.s
 
 /// What the game reads of a nation's file (a list of ruling bodies whole, and the engine tells the few members of a block
 /// it does not read), and of its changes by year.
-const NATION: [&str; 14] = ["season", "transfers", "squad", "discipline", "awards", "menu", "lower_divisions_name", "b_teams", "clubs_abroad", "club_swaps",
+const NATION: [&str; 15] = ["reputation", "season", "transfers", "squad", "discipline", "awards", "menu", "lower_divisions_name", "b_teams", "clubs_abroad", "club_swaps",
     "roles", "calendar_roles", "national_team_dates", "banned_dates"]; // (the last four by the hub: the places of a ranking, and the calendars it makes)
 const NATION_BY_YEAR: [&str; 1] = ["squad"];
 
@@ -312,6 +312,7 @@ pub fn unread(was: &Json, now: &Json) -> Vec<String> {
             "by_club_count" => at.is_empty() && matches!(v, Json::Obj(_) | Json::Null),
             "deductions" => league && matches!(v, Json::Arr(_) | Json::Null),
             "squad" => matches!(v, Json::Obj(_) | Json::Null),
+            "reputation" => at.is_empty(), // (a career takes it once, when it begins)
             "discipline" => at.is_empty() && (now.at("constructor.discipline").str() == Some(OWN) || v.has("rule_set")), // numbered already
             "entrants" => was.get("id").str().is_some_and(|id| PLACES_BY_NATION.contains(&id)) && but_places(v) == but_places(was.get("entrants")),
             "hosts.editions" => at.is_empty() && matches!(v, Json::Arr(_)), // the game's own table of hosts
@@ -586,6 +587,11 @@ mod tests {
         let (was, now) = edited("nation:eng", r#"{"label": "x", "season": {"start": "01/08"}, "squad": {"foreigners_squad": 5}, "transfers": {"windows": [], "rules_id": 1},
             "discipline": [], "roles": 5, "variants": [{"from": 2005, "transfers": {"windows": []}, "squad": {"foreigners_squad": 5}}]}"#);
         assert_eq!(unread(&was, &now), ["transfers.rules_id", "variants.0.transfers.windows"]);
+        // a career takes the reputation once, so a year cannot change it
+        for (id, by_year) in [("eng_prm", "variants.1.reputation"), ("nation:eng", "variants.0.reputation")] {
+            let (was, now) = edited(id, r#"{"reputation": 9, "variants": [{"from": 2005, "reputation": 5}]}"#);
+            assert_eq!(unread(&was, &now), [by_year]);
+        }
     }
 
     /// A club cited with its ID is the club the original cites by name; another club, or a guest that was none, is a change.

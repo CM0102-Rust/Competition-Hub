@@ -32,7 +32,7 @@
    }
   ]
  },
- "new_competition": {"name": "Costa Rican Third Division", "short_name": "Rican Third Division", "abbreviation": "CRT", "reputation": 3},
+ "new_competition": {"name": "Costa Rican Third Division", "short_name": "Rican Third Division", "abbreviation": "CRT"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

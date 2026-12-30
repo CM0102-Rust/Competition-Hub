@@ -18,7 +18,7 @@
    }
   ]
  },
- "new_competition": {"name": "Thai First Division", "short_name": "Thai First Division", "abbreviation": "TFD", "reputation": 8},
+ "new_competition": {"name": "Thai First Division", "short_name": "Thai First Division", "abbreviation": "TFD"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

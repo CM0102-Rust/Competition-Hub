@@ -31,7 +31,7 @@
    }
   ]
  },
- "new_competition": {"name": "Tunisian Second Division", "short_name": "Tunisian Second Division", "abbreviation": "TSD", "reputation": 6},
+ "new_competition": {"name": "Tunisian Second Division", "short_name": "Tunisian Second Division", "abbreviation": "TSD"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

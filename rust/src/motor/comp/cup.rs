@@ -3364,7 +3364,7 @@ pub(crate) unsafe fn cup_end_on_draw(cup: Cup, f: Fixture, tie: u32, feeder_tie:
 /// The rules of the third match of a tie, the last there is room for. The original's FA Trophy gives it no penalties: drawn again, the tie
 /// has no winner (the error boxes of lines 0x5aa and 0x4be, and the cup stops). It goes to extra time and penalties then, but where a draw
 /// ends the cup (`cup_replays_exhausted`).
-unsafe fn rules_of_the_last_match(cup: Cup, round: i32, tie: u32) -> u16 {
+pub(crate) unsafe fn rules_of_the_last_match(cup: Cup, round: i32, tie: u32) -> u16 {
     const EXTRA_TIME: u16 = 2;
     const PENALTIES: u16 = 1;
     const SHOOT_OUT: u16 = 0x20;

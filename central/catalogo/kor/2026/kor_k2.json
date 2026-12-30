@@ -271,5 +271,5 @@
    "stages": {"1": {"sides": ["stage:0:1", "kor_league:playoff_down:1"]}, "2": {"sides": ["table:2", "kor_league:playoff_down:2"]}}
   }
  ],
- "new_competition": {"name": "K League 2", "short_name": "K League 2", "abbreviation": "KL2", "reputation": 7}
+ "new_competition": {"name": "K League 2", "short_name": "K League 2", "abbreviation": "KL2"}
 }

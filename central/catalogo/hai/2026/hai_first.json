@@ -33,7 +33,7 @@
    }
   ]
  },
- "new_competition": {"name": "Haitian First Division", "short_name": "Haitian First Division", "abbreviation": "HFD", "reputation": 5},
+ "new_competition": {"name": "Haitian First Division", "short_name": "Haitian First Division", "abbreviation": "HFD"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

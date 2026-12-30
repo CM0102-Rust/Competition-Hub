@@ -7,6 +7,7 @@
 //! original game, NickPatcher, CLZ or an older build of ours) takes the folder's, as the options do, but turns nothing off.
 use super::*;
 use cm0102_central::country;
+use cm0102_central::database::Database;
 use cm0102_central::discipline::{number_bodies, OWN};
 use cm0102_central::fit::copied;
 pub(crate) use cm0102_central::discipline::WORLD;
@@ -14,10 +15,11 @@ use cm0102_central::json::{object, Json};
 use cm0102_central::lang::pick;
 use cm0102_central::library::LIBRARY;
 use cm0102_central::pack::original as library_file;
-use cm0102_central::pack::{goes_with_the_leagues, in_one_draw, of_another_size, over_made, FAMILIES};
+use cm0102_central::pack::{goes_with_the_leagues, in_one_draw, joined, of_another_size, over_made, without_regions, FAMILIES};
 use cm0102_central::rules::of_nations;
 use cm0102_central::season::overlay;
 use cm0102_central::sides::complete;
+use cm0102_central::standing::{Source, Standing};
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock};
 
 /// The version of the format this build reads (docs/COMPETITION_FILES.md).
@@ -360,12 +362,60 @@ impl Store {
         self.edited.iter().any(|e| !e.key.starts_with("nation:") && gives_a_structure(e) && !self.inactive.iter().any(|id| id == e.key))
     }
 
+    /// Every file in force, whole, but the ones of the competitions turned off.
+    fn in_force(&mut self) -> Vec<(&'static str, Arc<Json>)> {
+        let mut keys: Vec<&'static str> = LIBRARY.iter().map(|(k, _)| *k).collect();
+        keys.extend(self.edited.iter().map(|e| e.key).filter(|k| !LIBRARY.iter().any(|(l, _)| l == k)));
+        keys.retain(|k| !self.inactive.iter().any(|i| i == k));
+        keys.into_iter().filter_map(|k| Some((k, self.edited.iter().find(|e| e.key == k).map(|e| e.file.clone()).or_else(|| self.original(k))?))).collect()
+    }
+
+    /// The competitions the database gives no reputation, whose files say none, have it worked out (`Standing`). It is written into the player's words,
+    /// which go into the save: a career keeps the one it began with.
+    fn work_out(&mut self, db: &Database) {
+        let files = self.in_force();
+        let standing = Standing::new(db, files.iter().map(|(k, f)| (*k, &**f)));
+        for e in self.edited.iter_mut().filter(|e| !e.key.starts_with("nation:") && e.key != WORLD && e.file.get("reputation").int().is_none()) {
+            if let Some((n, _)) = standing.without_its_own(e.key).filter(|x| ![Source::Database, Source::NewCompetition].contains(&x.1)) {
+                e.raw.set("new_competition.reputation", n);
+                Arc::make_mut(&mut e.file).set("new_competition.reputation", n);
+            }
+        }
+    }
+
+    /// A new league the player only put below another begins its next seasons with the ladder of that one (`joined`). Written into the
+    /// words of the league at the top, which go into the save: a career of before keeps the ladder it began with.
+    fn join_ladders(&mut self) {
+        for e in &mut self.edited {
+            if let Some(change) = without_regions(e.key, &e.file) {
+                announce(format!("central: {} had the table of a region of the league it was copied from: it is played in one table", e.key));
+                e.raw = overlay(&e.raw, &change);
+                e.file = Arc::new(overlay(&e.file, &change));
+            }
+        }
+        let mut files = self.in_force();
+        files.retain(|(k, _)| !k.starts_with("nation:") && *k != WORLD);
+        for (top, ladder) in joined(&files.iter().map(|(k, f)| (*k, &**f)).collect::<Vec<_>>()) {
+            announce(format!("central: {} leads the new leagues below its own too: {}", top, ladder.text()));
+            let mut with = object([("engine", "data".into())]); // (the game's own code of a league knows no other below it)
+            with.set("turnover.ladder", ladder);
+            if let Some(mine) = self.edited.iter_mut().find(|e| e.key == top) {
+                mine.raw = overlay(&mine.raw, &with);
+                continue;
+            }
+            [("format", "cm0102-central"), ("kind", "competition"), ("id", top.as_str())].iter().for_each(|(m, v)| _ = with.set(m, *v));
+            self.add(&with, "a new league of its ladder").unwrap_or_else(announce);
+        }
+    }
+
     /// With a competition the hub plays, the ready-made options the original library marks (`with_the_hub`) hold without being asked for:
     /// each under the player's file, which may say otherwise.
     fn with_the_hub(mut self) -> Store {
         if !self.plays_some() {
             return self; // the original's competitions, and its rules
         }
+        self.as_written();
+        self.join_ladders();
         for (key, file) in LIBRARY.iter().filter(|(_, text)| text.contains("\"with_the_hub\"")).filter_map(|(k, text)| Some((*k, Json::parse(text).ok()?))) {
             for option in file.get("presets").arr().iter().filter(|o| o.get("with_the_hub").bool() == Some(true)) {
                 let mut under = option.get("patch").clone();
@@ -572,6 +622,14 @@ pub(crate) fn with_the_hub() {
     let mut held = STORE.lock().unwrap_or_else(|e| e.into_inner());
     if let Some(old) = held.take() {
         *held = Some(old.with_the_hub());
+    }
+    GENERATION.fetch_add(1, Relaxed);
+}
+
+/// The reputation of the competitions a new career's database has none of (`Store::work_out`).
+pub(crate) fn work_out(db: &Database) {
+    if let Some(s) = store().as_mut() {
+        s.work_out(db);
     }
     GENERATION.fetch_add(1, Relaxed);
 }
@@ -897,6 +955,43 @@ mod tests {
         s.add(&Json::parse(r#"{"format": "cm0102-central", "kind": "competition", "id": "x_gold_cup", "class": {"type": "group_cup"}, "rules": {"club_type": 4}}"#).unwrap(), "test").unwrap();
         s.own_cards();
         assert_eq!(bodies(&s.numbered()), (Some(0), None));
+    }
+
+    /// A competition the database lacks goes into the save with the reputation worked out; one whose file says it keeps the file's, and one the
+    /// database has is not touched.
+    #[test]
+    fn the_reputation_of_a_new_competition_is_the_careers() {
+        let folder = std::env::temp_dir().join(format!("hub_standings_{}", std::process::id()));
+        std::fs::create_dir_all(&folder).unwrap();
+        let row = |size: usize, id: i32, name: &str, more: &[(usize, i32)]| {
+            let mut r = vec![0u8; size + 4];
+            [(0, id)].iter().chain(more).for_each(|(at, v)| r[*at..at + 4].copy_from_slice(&v.to_le_bytes()));
+            r[4..4 + name.len()].copy_from_slice(name.as_bytes());
+            r.truncate(size);
+            r
+        };
+        let clubs: Vec<u8> = (0..12).flat_map(|k| row(581, k, &format!("Club {k}"), &[(0x57, -1), (0x80, 3000)])).collect();
+        for (name, rows) in [("club.dat", clubs), ("nat_club.dat", row(581, 12, "Latvia", &[(0x57, -1), (0x80, 9000)])), ("nation.dat", row(290, 0, "Latvia", &[])),
+            ("club_comp.dat", row(107, 0, "Latvian Virsliga", &[(0x69, 7)])), ("nation_comp.dat", row(107, 1, "World Cup", &[])), ("continent.dat", row(198, 0, "Europe", &[]))] {
+            std::fs::write(folder.join(name), rows).unwrap();
+        }
+        let db = Database::open(&folder);
+        std::fs::remove_dir_all(&folder).unwrap();
+        let mut s = Store::new();
+        for (id, more) in [("lva_first", r#""class": {"type": "league"}, "new_competition": {"name": "First"}"#), ("lva_cup", r#""class": {"type": "cup"}, "new_competition": {"name": "Cup"}"#),
+            ("lva_said", r#""class": {"type": "cup"}, "reputation": 9, "new_competition": {"name": "Said"}"#), ("lva_old", r#""class": {"type": "cup"}, "new_competition": {"name": "Old", "reputation": 8}"#),
+            ("lva_there", r#""class": {"type": "league"}, "identity": {"db": "Latvian Virsliga", "nation": "lva"}, "new_competition": {"name": "There"}"#)] {
+            let identity = if more.contains("identity") { "" } else { r#""identity": {"nation": "lva"}, "# };
+            s.add(&Json::parse(&format!(r#"{{"format": "cm0102-central", "kind": "competition", "id": "{id}", {identity}{more}}}"#)).unwrap(), "test").unwrap();
+        }
+        s.add(&Json::parse(r#"{"format": "cm0102-central", "kind": "nation", "id": "lva", "identity": {"db": "Latvia"}, "roles": {"top_league": "lva_first"}, "reputation": 100}"#).unwrap(), "test").unwrap();
+        s.work_out(&db.unwrap());
+        let mut back = Store::new();
+        back.add(&s.pack(), "the saved game").unwrap();
+        for s in [&s, &back] {
+            let of = |id: &str| s.edited.iter().find(|e| e.key == id).and_then(|e| e.file.at("new_competition.reputation").int());
+            assert_eq!(["lva_first", "lva_cup", "lva_said", "lva_old", "lva_there", "nation:lva"].map(of), [Some(7), Some(5), None, Some(8), None, None]);
+        }
     }
 
     #[test]

@@ -23,7 +23,7 @@
    }
   ]
  },
- "new_competition": {"name": "Sri Lanka Super League", "short_name": "Sri Lanka Super League", "abbreviation": "SLS", "reputation": 3},
+ "new_competition": {"name": "Sri Lanka Super League", "short_name": "Sri Lanka Super League", "abbreviation": "SLS"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 1,

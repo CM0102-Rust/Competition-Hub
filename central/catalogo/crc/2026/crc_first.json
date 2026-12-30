@@ -26,7 +26,7 @@
    }
   ]
  },
- "new_competition": {"name": "Costa Rican First Division", "short_name": "Rican First Division", "abbreviation": "CRF", "reputation": 9},
+ "new_competition": {"name": "Costa Rican First Division", "short_name": "Rican First Division", "abbreviation": "CRF"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

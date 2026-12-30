@@ -19,7 +19,7 @@
    }
   ]
  },
- "new_competition": {"name": "Solomon Islands First Division", "short_name": "Islands First Division", "abbreviation": "SIF", "reputation": 4},
+ "new_competition": {"name": "Solomon Islands First Division", "short_name": "Islands First Division", "abbreviation": "SIF"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

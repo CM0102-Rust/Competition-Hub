@@ -20,7 +20,7 @@
    {"pt": "As datas não foram achadas: aqui vão de 12/09 a 22/05.", "en": "The dates were not found: here they run from 12/09 to 22/05."}
   ]
  },
- "new_competition": {"name": "Bonaire First Division", "short_name": "Bonaire First Division", "abbreviation": "BFD", "reputation": 3},
+ "new_competition": {"name": "Bonaire First Division", "short_name": "Bonaire First Division", "abbreviation": "BFD"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 1,

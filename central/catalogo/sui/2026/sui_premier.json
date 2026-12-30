@@ -26,7 +26,7 @@
    }
   ]
  },
- "new_competition": {"name": "Swiss Super League", "short_name": "Swiss Super League", "abbreviation": "SSL", "reputation": 12},
+ "new_competition": {"name": "Swiss Super League", "short_name": "Swiss Super League", "abbreviation": "SSL"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 3,

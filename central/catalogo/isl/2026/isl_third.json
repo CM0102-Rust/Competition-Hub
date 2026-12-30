@@ -23,7 +23,7 @@
    }
   ]
  },
- "new_competition": {"name": "Icelandic Third Division", "short_name": "Icelandic Third Division", "abbreviation": "ITD", "reputation": 1},
+ "new_competition": {"name": "Icelandic Third Division", "short_name": "Icelandic Third Division", "abbreviation": "ITD"},
  "constructor": {"year": "game", "discipline": "league", "importance": 20},
  "rules": {
   "legs": 2,

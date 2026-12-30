@@ -28,7 +28,7 @@
   ]
  },
  "identity": {"db": "American A-League", "db_aliases": ["American USL Championship", "USL Championship"], "nation": "usa", "tier": 2, "roles": []},
- "new_competition": {"name": "American USL Championship", "short_name": "USL Championship", "abbreviation": "USL", "reputation": 6},
+ "new_competition": {"name": "American USL Championship", "short_name": "USL Championship", "abbreviation": "USL"},
  "class": {"type": "league", "modes": {}},
  "constructor": {"year": "start(0)", "discipline": 30, "importance": 10, "stages": 2, "ground_capacity": null, "ground_seated": null},
  "rules": {

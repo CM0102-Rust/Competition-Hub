@@ -335,5 +335,5 @@
   "ladder": ["bol_primera", "bol_simon_bolivar", {"db": "Bolivian Regional Leagues", "db_aliases": ["Bolivian Lower Division", "A Lower Division"]}],
   "feeder": {"picks": 12, "b_teams": "never"}
  },
- "new_competition": {"name": "Bolivian División Profesional", "short_name": "Bolivian Profesional", "abbreviation": "BDP", "reputation": 10}
+ "new_competition": {"name": "Bolivian División Profesional", "short_name": "Bolivian Profesional", "abbreviation": "BDP"}
 }

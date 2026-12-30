@@ -38,7 +38,7 @@
   "tier": 1,
   "roles": ["nation.top_league"]
  },
- "new_competition": {"name": "Major League Soccer", "short_name": "MLS", "abbreviation": "MLS", "reputation": 13},
+ "new_competition": {"name": "Major League Soccer", "short_name": "MLS", "abbreviation": "MLS"},
  "class": {"type": "league", "modes": {"format": null, "fixtures": null}},
  "constructor": {"year": "start(0)", "discipline": 30, "importance": 10, "stages": 3, "ground_capacity": null, "ground_seated": null},
  "rules": {

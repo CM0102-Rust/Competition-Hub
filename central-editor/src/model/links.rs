@@ -379,7 +379,7 @@ pub mod tests {
         let clubs = |p: &Project, key: &str| p.file(key).unwrap().at("table.clubs").int();
         assert_eq!((clubs(&p, "eng_first"), p.entry("eng_first").unwrap().status(), p.name("eng_first").as_str()), (Some(22), Status::Original, "Isle Second League"));
         // a copy of it has its clubs, and the new dates are for them
-        let copy = NewCompetition { from: "eng_first".to_string(), nation: Some("eng".to_string()), confederation: None, comp: None, name: "Another League".to_string(), short: String::new(), abbreviation: String::new(), reputation: 1 };
+        let copy = NewCompetition { from: "eng_first".to_string(), nation: Some("eng".to_string()), confederation: None, comp: None, name: "Another League".to_string(), short: String::new(), abbreviation: String::new(), reputation: None };
         let made = competition(&p, &copy, 2001, Lang::En).unwrap();
         assert_eq!(made[0].1.at("table.clubs").int(), Some(22));
         let dates = table_dates(p.file("eng_first").unwrap(), p.file("nation:eng").unwrap(), 2001, Lang::En).unwrap();

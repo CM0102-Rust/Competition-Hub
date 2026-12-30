@@ -20,6 +20,7 @@ use crate::hub::pack::{absent, needs, original, over_made, refused};
 use crate::hub::rules::structure;
 use crate::hub::schema::words::{CONFEDERATIONS, TYPES};
 use crate::hub::season::{changes, overlay};
+use crate::hub::standing::{Source, Standing};
 use crate::hub::validate::{validate, Finding, Level};
 use super::bracket::counted;
 use super::changes::{add_option, differences, place_of};
@@ -784,6 +785,13 @@ impl Project {
 
     pub fn comp_id(&self, key: &str) -> Option<i32> {
         self.db.as_ref()?.comp(Project::names(self.file(key)?)).map(|c| c.id)
+    }
+
+    /// The reputation a competition has when its file says none: the open database's or, where it has none, the one the game works out; and where it
+    /// comes from.
+    pub fn standing(&self, key: &str) -> Option<(i64, Source)> {
+        let files = self.files().filter(|(k, _)| *k == key || !self.is_off(k)).map(|(k, f)| (k.as_str(), f));
+        Standing::new(self.db.as_ref()?, files).without_its_own(key)
     }
 
     /// Whether the open database does not have the competition of a file: the game does not set it up.

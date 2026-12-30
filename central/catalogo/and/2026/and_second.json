@@ -19,7 +19,7 @@
    {"pt": "Não se achou divisão de baixo nem rebaixamento: ninguém cai.", "en": "No lower division or relegation was found: nobody goes down."}
   ]
  },
- "new_competition": {"name": "Andorran Second Division", "short_name": "Andorran Second Division", "abbreviation": "ASD", "reputation": 1},
+ "new_competition": {"name": "Andorran Second Division", "short_name": "Andorran Second Division", "abbreviation": "ASD"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

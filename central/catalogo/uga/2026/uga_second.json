@@ -24,7 +24,7 @@
    }
   ]
  },
- "new_competition": {"name": "Ugandan Second Division", "short_name": "Ugandan Second Division", "abbreviation": "USD", "reputation": 2},
+ "new_competition": {"name": "Ugandan Second Division", "short_name": "Ugandan Second Division", "abbreviation": "USD"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

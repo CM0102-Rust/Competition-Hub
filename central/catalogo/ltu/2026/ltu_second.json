@@ -27,7 +27,7 @@
    }
   ]
  },
- "new_competition": {"name": "Lithuanian Second Division", "short_name": "Second Division", "abbreviation": "LSD", "reputation": 2},
+ "new_competition": {"name": "Lithuanian Second Division", "short_name": "Second Division", "abbreviation": "LSD"},
  "constructor": {"year": "game", "discipline": "league", "importance": 20},
  "rules": {
   "legs": 2,

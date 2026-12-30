@@ -23,7 +23,7 @@
    }
   ]
  },
- "new_competition": {"name": "Ivorian First Division", "short_name": "Ivorian First Division", "abbreviation": "IFD", "reputation": 8},
+ "new_competition": {"name": "Ivorian First Division", "short_name": "Ivorian First Division", "abbreviation": "IFD"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

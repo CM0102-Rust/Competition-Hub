@@ -11081,6 +11081,7 @@ pub(crate) unsafe extern "C" fn load_database(source: u32, shared: u32, from_sav
         pack_data_commands_at_load(true);
     }
     central_rows::show(); // our version: the names the career's files give, over all of them
+    central_rows::reputations();
     1
 }
 

@@ -24,7 +24,7 @@
    }
   ]
  },
- "new_competition": {"name": "Burundian First Division", "short_name": "Burundian First Division", "abbreviation": "BFD", "reputation": 5},
+ "new_competition": {"name": "Burundian First Division", "short_name": "Burundian First Division", "abbreviation": "BFD"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

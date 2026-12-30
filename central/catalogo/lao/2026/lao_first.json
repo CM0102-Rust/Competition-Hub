@@ -19,7 +19,7 @@
    }
   ]
  },
- "new_competition": {"name": "Lao First Division", "short_name": "Lao First Division", "abbreviation": "LFD", "reputation": 3},
+ "new_competition": {"name": "Lao First Division", "short_name": "Lao First Division", "abbreviation": "LFD"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

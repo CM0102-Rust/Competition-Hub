@@ -22,7 +22,7 @@
    }
   ]
  },
- "new_competition": {"name": "Estonian Third Division", "short_name": "Estonian Third Division", "abbreviation": "ETD", "reputation": 1},
+ "new_competition": {"name": "Estonian Third Division", "short_name": "Estonian Third Division", "abbreviation": "ETD"},
  "constructor": {"year": "game", "discipline": "league", "importance": 20},
  "rules": {
   "legs": 4,

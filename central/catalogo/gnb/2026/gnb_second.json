@@ -29,7 +29,7 @@
    }
   ]
  },
- "new_competition": {"name": "Bissau-Guinean Second Division", "short_name": "Second Division", "abbreviation": "BSD", "reputation": 1},
+ "new_competition": {"name": "Bissau-Guinean Second Division", "short_name": "Second Division", "abbreviation": "BSD"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

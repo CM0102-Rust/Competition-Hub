@@ -41,7 +41,7 @@
   "roles": [],
   "only_with_extra_division": true
  },
- "new_competition": {"name": "English Conference North", "short_name": "Conference North", "abbreviation": "CNO", "reputation": 2},
+ "new_competition": {"name": "English Conference North", "short_name": "Conference North", "abbreviation": "CNO"},
  "class": {"type": "league", "modes": {}},
  "constructor": {"discipline": 9, "importance": 20, "stages": 2, "year": "game", "ground_capacity": 3000, "ground_seated": 250},
  "rules": {

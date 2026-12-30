@@ -502,7 +502,7 @@ unsafe fn make_match(cup: Cup, row: i32, round: i32, k: i32, clubs: [u32; 2]) {
             take_out(&game);
         } else if replays > 0 {
             // a replay, or the match that decides
-            f.set_tie_rules(read_u16(record + if replays > 1 || two_legs { cup_round::LATER_TIE_RULES } else { cup_round::TWO_LEG_TIE_RULES }));
+            f.set_tie_rules(if replays > 1 || two_legs { rules_of_the_last_match(cup, round, tie) } else { read_u16(record + cup_round::TWO_LEG_TIE_RULES) });
         } else if f.tie_rules() & 0x2010 == 0 {
             f.set_home_aggregate(read_i8(tie + cup_tie::FIRST_MATCH_AWAY_GOALS));
             f.set_away_aggregate(read_i8(tie + cup_tie::FIRST_MATCH_HOME_GOALS));

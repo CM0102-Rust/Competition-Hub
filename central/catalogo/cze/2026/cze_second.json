@@ -34,7 +34,7 @@
    }
   ]
  },
- "new_competition": {"name": "Czech National League", "short_name": "Czech National League", "abbreviation": "CNL", "reputation": 7},
+ "new_competition": {"name": "Czech National League", "short_name": "Czech National League", "abbreviation": "CNL"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

@@ -38,7 +38,7 @@
   "roles": [],
   "tier": 4
  },
- "new_competition": {"name": "Belgian Division 2 ACFF", "short_name": "Division 2 ACFF", "abbreviation": "D2A", "reputation": 1},
+ "new_competition": {"name": "Belgian Division 2 ACFF", "short_name": "Division 2 ACFF", "abbreviation": "D2A"},
  "class": {"type": "league", "modes": null},
  "optional": true,
  "needs": ["bel_fourth_vv"],

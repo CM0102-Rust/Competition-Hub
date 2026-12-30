@@ -24,7 +24,7 @@
    }
   ]
  },
- "new_competition": {"name": "Faroese Third Division", "short_name": "Faroese Third Division", "abbreviation": "FTD", "reputation": 1},
+ "new_competition": {"name": "Faroese Third Division", "short_name": "Faroese Third Division", "abbreviation": "FTD"},
  "constructor": {"year": "game", "discipline": "league", "importance": 20},
  "rules": {
   "legs": 2,

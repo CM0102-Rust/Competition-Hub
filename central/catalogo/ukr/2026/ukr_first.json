@@ -18,7 +18,7 @@
    }
   ]
  },
- "new_competition": {"name": "Ukrainian Premier League", "short_name": "Ukrainian Premier League", "abbreviation": "UPL", "reputation": 11},
+ "new_competition": {"name": "Ukrainian Premier League", "short_name": "Ukrainian Premier League", "abbreviation": "UPL"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

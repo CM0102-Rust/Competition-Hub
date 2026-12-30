@@ -13,7 +13,7 @@
   "regulation": "2026",
   "not_as_real": []
  },
- "new_competition": {"name": "Estonian Second Division", "short_name": "Estonian Second Division", "abbreviation": "ESD", "reputation": 2},
+ "new_competition": {"name": "Estonian Second Division", "short_name": "Estonian Second Division", "abbreviation": "ESD"},
  "constructor": {"year": "game", "discipline": "league", "importance": 20},
  "rules": {
   "legs": 4,

@@ -22,7 +22,7 @@
    }
   ]
  },
- "new_competition": {"name": "Moldovan Second Division", "short_name": "Moldovan Second Division", "abbreviation": "MSD", "reputation": 3},
+ "new_competition": {"name": "Moldovan Second Division", "short_name": "Moldovan Second Division", "abbreviation": "MSD"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

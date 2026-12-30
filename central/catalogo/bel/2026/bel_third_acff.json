@@ -40,7 +40,7 @@
   "roles": [],
   "tier": 3
  },
- "new_competition": {"name": "Belgian Division 1 ACFF", "short_name": "Division 1 ACFF", "abbreviation": "D1A", "reputation": 3},
+ "new_competition": {"name": "Belgian Division 1 ACFF", "short_name": "Division 1 ACFF", "abbreviation": "D1A"},
  "class": {"type": "league", "modes": null},
  "constructor": {"year": "game", "discipline": "league", "importance": 20, "stages": 2, "ground_capacity": null, "ground_seated": null},
  "rules": {

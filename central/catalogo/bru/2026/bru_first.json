@@ -19,7 +19,7 @@
    {"pt": "O último dia não foi achado: aqui é 24/04.", "en": "The last day was not found: here it is 24 April."}
   ]
  },
- "new_competition": {"name": "Brunei First Division", "short_name": "Brunei First Division", "abbreviation": "BFD", "reputation": 3},
+ "new_competition": {"name": "Brunei First Division", "short_name": "Brunei First Division", "abbreviation": "BFD"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 1,

@@ -10,7 +10,7 @@
   "nation": "col",
   "roles": ["nation.top_league"]
  },
- "new_competition": {"name": "Colombian First Division", "short_name": "Colombian First", "abbreviation": "CPA", "reputation": 12},
+ "new_competition": {"name": "Colombian First Division", "short_name": "Colombian First", "abbreviation": "CPA"},
  "about": {
   "pt": "Dois torneios por ano, cada um com o seu campeão. Em cada um, os 20 clubes se enfrentam uma vez, em 19 rodadas, e os oito primeiros vão à fase final. No Apertura de 2026 ela foi um mata-mata em ida e volta, com o 1º e o 2º em lados opostos, para acabar antes da Copa do Mundo. No Finalización são dois grupos de quatro em turno e returno, os quadrangulares, e os dois líderes fazem a final em ida e volta. Empate no total dos dois jogos vai direto aos pênaltis. Dois clubes caem no fim do ano, pela média de pontos de três anos.",
   "en": "Two tournaments a year, each with its own champion. In each, the 20 clubs meet once, in 19 rounds, and the first eight go to the final stage. In the Apertura of 2026 it was a knockout over two legs, with the 1st and the 2nd in opposite halves, to end before the World Cup. In the Finalización there are two groups of four, home and away, and the two leaders play the final over two legs. If the two matches end level, penalties decide. Two clubs go down at the end of the year, by their average of points over three years.",

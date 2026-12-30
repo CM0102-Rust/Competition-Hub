@@ -18,7 +18,7 @@
    }
   ]
  },
- "new_competition": {"name": "Romanian Second Division", "short_name": "Romanian Second Division", "abbreviation": "RSD", "reputation": 6},
+ "new_competition": {"name": "Romanian Second Division", "short_name": "Romanian Second Division", "abbreviation": "RSD"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 1,

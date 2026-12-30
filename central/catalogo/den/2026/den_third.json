@@ -32,7 +32,7 @@
  "source": "2026/27",
  "engine": "data",
  "identity": {"db": "Danish Third Division", "db_aliases": ["Danish 3rd Division"], "nation": "den", "roles": [], "tier": 4},
- "new_competition": {"name": "Danish Third Division", "short_name": "Third Division", "abbreviation": "D3", "reputation": 3},
+ "new_competition": {"name": "Danish Third Division", "short_name": "Third Division", "abbreviation": "D3"},
  "class": {"type": "league", "modes": null},
  "constructor": {"year": "game", "discipline": 8, "importance": 20, "stages": 2, "ground_capacity": null, "ground_seated": null},
  "rules": {

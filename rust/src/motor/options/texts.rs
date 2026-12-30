@@ -1028,10 +1028,10 @@ static RUST_TWEAKS: &[Group] = &[
              "Em relação ao treino de onde ele está, de 1 a 20. A volta ao país dele não olha isso."])
             .of(&["loans"]).values(&[["Up to 3 points worse", "Até 3 pontos pior"], ["5 points better", "5 pontos melhor"], ["The same or better", "Igual ou melhor"], ["Up to 1 point worse", "Até 1 ponto pior"], ["Up to 2 points worse", "Até 2 pontos pior"],
                 ["Up to 5 points worse", "Até 5 pontos pior"], ["Up to 10 points worse", "Até 10 pontos pior"], ["Up to 15 points worse", "Até 15 pontos pior"], ["Any", "Qualquer um"]]),
-        row("loan_level", ["Reputation of the other club, for the others", "Reputação do outro clube, para os outros"],
-            ["At least this part of the reputation of the player. With 75%, nobody goes from the top division to the fifth.",
-             "Pelo menos esta parte da reputação do jogador. Com 75%, ninguém vai da primeira divisão para a quinta."])
-            .of(&["loans"]).values(&[["Any", "Qualquer uma"], ["25%", "25%"], ["50%", "50%"], ["75%", "75%"], ["100%", "100%"], ["125%", "125%"], ["150%", "150%"]]),
+        row("loan_level", ["Reputation of the other club", "Reputação do outro clube"],
+            ["At least this part of the reputation of the player, whatever his age. With 75%, no star goes to a small club.",
+             "Pelo menos esta parte da reputação do jogador, em qualquer idade. Com 75%, nenhuma estrela vai para um clube pequeno."])
+            .of(&["loans"]).values(&[["75%", "75%"], ["25%", "25%"], ["50%", "50%"], ["90%", "90%"], ["100%", "100%"], ["125%", "125%"], ["150%", "150%"], ["Any", "Qualquer uma"]]),
         row("loan_cover_regular", ["To let a starter go, the club keeps", "Para ceder um titular, o clube fica com"],
             ["Players of the same position and of his level.", "Jogadores da mesma posição e do nível dele."]).of(&["loans"]).unit(PLAYERS),
         row("loan_cover_backup", ["To let a reserve go, it keeps", "Para ceder um reserva, fica com"],

@@ -19,7 +19,7 @@
    {"pt": "As datas do Clausura de 2027 não foram achadas: são as nossas.", "en": "The dates of the 2027 Clausura were not found: they are our own."}
   ]
  },
- "new_competition": {"name": "Liga de Expansion MX", "short_name": "Liga de Expansion MX", "abbreviation": "LDE", "reputation": 9},
+ "new_competition": {"name": "Liga de Expansion MX", "short_name": "Liga de Expansion MX", "abbreviation": "LDE"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 1,

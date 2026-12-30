@@ -23,7 +23,7 @@
    }
   ]
  },
- "new_competition": {"name": "Bahrain Premier League", "short_name": "Bahrain Premier League", "abbreviation": "BPL", "reputation": 7},
+ "new_competition": {"name": "Bahrain Premier League", "short_name": "Bahrain Premier League", "abbreviation": "BPL"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

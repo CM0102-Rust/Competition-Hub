@@ -13,7 +13,7 @@
   "regulation": "2026",
   "not_as_real": []
  },
- "new_competition": {"name": "Canadian Premier League", "short_name": "Canadian Premier League", "abbreviation": "CPL", "reputation": 8},
+ "new_competition": {"name": "Canadian Premier League", "short_name": "Canadian Premier League", "abbreviation": "CPL"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 4,

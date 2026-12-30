@@ -25,7 +25,7 @@
    }
   ]
  },
- "new_competition": {"name": "Eswatini Second Division", "short_name": "Eswatini Second Division", "abbreviation": "ESD", "reputation": 1},
+ "new_competition": {"name": "Eswatini Second Division", "short_name": "Eswatini Second Division", "abbreviation": "ESD"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

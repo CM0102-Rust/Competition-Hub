@@ -76,6 +76,85 @@ pub fn of_another_size(key: &str, doc: &Json) -> bool {
     doc.at("class.type").str() == Some("league") && original(key).is_none_or(|was| sizes(was) != sizes(doc) || tables(was) != tables(doc))
 }
 
+/// What a new league changes of a copy that the first editor made of one played in regional tables (Germany's third): the copy kept the
+/// table of a region, of which its own division has no club, so half of its clubs played nothing. That table goes out, and the ones that go
+/// up from each table all go up from the one that stays.
+pub fn without_regions(key: &str, doc: &Json) -> Option<Json> {
+    let of_a_region = |s: &Json| s.get("type").str() == Some("league") && s.get("phase").int() == Some(0) && s.at("sides.division").str() == Some(key) && !s.at("sides.section").is_null();
+    let stages = doc.get("stages").arr();
+    if original(key).is_some() || !doc.at("table.section").is_null() || doc.at("class.type").str() != Some("league") || !stages.iter().any(of_a_region) {
+        return None;
+    }
+    let left: Vec<Json> = stages.iter().filter(|s| !of_a_region(s)).cloned().collect();
+    let mut out = object([("stages", left.into())]);
+    for band in ["direct", "relegated"] {
+        let at = format!("rules.promotion.{band}");
+        if let Some(n) = doc.at(&at).int() {
+            out.set(&at, n * tables(doc));
+        }
+    }
+    Some(out)
+}
+/// The ladders that lack a new league: one that names the league above it (`rules.league_above`) and is in no level of the ladder that
+/// one belongs to would play its first season and never begin another, for the league at the top is the one that turns over. By the key of
+/// the top: its ladder with them, right below the league each one names, beside the ones already there. `files` are whole.
+pub fn joined(files: &[(&str, &Json)]) -> Vec<(String, Json)> {
+    let file = |id: &str| files.iter().find(|f| f.0 == id).map(|f| f.1);
+    let cited = |f: &Json, side: &str| f.at(side).str().or(f.at(side).get("id").str()).map(str::to_string);
+    let above = |id: &str| cited(file(id)?, "rules.league_above").filter(|a| file(a).is_some());
+    let held = |level: &Json| -> Vec<String> {
+        let own = if level.arr().is_empty() { std::slice::from_ref(level) } else { level.arr() };
+        own.iter().filter_map(|x| x.str().or(x.get("id").str()).or(x.get("division").str())).map(str::to_string).collect()
+    };
+    let mut out: Vec<(String, Vec<Json>)> = Vec::new();
+    let mut new: Vec<&str> = files.iter().filter(|(id, f)| original(id).is_none() && f.at("class.type").str() == Some("league") && above(id).is_some()).map(|f| f.0).collect();
+    new.sort_unstable();
+    for _ in 0..new.len() {
+        let was = new.len();
+        new.retain(|id| {
+            let Some(over) = above(id) else { return false };
+            let mut top = over.clone();
+            for _ in 0..16 {
+                top = above(&top).unwrap_or(top);
+            }
+            let Some(leads) = file(&top).filter(|f| cited(f, "rules.league_above").is_none()) else { return false };
+            // (the clubs of a state's ladder have its levels as their other division)
+            if file(id).is_some_and(|f| f.at("table.club_field") != leads.at("table.club_field")) {
+                return false;
+            }
+            let mut ladder = out.iter().find(|l| l.0 == top).map_or_else(|| leads.at("turnover.ladder").arr().to_vec(), |l| l.1.clone());
+            if ladder.is_empty() {
+                // by the links, as the game goes down it
+                let mut next = Some(top.clone());
+                while let Some(one) = next.filter(|n| file(n).is_some() && !ladder.iter().any(|l| l.str() == Some(n))) {
+                    next = file(&one).and_then(|f| cited(f, "rules.league_below"));
+                    ladder.push(one.as_str().into());
+                }
+            }
+            let levels: Vec<Vec<String>> = ladder.iter().map(held).collect();
+            if levels.iter().flatten().any(|x| x == id) {
+                return false;
+            }
+            let Some(k) = levels.iter().position(|l| l.contains(&over)) else { return true }; // (one that is new too, and comes first)
+            let beside = levels.get(k + 1).is_some_and(|l| l.iter().any(|x| above(x).is_some_and(|a| levels[k].contains(&a))));
+            if beside {
+                let mut level = if ladder[k + 1].arr().is_empty() { vec![ladder[k + 1].clone()] } else { ladder[k + 1].arr().to_vec() };
+                level.push((*id).into());
+                ladder[k + 1] = level.into();
+            } else {
+                ladder.insert(k + 1, (*id).into());
+            }
+            out.retain(|l| l.0 != top);
+            out.push((top, ladder));
+            false
+        });
+        if new.len() == was {
+            break;
+        }
+    }
+    out.into_iter().map(|(top, ladder)| (top, ladder.into())).collect()
+}
+
 /// What makes one draw of a cup in sections, which only the game's code plays: its last stage, for all who enter.
 pub fn in_one_draw(cup: &Json) -> Option<Json> {
     let mut last = cup.get("stages").arr().last().filter(|_| !cup.at("class.modes.sections").is_null())?.clone();
@@ -427,6 +506,29 @@ pub(crate) fn header(doc: &Json, lang: Lang) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_copy_without_the_table_of_a_region() {
+        let copy = |section: &str| Json::parse(&format!(r#"{{"id": "ger_nord", "class": {{"type": "league"}}, "table": {{"clubs": 18}}, "rules": {{"promotion": {{"direct": 1, "relegated": 1}}}},
+            "stages": [{{"type": "league", "stage": 0, "phase": 0, "sides": {{"division": "ger_nord", "section": {section}}}}}]}}"#)).unwrap();
+        let out = without_regions("ger_nord", &copy(r#"{"db": "German Regional Division South"}"#)).unwrap();
+        let out = crate::season::overlay(&copy("null"), &out);
+        assert_eq!((out.get("stages").arr().len(), out.at("rules.promotion.direct").int(), out.at("rules.promotion.relegated").int()), (0, Some(2), Some(2)));
+        assert!(without_regions("ger_nord", &copy("null")).is_none() && without_regions("ger_regional", original("ger_regional").unwrap()).is_none());
+    }
+    #[test]
+    fn a_new_league_joins_the_ladder_of_the_one_above_it() {
+        let new = |id: &str, above: &str| Json::parse(&format!(r#"{{"id": "{id}", "class": {{"type": "league"}}, "rules": {{"league_above": "{above}"}}}}"#)).unwrap();
+        let (a, b, c, d) = (new("eng_nls", "eng_conf"), new("eng_nln", "eng_conf"), new("eng_seven", "eng_nln"), new("ita_d", "ita_ser_c2b"));
+        let mut files: Vec<(&str, &Json)> = LIBRARY.iter().filter(|(k, _)| !k.starts_with("nation:")).filter_map(|(k, _)| Some((*k, original(k)?))).collect();
+        assert!(joined(&files).is_empty()); // the original's are all where they turn over
+        files.extend([("eng_nls", &a), ("eng_nln", &b), ("eng_seven", &c), ("ita_d", &d)]);
+        let out = joined(&files);
+        let of = |top: &str| out.iter().find(|l| l.0 == top).unwrap().1.text().replace(char::is_whitespace, "");
+        assert_eq!(out.len(), 2);
+        assert!(of("eng_prm").ends_with(r#""eng_conf",["eng_nln","eng_nls"],"eng_seven",{"others":true}]"#), "{}", of("eng_prm"));
+        assert!(of("ita_ser_a").ends_with(r#""ita_ser_c2c"],"ita_d",{"db":"ItalianSerieD"}]"#), "{}", of("ita_ser_a"));
+    }
     use crate::database::tests::{folder, record, CLUBS};
 
     fn cup() -> Json {

@@ -22,7 +22,7 @@
   ]
  },
  "identity": {"db": "German 3. Liga", "db_aliases": ["German Third Division"], "nation": "ger", "tier": 3, "roles": []},
- "new_competition": {"name": "German 3. Liga", "short_name": "3. Liga", "abbreviation": "3L", "reputation": 8},
+ "new_competition": {"name": "German 3. Liga", "short_name": "3. Liga", "abbreviation": "3L"},
  "class": {"type": "league", "modes": {"turnover": "pyramid_chain", "stages": "promotion_playoff"}},
  "constructor": {"year": "game", "discipline": "league", "importance": 20, "stages": 1, "ground_capacity": null, "ground_seated": null},
  "rules": {

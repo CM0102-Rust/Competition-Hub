@@ -25,7 +25,7 @@
    }
   ]
  },
- "new_competition": {"name": "Somali First Division", "short_name": "Somali First Division", "abbreviation": "SFD", "reputation": 3},
+ "new_competition": {"name": "Somali First Division", "short_name": "Somali First Division", "abbreviation": "SFD"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

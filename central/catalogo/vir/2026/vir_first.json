@@ -28,7 +28,7 @@
    }
   ]
  },
- "new_competition": {"name": "US Virgin Islands Premier League", "short_name": "Premier League", "abbreviation": "UVI", "reputation": 3},
+ "new_competition": {"name": "US Virgin Islands Premier League", "short_name": "Premier League", "abbreviation": "UVI"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

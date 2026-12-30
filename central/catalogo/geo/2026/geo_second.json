@@ -13,7 +13,7 @@
   "regulation": "2026",
   "not_as_real": []
  },
- "new_competition": {"name": "Georgian Second Division", "short_name": "Georgian Second Division", "abbreviation": "GSD", "reputation": 3},
+ "new_competition": {"name": "Georgian Second Division", "short_name": "Georgian Second Division", "abbreviation": "GSD"},
  "constructor": {"year": "game", "discipline": "league", "importance": 20},
  "rules": {
   "legs": 4,

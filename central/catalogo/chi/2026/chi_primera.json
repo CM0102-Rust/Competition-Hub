@@ -10,7 +10,7 @@
   "nation": "chi",
   "roles": ["nation.top_league"]
  },
- "new_competition": {"name": "Chilean First Division", "short_name": "Chilean First", "abbreviation": "CPD", "reputation": 11},
+ "new_competition": {"name": "Chilean First Division", "short_name": "Chilean First", "abbreviation": "CPD"},
  "about": {
   "pt": "Os 16 clubes jogam todos contra todos em turno e returno, de fim de janeiro a começo de dezembro, e quem soma mais pontos é o campeão. Se os dois primeiros terminam com os mesmos pontos, o título sai num jogo em campo neutro. Os dois últimos caem para a Primera B. O campeonato para em junho e julho, quando se jogam os grupos da Copa Chile, e nas semanas da Copa de la Liga.",
   "en": "The 16 clubs play each other home and away from the end of January to early December, and the one with most points is the champion. If the first two end level on points, one match on a neutral ground decides the title. The last two go down to the Primera B. The championship stops in June and July, when the groups of the Copa Chile are played, and in the weeks of the Copa de la Liga.",

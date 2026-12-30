@@ -23,7 +23,7 @@
    }
   ]
  },
- "new_competition": {"name": "Angolan First Division", "short_name": "Angolan First Division", "abbreviation": "AFD", "reputation": 8},
+ "new_competition": {"name": "Angolan First Division", "short_name": "Angolan First Division", "abbreviation": "AFD"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

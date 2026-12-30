@@ -516,7 +516,7 @@
    {"from": {"division": {"db": "Argentine Third Division"}, "section": {"db": "Argentine Interior Zone"}}, "to": "arg_federal_a", "section": null}
   ]
  },
- "new_competition": {"name": "Argentine Liga Profesional", "short_name": "Argentine Primera", "abbreviation": "LPF", "reputation": 16},
+ "new_competition": {"name": "Argentine Liga Profesional", "short_name": "Argentine Primera", "abbreviation": "LPF"},
  "records": null,
  "variants": [
   {

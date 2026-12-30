@@ -32,7 +32,7 @@
  },
  "engine": "data",
  "identity": {"db": "TFF 3. Lig", "db_aliases": ["Turkish 3. Lig", "3. Lig"], "nation": "tur", "tier": 4, "roles": []},
- "new_competition": {"name": "TFF 3. Lig", "short_name": "TFF 3. Lig", "abbreviation": "3L", "reputation": 5},
+ "new_competition": {"name": "TFF 3. Lig", "short_name": "TFF 3. Lig", "abbreviation": "3L"},
  "class": {"type": "league", "modes": {}},
  "constructor": {"discipline": 37, "importance": 20, "stages": 5, "year": "game"},
  "rules": {

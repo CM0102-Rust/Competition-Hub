@@ -23,7 +23,7 @@
    }
   ]
  },
- "new_competition": {"name": "Zanzibar Premier League", "short_name": "Zanzibar Premier League", "abbreviation": "ZPL", "reputation": 3},
+ "new_competition": {"name": "Zanzibar Premier League", "short_name": "Zanzibar Premier League", "abbreviation": "ZPL"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

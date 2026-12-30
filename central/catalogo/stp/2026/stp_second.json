@@ -23,7 +23,7 @@
    }
   ]
  },
- "new_competition": {"name": "São Tomé Second Division", "short_name": "São Tomé Second Division", "abbreviation": "STS", "reputation": 1},
+ "new_competition": {"name": "São Tomé Second Division", "short_name": "São Tomé Second Division", "abbreviation": "STS"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

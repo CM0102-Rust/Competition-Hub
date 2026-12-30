@@ -23,7 +23,7 @@
    }
   ]
  },
- "new_competition": {"name": "Zambian Second Division", "short_name": "Zambian Second Division", "abbreviation": "ZSD", "reputation": 4},
+ "new_competition": {"name": "Zambian Second Division", "short_name": "Zambian Second Division", "abbreviation": "ZSD"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

@@ -18,7 +18,7 @@
    }
   ]
  },
- "new_competition": {"name": "Azerbaijan Premier League", "short_name": "Azerbaijan Premier League", "abbreviation": "APL", "reputation": 9},
+ "new_competition": {"name": "Azerbaijan Premier League", "short_name": "Azerbaijan Premier League", "abbreviation": "APL"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 3,

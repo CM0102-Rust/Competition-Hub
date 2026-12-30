@@ -27,7 +27,7 @@
    }
   ]
  },
- "new_competition": {"name": "Serbian First Division", "short_name": "Serbian First Division", "abbreviation": "SFD", "reputation": 11},
+ "new_competition": {"name": "Serbian First Division", "short_name": "Serbian First Division", "abbreviation": "SFD"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

@@ -30,7 +30,7 @@
    }
   ]
  },
- "new_competition": {"name": "Indonesian Second Division", "short_name": "Second Division", "abbreviation": "ISD", "reputation": 4},
+ "new_competition": {"name": "Indonesian Second Division", "short_name": "Second Division", "abbreviation": "ISD"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

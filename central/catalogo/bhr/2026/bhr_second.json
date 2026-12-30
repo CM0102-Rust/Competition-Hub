@@ -25,7 +25,7 @@
    }
   ]
  },
- "new_competition": {"name": "Bahrain First Division", "short_name": "Bahrain First Division", "abbreviation": "BFD", "reputation": 3},
+ "new_competition": {"name": "Bahrain First Division", "short_name": "Bahrain First Division", "abbreviation": "BFD"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

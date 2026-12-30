@@ -19,7 +19,7 @@
    {"pt": "Quantos clubes caem não foi achado: aqui caem 2.", "en": "How many clubs go down was not found: here 2 go down."}
   ]
  },
- "new_competition": {"name": "Armenian Second Division", "short_name": "Armenian Second Division", "abbreviation": "ASD", "reputation": 3},
+ "new_competition": {"name": "Armenian Second Division", "short_name": "Armenian Second Division", "abbreviation": "ASD"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

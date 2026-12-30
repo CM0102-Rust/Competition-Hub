@@ -27,7 +27,7 @@
    }
   ]
  },
- "new_competition": {"name": "Ghanaian Second Division", "short_name": "Ghanaian Second Division", "abbreviation": "GSD", "reputation": 4},
+ "new_competition": {"name": "Ghanaian Second Division", "short_name": "Ghanaian Second Division", "abbreviation": "GSD"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

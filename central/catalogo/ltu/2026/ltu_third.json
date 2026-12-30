@@ -28,7 +28,7 @@
    }
   ]
  },
- "new_competition": {"name": "Lithuanian Third Division", "short_name": "Lithuanian Third Division", "abbreviation": "LTD", "reputation": 1},
+ "new_competition": {"name": "Lithuanian Third Division", "short_name": "Lithuanian Third Division", "abbreviation": "LTD"},
  "constructor": {"year": "game", "discipline": "league", "importance": 20},
  "rules": {
   "legs": 2,

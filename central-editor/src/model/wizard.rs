@@ -40,7 +40,7 @@ fn without_original(file_kind: &str, kind: Kind, v: &Json) -> Json {
 fn rules_of(file: &Json) -> Json {
     let kind = file.get("kind").str().unwrap_or("competition");
     let mut out = without_original(kind, Kind::Group(schema::root(kind)), file);
-    for k in ["about", "variants", "presets", "source", "label", "new_competition", "competitions", "competition_count", "playable", "like", "clubs", "optional", "needs"] {
+    for k in ["about", "variants", "presets", "source", "label", "new_competition", "competitions", "competition_count", "playable", "like", "clubs", "optional", "needs", "reputation"] {
         out.remove(k);
     }
     // an entrant only the original's code knows has nothing left
@@ -106,7 +106,8 @@ pub struct NewCompetition {
     pub name: String,
     pub short: String,
     pub abbreviation: String,
-    pub reputation: i64,
+    /// What the person typed; `None`: worked out from the clubs, in the game too.
+    pub reputation: Option<i64>,
 }
 
 /// The file of a new competition, first, and the one of its nation when that has the list of its competitions (a nation
@@ -262,8 +263,10 @@ pub fn competition(p: &Project, n: &NewCompetition, year: i32, lang: Lang) -> Re
                 new.set(k, v.trim());
             }
         }
-        new.set("reputation", n.reputation);
         f.set("new_competition", new);
+        if let Some(reputation) = n.reputation {
+            f.set("reputation", reputation);
+        }
     }
     let mut out = vec![(id.clone(), header("competition", &id, f))];
     if let Some((key, nation)) = n.nation.as_ref().map(|x| format!("nation:{x}")).and_then(|k| Some((k.clone(), p.file(&k)?))) {
@@ -701,9 +704,9 @@ pub fn nation(p: &Project, n: &NewNation, year: i32, lang: Lang) -> Result<Vec<(
         let known = d.comp.and_then(|id| db.comps.iter().find(|c| c.id == id));
         object([("db", known.map_or(Json::Null, |c| c.name.as_str().into())), ("nation", code.as_str().into())])
     };
-    let named = |f: &mut Json, d: &Division, reputation: i64| {
+    let named = |f: &mut Json, d: &Division| {
         if d.comp.is_none() {
-            f.set("new_competition", object([("name", d.name.trim().into()), ("reputation", reputation.into())]));
+            f.set("new_competition", object([("name", d.name.trim().into())]));
         }
     };
     // a competition cites the ruling bodies of its nation by name; one that cites none goes by the nation's
@@ -766,7 +769,7 @@ pub fn nation(p: &Project, n: &NewNation, year: i32, lang: Lang) -> Result<Vec<(
         if i == 0 && ids.len() > 1 {
             f.set("turnover", object([("ladder", ids.iter().map(|i| i.as_str().into()).collect::<Vec<Json>>().into())]));
         }
-        named(&mut f, d, 14 - 2 * i as i64);
+        named(&mut f, d);
         out.push((ids[i].clone(), header("competition", &ids[i], f)));
     }
     if let (Some(d), Some(id)) = (&n.cup, cup_id) {
@@ -790,7 +793,7 @@ pub fn nation(p: &Project, n: &NewNation, year: i32, lang: Lang) -> Result<Vec<(
         // the lowest division first: the first ones on the list play the round before
         f.set("entrants", ids.iter().rev().map(|i| object([("from", i.as_str().into()), ("positions", "all".into())])).collect::<Vec<_>>());
         f.set("constructor.stages", 0i64);
-        named(&mut f, d, 12);
+        named(&mut f, d);
         out.push((id.clone(), header("competition", &id, f)));
     }
     Ok(out)
@@ -955,7 +958,7 @@ pub mod tests {
             // the friendly ones are of no nation
             let nation = place("identity.nation").map(|n| if p.file(&format!("nation:{n}")).is_some() { n } else { "eng".to_string() });
             let confederation = nation.is_none().then(|| place("identity.confederation").unwrap_or("fifa".into()));
-            let n = NewCompetition { from: k.clone(), nation, confederation, comp: None, name: format!("Copy of {k}"), short: String::new(), abbreviation: String::new(), reputation: 10 };
+            let n = NewCompetition { from: k.clone(), nation, confederation, comp: None, name: format!("Copy of {k}"), short: String::new(), abbreviation: String::new(), reputation: None };
             // (groups without their number of clubs, two sections and a final, the national teams of under 21, the friendly ones)
             let by_code = ["ita_c_cup", "eng_auto_cup", "fifa_olympics", "mini_league", "usa_mls_all_stars"].contains(&k.as_str());
             competition(&p, &n, 2001, Lang::En).map_err(|e| if !by_code || !e.contains("own code") { wrong.push(format!("{k}: {e}")) }).ok()?.into_iter().next()
@@ -978,7 +981,7 @@ pub mod tests {
         p.change(nation(&p, &n, 2001, Lang::En).unwrap().into_iter().map(|(k, f)| (k, Some(f))).collect(), None, "");
         let copy = |p: &Project, from: &str, nation: Option<&str>, confederation: Option<&str>| {
             let (nation, confederation) = (nation.map(str::to_string), confederation.map(str::to_string));
-            let n = NewCompetition { from: from.into(), nation, confederation, comp: None, name: format!("Copy of {from}"), short: String::new(), abbreviation: String::new(), reputation: 10 };
+            let n = NewCompetition { from: from.into(), nation, confederation, comp: None, name: format!("Copy of {from}"), short: String::new(), abbreviation: String::new(), reputation: None };
             competition(p, &n, 2001, Lang::En).map(|f| {
                 assert_eq!(f.get(1).map(|n| (n.0.as_str(), n.1.at("competitions.3.id").str())), (n.nation.as_deref() == Some("aut")).then(|| ("nation:aut", Some(f[0].0.as_str()))), "the new nation lists it");
                 f.into_iter().next().unwrap()
@@ -1124,7 +1127,7 @@ pub mod tests {
                 // "NAME under NATION FROM N name": a new division under the last one
                 use super::super::country;
                 log += &format!("== {line}\n");
-                let n = NewCompetition { from: words[3].into(), nation: Some(words[2].into()), confederation: None, comp: None, name: words[5..].join(" "), short: String::new(), abbreviation: String::new(), reputation: 5 };
+                let n = NewCompetition { from: words[3].into(), nation: Some(words[2].into()), confederation: None, comp: None, name: words[5..].join(" "), short: String::new(), abbreviation: String::new(), reputation: None };
                 competition(&p, &n, 2001, Lang::Pt).map(|mut files| {
                     country::connect(&p, &mut files, &country::bottoms(&p, &format!("nation:{}", words[2]))[0], words[4].parse().unwrap());
                     files
@@ -1133,7 +1136,7 @@ pub mod tests {
                 log += &format!("== {line}\n");
                 let of = (words[2] != "-").then(|| words[2].to_string());
                 let confederation = of.is_none().then(|| p.file(words[3]).unwrap().at("identity.confederation").str().unwrap_or("fifa").to_string());
-                let n = NewCompetition { from: words[3].into(), nation: of, confederation, comp: None, name: words[4..].join(" "), short: String::new(), abbreviation: String::new(), reputation: 10 };
+                let n = NewCompetition { from: words[3].into(), nation: of, confederation, comp: None, name: words[4..].join(" "), short: String::new(), abbreviation: String::new(), reputation: None };
                 competition(&p, &n, 2001, Lang::Pt)
             };
             match made {
@@ -1154,7 +1157,7 @@ pub mod tests {
     fn a_new_competition() {
         let f = Folder::new("wizard_comp");
         let mut p = with_database(&f);
-        let mut n = NewCompetition { from: "por_cup".into(), nation: Some("por".into()), confederation: None, comp: None, name: "Taça da Liga".into(), short: "Taça".into(), abbreviation: "TDL".into(), reputation: 12 };
+        let mut n = NewCompetition { from: "por_cup".into(), nation: Some("por".into()), confederation: None, comp: None, name: "Taça da Liga".into(), short: "Taça".into(), abbreviation: "TDL".into(), reputation: None };
         let (id, file) = competition(&p, &n, 2001, Lang::En).unwrap().remove(0);
         assert_eq!(id, "por_taca_da_liga");
         assert_eq!((file.at("new_competition.abbreviation").str(), file.at("identity.db").is_null()), (Some("TDL"), true));

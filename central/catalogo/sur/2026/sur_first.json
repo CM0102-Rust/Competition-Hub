@@ -28,7 +28,7 @@
    }
   ]
  },
- "new_competition": {"name": "Surinamese First Division", "short_name": "Surinamese First Division", "abbreviation": "SFD", "reputation": 4},
+ "new_competition": {"name": "Surinamese First Division", "short_name": "Surinamese First Division", "abbreviation": "SFD"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

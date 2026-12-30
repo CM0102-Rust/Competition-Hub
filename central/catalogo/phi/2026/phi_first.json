@@ -24,7 +24,7 @@
    }
   ]
  },
- "new_competition": {"name": "Philippine First Division", "short_name": "Philippine First Division", "abbreviation": "PFD", "reputation": 3},
+ "new_competition": {"name": "Philippine First Division", "short_name": "Philippine First Division", "abbreviation": "PFD"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

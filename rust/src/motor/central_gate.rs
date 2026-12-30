@@ -95,7 +95,9 @@ fn judge(mut files: Vec<(String, Json)>, whose: &Owners, db: Option<&Database>, 
         } else {
             let nation = |k: &str| files.iter().find(|f| f.0 == k).and_then(|f| whole(&f.1).at("identity.nation").str().map(str::to_string));
             let of: Vec<Option<String>> = refused.iter().map(|(k, _)| nation(k)).filter(Option::is_some).collect();
-            let his = |k: &str| (whose.players)(k) && !out.iter().any(|o| o.0 == k) && (whose.instead)(k).is_some() && of.contains(&nation(k));
+            // (a new league too, whose clubs go up to one of them: without the ones made for it the game's own code would play a database it does not fit)
+            let league = |k: &str| files.iter().any(|f| f.0 == k && f.1.at("class.type").str() == Some("league"));
+            let his = |k: &str| (whose.players)(k) && !out.iter().any(|o| o.0 == k) && ((whose.instead)(k).is_some() || league(k)) && of.contains(&nation(k));
             let his: Vec<(String, String)> = files.iter().filter(|f| his(&f.0)).map(|f| (f.0.clone(), format!("{}: {}", refused[0].0, refused[0].1))).collect();
             if !his.is_empty() {
                 refused = his;
@@ -191,7 +193,8 @@ pub(crate) unsafe fn check() {
     // (the log has the file and what is wrong in it; the box, the name the player knows and what he can do)
     for (key, why) in &out {
         central::announce(format!("central: {} {}: {}", key, pick(lang, "left out", "ficou de fora"), why));
-        central_data::tell(told_of(&Told::Out(name(key)), lang));
+        let told = if of_another_file(key, why, &shown) { Told::Unfit(name(key)) } else { Told::Out(name(key)) };
+        central_data::tell(told_of(&told, lang));
     }
     for (key, clubs) in &absent {
         let what = pick(lang, "clubs that are not in this database", "clubes que não estão nesta base");
@@ -206,8 +209,16 @@ pub(crate) unsafe fn check() {
     central_store::with_the_hub();
     if central_rows::fresh() {
         central_foreign::play_every_cup();
+        if let Some(db) = &db {
+            central_store::work_out(db);
+        }
     }
     central::announce(format!("central: the files judged in {} ms", start.elapsed().as_millis()));
+}
+
+/// Whether a file went out for what is wrong in another one, made for the database (`judge` begins the reason with its key then).
+fn of_another_file<T>(key: &str, why: &str, files: &[(String, T)]) -> bool {
+    files.iter().any(|(k, _)| k != key && why.strip_prefix(k.as_str()).is_some_and(|rest| rest.starts_with(": ")))
 }
 
 /// The most competitions whose missing clubs the box tells one by one: more of them are one line, and the list is the log's.
@@ -217,6 +228,8 @@ const FEW: usize = 3;
 enum Told {
     /// The file of this competition was left out.
     Out(String),
+    /// The file of this competition is right, and does not go with the leagues of the database.
+    Unfit(String),
     /// This competition names so many clubs the database does not have.
     Lacks(String, usize),
     /// So many competitions do.
@@ -228,6 +241,8 @@ fn told_of(what: &Told, lang: Lang) -> String {
     match (what, lang) {
         (Told::Out(name), Lang::En) => format!("{name}: its file has an error and was left out. Open cm0102-hub-editor.exe to see what it is."),
         (Told::Out(name), Lang::Pt) => format!("{name}: o arquivo tem um erro e ficou de fora. Abra o cm0102-hub-editor.exe para ver o que é."),
+        (Told::Unfit(name), Lang::En) => format!("{name}: it does not go with the leagues of this database and was left out. The rest of the game is played as usual."),
+        (Told::Unfit(name), Lang::Pt) => format!("{name}: não combina com as ligas desta base e ficou de fora. O resto do jogo segue normal."),
         (Told::Lacks(name, 1), Lang::En) => format!("{name}: 1 club is not in your database. The competition is played without it."),
         (Told::Lacks(name, 1), Lang::Pt) => format!("{name}: 1 clube não está na sua base. A competição é jogada sem ele."),
         (Told::Lacks(name, n), Lang::En) => format!("{name}: {n} clubs are not in your database. The competition is played without them."),
@@ -325,6 +340,16 @@ mod tests {
         // what is wrong shows in the other's: so many come up, and the one above sends other so many down
         assert_eq!(over("eng_third", r#", "rules": {"promotion": {"direct": 7}}"#), ["eng_third"]);
         assert!(over("eng_third", r#", "rules": {"promotion": {"direct": 2}, "bench": 7}"#).is_empty());
+        // and a new league of his, below the last of them, with other so many up
+        let new = doc("eng_new", r#", "identity": {"nation": "eng"}, "class": {"type": "league"}, "rules": {"league_above": "eng_third", "promotion": {"direct": 9}}, "new_competition": {"name": "New League"}"#);
+        let mut files = given(&[("eng_first", made[0].clone()), ("eng_second", made[1].clone()), ("eng_third", made[2].clone())]);
+        files.push(("eng_new".to_string(), new));
+        let instead = |key: &str| (key != "eng_new").then(|| library(key));
+        let out = judge(files, &Owners { edited: &|k| edited(k) || k == "eng_new", players: &|k| k == "eng_new", instead: &instead }, None, Lang::En).out;
+        assert_eq!(out.iter().map(|o| o.0.as_str()).collect::<Vec<_>>(), ["eng_new"], "{out:?}");
+        let keys = ["eng_second", "eng_third", "eng_new"].map(|k| (k.to_string(), ()));
+        assert!(of_another_file("eng_new", &out[0].1, &keys), "{out:?}"); // the box does not say that his file has an error
+        assert!(!of_another_file("eng_new", "rules.promotion.direct: 9", &keys));
     }
 
     #[test]

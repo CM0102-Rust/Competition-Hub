@@ -30,7 +30,7 @@
    }
   ]
  },
- "new_competition": {"name": "Tanzanian Third Division", "short_name": "Tanzanian Third Division", "abbreviation": "TTD", "reputation": 2},
+ "new_competition": {"name": "Tanzanian Third Division", "short_name": "Tanzanian Third Division", "abbreviation": "TTD"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

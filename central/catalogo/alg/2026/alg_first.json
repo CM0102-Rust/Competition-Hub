@@ -13,7 +13,7 @@
   "regulation": "2026/27",
   "not_as_real": []
  },
- "new_competition": {"name": "Algerian Ligue 1", "short_name": "Algerian Ligue 1", "abbreviation": "AL1", "reputation": 10},
+ "new_competition": {"name": "Algerian Ligue 1", "short_name": "Algerian Ligue 1", "abbreviation": "AL1"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

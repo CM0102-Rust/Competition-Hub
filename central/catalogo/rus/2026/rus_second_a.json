@@ -56,7 +56,7 @@
   "tier": 3,
   "roles": []
  },
- "new_competition": {"name": "Russian Second League Division A", "short_name": "Second League A", "abbreviation": "R2A", "reputation": 5},
+ "new_competition": {"name": "Russian Second League Division A", "short_name": "Second League A", "abbreviation": "R2A"},
  "class": {"type": "league", "modes": {}},
  "constructor": {"discipline": 39, "importance": 20, "stages": 5, "year": "game"},
  "rules": {

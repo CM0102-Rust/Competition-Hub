@@ -410,5 +410,5 @@
   ],
   "feeder": {"picks": 8, "b_teams": "never"}
  },
- "new_competition": {"name": "Paraguayan Primera División", "short_name": "Paraguayan Primera", "abbreviation": "PPD", "reputation": 11}
+ "new_competition": {"name": "Paraguayan Primera División", "short_name": "Paraguayan Primera", "abbreviation": "PPD"}
 }

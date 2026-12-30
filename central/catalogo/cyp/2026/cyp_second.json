@@ -18,7 +18,7 @@
    }
   ]
  },
- "new_competition": {"name": "Cypriot Second Division", "short_name": "Cypriot Second Division", "abbreviation": "CSD", "reputation": 6},
+ "new_competition": {"name": "Cypriot Second Division", "short_name": "Cypriot Second Division", "abbreviation": "CSD"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 1,

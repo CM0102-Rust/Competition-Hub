@@ -10,7 +10,7 @@
   "nation": "col",
   "roles": ["nation.top_league"]
  },
- "new_competition": {"name": "Colombian First Division", "short_name": "Colombian First", "abbreviation": "CPA", "reputation": 12},
+ "new_competition": {"name": "Colombian First Division", "short_name": "Colombian First", "abbreviation": "CPA"},
  "about": {
   "pt": "Dois torneios por ano, cada um com o seu campeão. Em cada um os 18 clubes se enfrentam uma vez. No Apertura só os quatro primeiros passam: semifinais, 1º com 4º e 2º com 3º, e final, tudo em ida e volta, com o mais bem colocado decidindo em casa. No Finalización passam oito, para dois grupos de quatro em turno e returno, e os líderes fazem a final. No fim do ano cai o último na média de pontos de três anos, e o penúltimo joga a promoção com o vice da Primera B.",
   "en": "Two tournaments a year, each with its own champion. In each, the 18 clubs meet once. In the Apertura only the first four go on: semi-finals, 1st against 4th and 2nd against 3rd, and a final, all over two legs, with the better placed at home in the second. In the Finalización eight go on, to two groups of four, home and away, and the leaders play the final. At the end of the year the last one by the average of points over three years goes down, and the one above it plays the promotion tie against the runner-up of the Primera B.",

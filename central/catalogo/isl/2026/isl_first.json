@@ -13,7 +13,7 @@
   "regulation": "2026",
   "not_as_real": []
  },
- "new_competition": {"name": "Icelandic Premier League", "short_name": "Icelandic Premier League", "abbreviation": "IPL", "reputation": 7},
+ "new_competition": {"name": "Icelandic Premier League", "short_name": "Icelandic Premier League", "abbreviation": "IPL"},
  "constructor": {"year": "game", "discipline": "league", "importance": 20},
  "rules": {
   "legs": 2,

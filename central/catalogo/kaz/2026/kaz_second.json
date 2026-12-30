@@ -27,7 +27,7 @@
    }
   ]
  },
- "new_competition": {"name": "Kazakh Second Division", "short_name": "Kazakh Second Division", "abbreviation": "KSD", "reputation": 5},
+ "new_competition": {"name": "Kazakh Second Division", "short_name": "Kazakh Second Division", "abbreviation": "KSD"},
  "constructor": {"year": "game", "discipline": "league", "importance": 20},
  "rules": {
   "legs": 2,

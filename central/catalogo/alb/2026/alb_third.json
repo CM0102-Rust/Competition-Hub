@@ -23,7 +23,7 @@
    }
   ]
  },
- "new_competition": {"name": "Albanian Third Division", "short_name": "Albanian Third Division", "abbreviation": "ATD", "reputation": 1},
+ "new_competition": {"name": "Albanian Third Division", "short_name": "Albanian Third Division", "abbreviation": "ATD"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

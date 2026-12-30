@@ -24,7 +24,7 @@
    }
   ]
  },
- "new_competition": {"name": "UAE Second Division", "short_name": "UAE Second Division", "abbreviation": "USD", "reputation": 7},
+ "new_competition": {"name": "UAE Second Division", "short_name": "UAE Second Division", "abbreviation": "USD"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

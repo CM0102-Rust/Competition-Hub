@@ -24,7 +24,7 @@
    }
   ]
  },
- "new_competition": {"name": "Ukrainian Second Division", "short_name": "Ukrainian Second Division", "abbreviation": "USD", "reputation": 5},
+ "new_competition": {"name": "Ukrainian Second Division", "short_name": "Ukrainian Second Division", "abbreviation": "USD"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 3,

@@ -23,7 +23,7 @@
    }
   ]
  },
- "new_competition": {"name": "Pakistan Premier League", "short_name": "Pakistan Premier League", "abbreviation": "PPL", "reputation": 3},
+ "new_competition": {"name": "Pakistan Premier League", "short_name": "Pakistan Premier League", "abbreviation": "PPL"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

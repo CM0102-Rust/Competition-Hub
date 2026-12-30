@@ -13,6 +13,7 @@ pub static COMPETITION: &[Field] = &[
     f("source", "Source", "Origem", "Where the values come from: the original game or a season", "De onde vêm os valores: o jogo original ou uma temporada", Text),
     f("status", "What is missing", "O que falta", "What the file does not describe yet", "O que o arquivo ainda não descreve", Fixed),
     f("label", "Name in the hub", "Nome na central", "Shown in the lists in place of the database's name", "Aparece nas listas no lugar do nome da base", Text),
+    f("reputation", "Reputation", "Reputação", "How big the competition is, from 1 to 20: the first divisions of the great countries have about 20. Empty, it is the database's; a competition the database does not have gets one from the strength of its clubs", "O tamanho da competição, de 1 a 20: as primeiras divisões dos grandes países têm perto de 20. Vazia, vale a da base; a competição que a base não tem ganha uma pela força dos clubes", Int(1, 20)),
     f("optional", "May be turned off", "Pode ser desligada", "The player may leave this competition out of a career", "O jogador pode deixar esta competição fora da carreira", Bool),
     f("needs", "Depends on", "Depende de", "It is not held when one of these is turned off", "Não acontece quando uma destas está desligada", List(&Comp)),
     f("engine", "Played by", "Jogada por", "What plays it: the original's own code of this competition, or these rules alone (the only way for a new one)", "O que a joga: o código do original para esta competição, ou só estas regras (o único jeito para uma nova)", Choice(&[("data", "These rules", "Estas regras")])),
@@ -1197,7 +1198,7 @@ pub static NEW_COMPETITION: &[Field] = &[
     f("short_name", "Short name", "Nome curto", "Used where space is short; without it, the full name", "Usado onde falta espaço; sem ele, o nome completo", TEXT_IN_TWO),
     f("gender", "Gender of the name", "Gênero do nome", "For \"o\" or \"a\" before the name, in the languages that have them", "Para o \"o\" ou \"a\" antes do nome: o Paulistão, a Série A", GENDER),
     f("abbreviation", "Abbreviation", "Sigla", "Three letters", "Três letras", TEXT_IN_TWO),
-    f("reputation", "Reputation", "Reputação", "From 1 to 20: how the competition ranks among the others", "De 1 a 20: o lugar da competição entre as outras", Int(1, 20)),
+    f("reputation", "Reputation", "Reputação", "From 1 to 20, for a database without the competition; the \"Reputation\" of the file goes over it, and with neither it comes from the strength of the clubs", "De 1 a 20, para a base que não tem a competição; a \"Reputação\" do arquivo vale mais, e sem nenhuma das duas ela sai da força dos clubes", Int(1, 20)),
     f("built_by", "Set up with", "Montada com", "What sets the competition up", "O que monta a competição", Fixed),
     f("promoted", "Promoted", "Quem sobe", "Who goes up at the end", "Quem sobe no fim", List(&Text)),
 ];

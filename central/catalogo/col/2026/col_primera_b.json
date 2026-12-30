@@ -9,7 +9,7 @@
   "db_aliases": ["Colombian Primera B", "Categoría Primera B", "Torneo BetPlay Dimayor", "Torneo DIMAYOR"],
   "nation": "col"
  },
- "new_competition": {"name": "Colombian Second Division", "short_name": "Colombian Second", "abbreviation": "CPB", "reputation": 7},
+ "new_competition": {"name": "Colombian Second Division", "short_name": "Colombian Second", "abbreviation": "CPB"},
  "about": {
   "pt": "Dois torneios por ano, cada um com o seu campeão. Os 16 clubes se enfrentam uma vez, em 15 rodadas; os oito primeiros vão a dois grupos de quatro, em turno e returno, e os líderes fazem a final em ida e volta. Sobem dois clubes. O campeão que fica entre os dois primeiros da soma do ano sobe direto, e se nenhum fica, os dois jogam a Gran Final por uma vaga. A outra sai do repechaje, também em ida e volta: o campeão que não subiu contra o melhor do ano que não foi campeão. Ninguém cai.",
   "en": "Two tournaments a year, each with its own champion. The 16 clubs meet once, in 15 rounds; the first eight go to two groups of four, home and away, and the leaders play the final over two legs. Two clubs go up. A champion among the first two of the year goes straight up, and if neither is there, the two play the Gran Final for one place. The other one comes from the repechaje, also over two legs: the champion who did not go up against the best of the year who was no champion. Nobody goes down.",

@@ -23,7 +23,7 @@
    }
   ]
  },
- "new_competition": {"name": "Hong Kong Second Division", "short_name": "Hong Kong Second Division", "abbreviation": "HKS", "reputation": 2},
+ "new_competition": {"name": "Hong Kong Second Division", "short_name": "Hong Kong Second Division", "abbreviation": "HKS"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

@@ -39,7 +39,7 @@
   ]
  },
  "identity": {"db": "Portuguese Third Division", "db_aliases": ["Terceira Divisão", "Portuguese Terceira Divisão"], "nation": "por", "tier": 4, "roles": []},
- "new_competition": {"name": "Portuguese Third Division", "short_name": "Third Division", "abbreviation": "D3", "reputation": 3},
+ "new_competition": {"name": "Portuguese Third Division", "short_name": "Third Division", "abbreviation": "D3"},
  "class": {"type": "league"},
  "constructor": {"discipline": 23, "importance": 20, "stages": 23, "year": "game"},
  "rules": {

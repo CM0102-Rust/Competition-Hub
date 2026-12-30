@@ -23,7 +23,7 @@
    }
   ]
  },
- "new_competition": {"name": "Liberian First Division", "short_name": "Liberian First Division", "abbreviation": "LFD", "reputation": 4},
+ "new_competition": {"name": "Liberian First Division", "short_name": "Liberian First Division", "abbreviation": "LFD"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

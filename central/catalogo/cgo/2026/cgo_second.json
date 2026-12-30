@@ -36,7 +36,7 @@
    }
   ]
  },
- "new_competition": {"name": "Congo Second Division", "short_name": "Congo Second Division", "abbreviation": "CSD", "reputation": 1},
+ "new_competition": {"name": "Congo Second Division", "short_name": "Congo Second Division", "abbreviation": "CSD"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

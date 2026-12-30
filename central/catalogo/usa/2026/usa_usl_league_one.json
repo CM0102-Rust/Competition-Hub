@@ -34,7 +34,7 @@
   "tier": 3,
   "roles": []
  },
- "new_competition": {"name": "American USL League One", "short_name": "USL League One", "abbreviation": "UL1", "reputation": 5},
+ "new_competition": {"name": "American USL League One", "short_name": "USL League One", "abbreviation": "UL1"},
  "class": {"type": "league", "modes": {}},
  "constructor": {"year": "start(0)", "discipline": 30, "importance": 10, "stages": 1, "ground_capacity": null, "ground_seated": null},
  "rules": {

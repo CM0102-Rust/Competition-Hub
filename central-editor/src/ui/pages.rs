@@ -6,7 +6,9 @@ use super::theme::{self, colors, small};
 use super::{diagram, entrants, rounds, table};
 use crate::hub::json::{object, Json};
 use crate::hub::lang::Lang;
+use crate::hub::rules::of_nations;
 use crate::hub::schema::{self, Field, Kind, Text2};
+use crate::hub::standing::Source;
 use crate::model::bracket::counted;
 use crate::model::changes::{applied, differences, has_place, options_elsewhere};
 use crate::model::project::{clubs, Project, Status};
@@ -26,7 +28,7 @@ const fn tab(id: &'static str, en: &'static str, pt: &'static str, members: &'st
 }
 
 pub static COMPETITION: &[Tab] = &[
-    tab("identity", "Identity", "Identidade", &["label", "optional", "identity", "new_competition", "class", "engine", "constructor", "discipline", "needs", "about"]),
+    tab("identity", "Identity", "Identidade", &["label", "optional", "reputation", "identity", "new_competition", "class", "engine", "constructor", "discipline", "needs", "about"]),
     tab("rules", "Rules", "Regras", &["rules", "squad", "deductions", "starting_points", "coefficient", "records", "modes_params"]),
     tab("table", "Clubs and money", "Clubes e dinheiro", &["table", "by_club_count"]),
     // of the blocks of the others: the lines and the columns of each table (`table.rs`)
@@ -41,7 +43,7 @@ pub static COMPETITION: &[Tab] = &[
 ];
 
 pub static NATION: &[Tab] = &[
-    tab("identity", "Identity", "Identidade", &["label", "playable", "identity", "like", "roles", "competitions", "competition_count", "lower_divisions_name", "clubs", "clubs_abroad", "club_swaps", "about"]),
+    tab("identity", "Identity", "Identidade", &["label", "playable", "reputation", "identity", "like", "roles", "competitions", "competition_count", "lower_divisions_name", "clubs", "clubs_abroad", "club_swaps", "about"]),
     tab("season", "Season", "Temporada", &["season", "banned_dates", "national_team_dates", "calendar_roles"]),
     tab("transfers", "Transfers", "Transferências", &["transfers"]),
     tab("squad", "Squad", "Elenco", &["squad", "b_teams"]),
@@ -141,7 +143,7 @@ pub fn show(form: &mut Form, ui: &mut Ui, tab: &str, year: &mut i32) -> Option<A
                 "needs" => new || form.file.get("engine").str() == Some("data"),
                 _ => true,
             };
-            let keys: Vec<&str> = members.iter().skip(2).copied().filter(|k| form.file.has(k) || fits(k)).collect();
+            let keys: Vec<&str> = members.iter().skip(3).copied().filter(|k| form.file.has(k) || fits(k)).collect();
             member_cards(form, ui, &keys);
             return act;
         }
@@ -261,6 +263,71 @@ pub fn own_benches(form: &mut Form, ui: &mut Ui) {
     ui.separator();
 }
 
+/// What holds without a `reputation` in the file: the number, and where it comes from in words. Kept while nothing changes in the files.
+fn standing(form: &Form, ui: &Ui) -> (Option<i64>, String) {
+    type Kept = Arc<((String, u64, Lang), (Option<i64>, String))>;
+    let (id, of) = (egui::Id::new("standing"), (form.key.to_string(), form.p.revision, form.lang));
+    if let Some(kept) = ui.data(|d| d.get_temp::<Kept>(id)).filter(|k| k.0 == of) {
+        return kept.1.clone();
+    }
+    let from_it = form.t("From the database", "Da base");
+    let found = match &form.p.db {
+        None => (None, form.t("Empty: the one of the database (open the game's folder to see it)", "Vazia: a da base (abra a pasta do jogo para ver)").to_string()),
+        Some(db) if form.kind == "nation" => match form.p.nation_id(form.key).and_then(|id| db.nations.iter().find(|n| n.id == id)) {
+            Some(n) => (Some(n.reputation as i64), format!("{from_it}: {}", n.reputation)),
+            None => (None, form.t("This country is not in the database", "Este país não está na base").to_string()),
+        },
+        Some(_) => form.p.standing(form.key).map_or((None, String::new()), |(n, from)| {
+            let why = match from {
+                Source::Database => return (Some(n), format!("{from_it}: {n}")),
+                Source::NewCompetition => form.t("as it is written beside its name", "como está escrito junto do nome dela"),
+                Source::Clubs => form.t("from the strength of its clubs", "pela força dos clubes"),
+                Source::League => form.t("from the first division of its country", "pela primeira divisão do país"),
+                Source::BetweenNations => form.t("as any between nations that says nothing", "como toda competição entre países que não diz nada"),
+                Source::State => form.t("the usual one of a league of a state", "a de costume de um campeonato estadual"),
+            };
+            let there = if form.p.comp_id(form.key).is_some() { form.t("Without a value in the database", "Sem valor na base") } else { form.t("Not in the database", "Não está na base") };
+            (Some(n), format!("{there}: {n}, {why}"))
+        }),
+    };
+    ui.data_mut(|d| d.insert_temp::<Kept>(id, Arc::new((of, found.clone()))));
+    found
+}
+
+/// The reputation of the country or of the competition over the one of the database, which holds while this one is empty. Not of a competition of national
+/// teams, nor of one the game makes by itself.
+fn reputation(form: &mut Form, ui: &mut Ui) {
+    let at = form.at("reputation");
+    let nation = form.kind == "nation";
+    let Some(f) = line(form, "reputation").filter(|_| !at.v.is_null() || nation || !of_nations(form.file) && !Project::without_row(form.file)) else { return };
+    let (base, words) = standing(form, ui);
+    let mut help = f.help(form.lang).to_string();
+    if let Some(db) = form.p.db.as_ref().filter(|_| nation) {
+        let of = |k: &&str| form.p.nation_id(k).and_then(|id| db.nations.iter().find(|n| n.id == id)).map(|n| format!("{} {}", form.p.nation_name(&n.name), n.reputation));
+        let some: Vec<String> = ["nation:bra", "nation:eng", "nation:wal"].iter().filter_map(of).collect();
+        help = format!("{help}. {}: {}", form.t("In the database", "Na base"), some.join(", "));
+    }
+    let r = theme::setting(ui, f.label(form.lang), &help, |ui| {
+        ui.horizontal_wrapped(|ui| {
+            ui.set_min_height(28.0);
+            if at.v.is_null() {
+                ui.label(RichText::new(&words).italics().color(colors(ui).grey));
+                if ui.button(form.t("Set another", "Definir outra")).clicked() {
+                    form.put("reputation", base.map_or_else(|| f.blank(), Json::from));
+                }
+                return;
+            }
+            form.control(ui, f.kind, &at, None, 200.0);
+            if ui.button(form.t("Clear", "Limpar")).on_hover_text(form.t("Back to the one that holds without this field", "Voltar para a que vale sem este campo")).clicked() {
+                form.take_out("reputation");
+            }
+            ui.label(small(ui, &words));
+        });
+        form.notes(ui, "reputation", false);
+    });
+    form.mark(ui, "reputation", r);
+}
+
 /// The name in the hub, on and off, and what the database says.
 fn general(form: &mut Form, ui: &mut Ui) -> Option<Act> {
     let mut act = None;
@@ -276,6 +343,7 @@ fn general(form: &mut Form, ui: &mut Ui) -> Option<Act> {
             }
         });
         form.mark(ui, "label", r);
+        reputation(form, ui);
         let key = if nation { "playable" } else { "optional" };
         // a nation of the original is playable in the game itself
         if !nation || form.file.has(key) || form.p.entry(form.key).is_some_and(|e| e.original.is_none()) {

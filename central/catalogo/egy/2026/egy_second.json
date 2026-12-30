@@ -93,5 +93,5 @@
  "stages": [],
  "entrants": [],
  "variants": [{"from": 2026, "until": 2027, "rules": {"promotion": {"relegated": 4}}}],
- "new_competition": {"name": "Egyptian Second Division A", "short_name": "Egyptian Second Div. A", "abbreviation": "EG2", "reputation": 6}
+ "new_competition": {"name": "Egyptian Second Division A", "short_name": "Egyptian Second Div. A", "abbreviation": "EG2"}
 }

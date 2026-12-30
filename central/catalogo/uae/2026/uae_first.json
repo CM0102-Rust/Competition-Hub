@@ -19,7 +19,7 @@
    }
   ]
  },
- "new_competition": {"name": "UAE Pro League", "short_name": "UAE Pro League", "abbreviation": "UPL", "reputation": 11},
+ "new_competition": {"name": "UAE Pro League", "short_name": "UAE Pro League", "abbreviation": "UPL"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

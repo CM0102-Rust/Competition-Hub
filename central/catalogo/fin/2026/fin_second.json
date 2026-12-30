@@ -35,7 +35,7 @@
  "source": "2026",
  "engine": "data",
  "identity": {"db": "Finnish Second Division", "db_aliases": ["Ykkönen", "Finnish Ykkönen"], "nation": "fin", "roles": [], "tier": 3},
- "new_competition": {"name": "Finnish Second Division", "short_name": "Second Division", "abbreviation": "D2", "reputation": 3},
+ "new_competition": {"name": "Finnish Second Division", "short_name": "Second Division", "abbreviation": "D2"},
  "class": {"type": "league", "modes": null},
  "constructor": {"year": "start(0)", "discipline": 10, "importance": 20, "stages": 3, "ground_capacity": null, "ground_seated": null},
  "rules": {

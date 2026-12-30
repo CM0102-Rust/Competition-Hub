@@ -9,7 +9,7 @@
   "db_aliases": ["Primera Divisional C", "Divisional C", "Primera División Amateur", "Uruguayan Third Level"],
   "nation": "uru"
  },
- "new_competition": {"name": "Uruguayan Third Division", "short_name": "Uruguayan Third", "abbreviation": "UTD", "reputation": 3},
+ "new_competition": {"name": "Uruguayan Third Division", "short_name": "Uruguayan Third", "abbreviation": "UTD"},
  "about": {
   "pt": "A terceira divisão, amadora, com 28 clubes. No Torneo Inicial eles jogam em três séries, em turno único; os três líderes e o melhor 2º decidem o título em semifinais e final de jogo único. Os seis primeiros de cada série fazem o Torneo Final, 18 clubes em turno único, e o campeão sobe. O vice joga a outra vaga, num jogo só, com o campeão do Torneo Inicial, ou sobe sem jogo quando este é um dos dois. Ninguém cai.",
   "en": "The third level, amateur, with 28 clubs. In the Torneo Inicial they play in three series, meeting once; the three leaders and the best 2nd decide its title in semi-finals and a final of one match. The first six of each series play the Torneo Final, 18 clubs meeting once, and its champion goes up. The runner-up plays for the other place, in one match, against the winner of the Torneo Inicial, or goes up without a match when he is one of the two. Nobody goes down.",

@@ -23,7 +23,7 @@
    }
   ]
  },
- "new_competition": {"name": "Mozambican First Division", "short_name": "Mozambican First Division", "abbreviation": "MFD", "reputation": 6},
+ "new_competition": {"name": "Mozambican First Division", "short_name": "Mozambican First Division", "abbreviation": "MFD"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

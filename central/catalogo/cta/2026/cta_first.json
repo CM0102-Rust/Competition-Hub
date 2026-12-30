@@ -24,7 +24,7 @@
    }
   ]
  },
- "new_competition": {"name": "Central African First Division", "short_name": "African First Division", "abbreviation": "CAF", "reputation": 4},
+ "new_competition": {"name": "Central African First Division", "short_name": "African First Division", "abbreviation": "CAF"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

@@ -27,7 +27,7 @@
    }
   ]
  },
- "new_competition": {"name": "Vietnamese Third Division", "short_name": "Vietnamese Third Division", "abbreviation": "VTD", "reputation": 2},
+ "new_competition": {"name": "Vietnamese Third Division", "short_name": "Vietnamese Third Division", "abbreviation": "VTD"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

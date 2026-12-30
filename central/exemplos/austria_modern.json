@@ -587,8 +587,7 @@
    "new_competition": {
     "name": "Austrian Premier Division",
     "short_name": "Austrian Premier",
-    "abbreviation": "APD",
-    "reputation": 11
+    "abbreviation": "APD"
    }
   },
   {
@@ -941,8 +940,7 @@
    "new_competition": {
     "name": "Austrian Second Division",
     "short_name": "Austrian Second",
-    "abbreviation": "ASD",
-    "reputation": 6
+    "abbreviation": "ASD"
    }
   },
   {
@@ -1225,8 +1223,7 @@
    "new_competition": {
     "name": "Austrian FA Cup",
     "short_name": "Austrian Cup",
-    "abbreviation": "AFC",
-    "reputation": 9
+    "abbreviation": "AFC"
    }
   }
  ]

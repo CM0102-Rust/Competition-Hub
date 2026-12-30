@@ -23,7 +23,7 @@
    }
   ]
  },
- "new_competition": {"name": "Vincentian First Division", "short_name": "Vincentian First Division", "abbreviation": "VFD", "reputation": 3},
+ "new_competition": {"name": "Vincentian First Division", "short_name": "Vincentian First Division", "abbreviation": "VFD"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

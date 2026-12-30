@@ -10,7 +10,7 @@
   "nation": "chi",
   "roles": ["nation.top_league"]
  },
- "new_competition": {"name": "Chilean First Division", "short_name": "Chilean First", "abbreviation": "CPD", "reputation": 11},
+ "new_competition": {"name": "Chilean First Division", "short_name": "Chilean First", "abbreviation": "CPD"},
  "about": {
   "pt": "O terremoto de 27 de fevereiro acabou com o Apertura e o Clausura daquele ano: os 18 clubes jogaram um só campeonato, em turno e returno, de janeiro a dezembro, e quem somou mais pontos foi o campeão. Se os dois primeiros terminassem empatados, um jogo decidiria o título. Os dois últimos caem direto. O 15º e o 16º jogam a promoção, em ida e volta, contra o 4º e o 3º da Primera B, e quem ganha fica com a vaga.",
   "en": "The earthquake of 27 February put an end to the Apertura and the Clausura of that year: the 18 clubs played one championship, home and away, from January to December, and the one with most points was the champion. If the first two had ended level, one match would have decided the title. The last two go straight down. The 15th and the 16th play the promotion ties, over two legs, against the 4th and the 3rd of the Primera B, and the winner keeps the place.",

@@ -18,7 +18,7 @@
    }
   ]
  },
- "new_competition": {"name": "Armenian Premier League", "short_name": "Armenian Premier League", "abbreviation": "APL", "reputation": 7},
+ "new_competition": {"name": "Armenian Premier League", "short_name": "Armenian Premier League", "abbreviation": "APL"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 3,

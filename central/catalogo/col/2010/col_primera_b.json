@@ -5,7 +5,7 @@
  "id": "col_primera_b",
  "engine": "data",
  "identity": {"db": "Colombian Second Division", "db_aliases": ["Colombian Primera B", "Categoría Primera B", "Torneo Postobón"], "nation": "col"},
- "new_competition": {"name": "Colombian Second Division", "short_name": "Colombian Second", "abbreviation": "CPB", "reputation": 7},
+ "new_competition": {"name": "Colombian Second Division", "short_name": "Colombian Second", "abbreviation": "CPB"},
  "about": {
   "pt": "Um torneio só no ano. Os 18 clubes se enfrentam em turno e returno, e os oito primeiros vão a dois grupos de quatro: um com o 1º, o 3º, o 5º e o 7º, outro com o 2º, o 4º, o 6º e o 8º. Os líderes fazem a final em ida e volta, e o campeão sobe. O vice joga a promoção, também em ida e volta, com o penúltimo da Primera A. Ninguém cai.",
   "en": "One tournament in the year. The 18 clubs play each other home and away, and the first eight go to two groups of four: one with the 1st, the 3rd, the 5th and the 7th, the other with the 2nd, the 4th, the 6th and the 8th. The leaders play the final over two legs, and the champion goes up. The runner-up plays the promotion tie, also over two legs, against the last but one of the Primera A. Nobody goes down.",

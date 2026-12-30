@@ -118,10 +118,28 @@ pub(crate) unsafe fn show() {
         if let Some(gender) = new.get("gender").str() {
             [competition::GENDER_NAME, competition::SHORT_GENDER_NAME].iter().for_each(|at| opt_start::write_name(record + at, &[(gender == "f") as u8], 0));
         }
-        if let Some(reputation) = new.get("reputation").int() {
-            write_u16(record + competition::REPUTATION, reputation.clamp(1, 20) as u16);
-        }
         central::announce(format!("central: {} is \"{}\" on the screens (row {})", id, central_names::text(record + competition::NAME), row));
+    }
+}
+
+/// The reputation the files give a country or a competition (`reputation`) goes over the database's; without one the database's holds and, where it has
+/// none, the one worked out from the clubs (`central_store::work_out`). Once, in a new career: from then on it is the save's, as the game left it.
+pub(crate) unsafe fn reputations() {
+    if !fresh() || !central::any() {
+        return;
+    }
+    for key in central_store::edited_keys() {
+        let Some(file) = central::file(key) else { continue };
+        let (at, own, range) = match key.strip_prefix("nation:") {
+            Some(id) => (central::nation_row(id).map(|row| read_usize(G_NATION_TABLE) + row * nation::SIZE + nation::REPUTATION), Json::Null, (0, 10_000)),
+            None => (central::row_of(key).map(|row| club_comp_record(row) + competition::REPUTATION), file.at("new_competition.reputation").clone(), (1, 20)),
+        };
+        let Some(at) = at else { continue };
+        let was = read_i16(at);
+        if let Some(n) = file.get("reputation").int().or(own.int().filter(|_| was <= 0)) {
+            write_i16(at, n.clamp(range.0, range.1) as i16);
+            central::announce(format!("central: {} has the reputation {} ({} in the database)", key, read_i16(at), was));
+        }
     }
 }
 

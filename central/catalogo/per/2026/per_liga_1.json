@@ -519,5 +519,5 @@
   ],
   "feeder": {"picks": 8, "b_teams": "never"}
  },
- "new_competition": {"name": "Peruvian Liga 1", "short_name": "Peruvian Liga 1", "abbreviation": "PL1", "reputation": 11}
+ "new_competition": {"name": "Peruvian Liga 1", "short_name": "Peruvian Liga 1", "abbreviation": "PL1"}
 }

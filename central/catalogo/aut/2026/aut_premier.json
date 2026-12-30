@@ -34,7 +34,7 @@
    }
   ]
  },
- "new_competition": {"name": "Austrian Bundesliga", "short_name": "Austrian Bundesliga", "abbreviation": "ABL", "reputation": 12},
+ "new_competition": {"name": "Austrian Bundesliga", "short_name": "Austrian Bundesliga", "abbreviation": "ABL"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

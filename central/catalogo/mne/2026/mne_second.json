@@ -23,7 +23,7 @@
    }
   ]
  },
- "new_competition": {"name": "Montenegrin Second Division", "short_name": "Second Division", "abbreviation": "MSD", "reputation": 2},
+ "new_competition": {"name": "Montenegrin Second Division", "short_name": "Second Division", "abbreviation": "MSD"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 4,

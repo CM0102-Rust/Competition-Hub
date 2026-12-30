@@ -24,7 +24,7 @@
    }
   ]
  },
- "new_competition": {"name": "Kittitian Second Division", "short_name": "Kittitian Second Division", "abbreviation": "KSD", "reputation": 1},
+ "new_competition": {"name": "Kittitian Second Division", "short_name": "Kittitian Second Division", "abbreviation": "KSD"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

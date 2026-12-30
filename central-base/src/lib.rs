@@ -21,6 +21,7 @@
 //! - `rounds`: the rounds of a stage, checked, as the game keeps them.
 //! - `sides`: the words by which a stage says who plays it.
 //! - `table_view`: how the Table tab shows a table: its lines, its groups and its columns.
+//! - `standing`: the reputation of a competition the database has none of.
 //! - `teams`: the youth teams of a competition, by their names.
 //! - `discipline`: the card rules of the ruling bodies, read and judged.
 //! - `schema`: the members of the files as a table: names, help, kinds and ranges.
@@ -57,6 +58,7 @@ pub mod schema;
 pub mod saved;
 pub mod season;
 pub mod sides;
+pub mod standing;
 pub mod table_view;
 pub mod teams;
 pub mod validate;

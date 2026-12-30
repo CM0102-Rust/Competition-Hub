@@ -27,7 +27,7 @@
    }
   ]
  },
- "new_competition": {"name": "Malawian Second Division", "short_name": "Malawian Second Division", "abbreviation": "MSD", "reputation": 1},
+ "new_competition": {"name": "Malawian Second Division", "short_name": "Malawian Second Division", "abbreviation": "MSD"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

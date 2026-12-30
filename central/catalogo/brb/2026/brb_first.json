@@ -23,7 +23,7 @@
    }
   ]
  },
- "new_competition": {"name": "Barbados First Division", "short_name": "Barbados First Division", "abbreviation": "BFD", "reputation": 3},
+ "new_competition": {"name": "Barbados First Division", "short_name": "Barbados First Division", "abbreviation": "BFD"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

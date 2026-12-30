@@ -516,13 +516,25 @@ mod tests {
         }
     }
 
+    /// A league played in regional tables of the database (Germany's third) gives a new one its rules, and not the tables of its regions.
+    #[test]
+    fn a_copy_has_no_table_of_the_regions_of_the_other() {
+        let f = Folder::new("regions");
+        let p = with_database(&f);
+        let n = NewCompetition { from: "ger_regional".into(), nation: Some("ger".into()), confederation: None, comp: None, name: "Regionalliga Nord".into(), short: String::new(), abbreviation: String::new(), reputation: None };
+        let mut files = wizard::competition(&p, &n, 2001, Lang::En).unwrap();
+        assert!(files[0].1.get("stages").arr().iter().all(|s| s.at("sides.section").is_null()), "{}", files[0].1.get("stages").text());
+        assert!(files[0].1.at("table.section").is_null());
+        connect(&p, &mut files, "ger_regional", 2);
+        assert_eq!(files[0].1.at("rules.promotion.direct").int(), Some(2));
+    }
     /// A new division under the last one of a country is a step of its ladder, and the two exchange the same number of clubs.
     #[test]
     fn a_division_under_another() {
         let f = Folder::new("under");
         let mut p = with_database(&f);
         assert_eq!(bottoms(&p, "nation:eng"), ["eng_conf"]);
-        let n = NewCompetition { from: "eng_conf".into(), nation: Some("eng".into()), confederation: None, comp: None, name: "National South".into(), short: String::new(), abbreviation: String::new(), reputation: 5 };
+        let n = NewCompetition { from: "eng_conf".into(), nation: Some("eng".into()), confederation: None, comp: None, name: "National South".into(), short: String::new(), abbreviation: String::new(), reputation: None };
         let mut files = wizard::competition(&p, &n, 2001, Lang::En).unwrap();
         connect(&p, &mut files, "eng_conf", 3);
         p.change(files.into_iter().map(|(k, f)| (k, Some(f))).collect(), None, "");

@@ -32,7 +32,7 @@
    }
   ]
  },
- "new_competition": {"name": "Moorea League", "short_name": "Moorea League", "abbreviation": "ML", "reputation": 1},
+ "new_competition": {"name": "Moorea League", "short_name": "Moorea League", "abbreviation": "ML"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

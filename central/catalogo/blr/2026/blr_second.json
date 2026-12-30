@@ -18,7 +18,7 @@
    }
   ]
  },
- "new_competition": {"name": "Belarusian First Division", "short_name": "Belarusian First Division", "abbreviation": "BFD", "reputation": 4},
+ "new_competition": {"name": "Belarusian First Division", "short_name": "Belarusian First Division", "abbreviation": "BFD"},
  "constructor": {"year": "game", "discipline": "league", "importance": 20},
  "rules": {
   "legs": 2,

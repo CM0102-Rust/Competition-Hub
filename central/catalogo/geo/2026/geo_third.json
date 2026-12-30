@@ -23,7 +23,7 @@
    }
   ]
  },
- "new_competition": {"name": "Georgian Third Division", "short_name": "Georgian Third Division", "abbreviation": "GTD", "reputation": 1},
+ "new_competition": {"name": "Georgian Third Division", "short_name": "Georgian Third Division", "abbreviation": "GTD"},
  "constructor": {"year": "game", "discipline": "league", "importance": 20},
  "rules": {
   "legs": 2,

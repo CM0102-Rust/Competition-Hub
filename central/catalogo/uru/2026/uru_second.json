@@ -9,7 +9,7 @@
   "db_aliases": ["Segunda División Profesional", "Uruguayan Segunda División", "Segunda División de Uruguay"],
   "nation": "uru"
  },
- "new_competition": {"name": "Uruguayan Second Division", "short_name": "Uruguayan Second", "abbreviation": "USD", "reputation": 6},
+ "new_competition": {"name": "Uruguayan Second Division", "short_name": "Uruguayan Second", "abbreviation": "USD"},
  "about": {
   "pt": "O ano abre com o Torneo Competencia: duas séries de sete clubes, em turno único, e a final entre os líderes. Depois os 14 se enfrentam em turno e returno, e os pontos do Competencia somam na tabela. Os dois primeiros sobem. Do 3º ao 6º, jogam em ida e volta pela terceira vaga; o campeão do Competencia toma o lugar do 6º, se acabou abaixo dele. Caem para a Divisional C os dois piores na média de pontos de dois anos.",
   "en": "The year opens with the Torneo Competencia: two series of seven clubs, meeting once, and the final between the leaders. Then the 14 clubs play each other home and away, and the points of the Competencia count in the table. The first two go up. The 3rd to the 6th play over two legs for the third place; the winner of the Competencia takes the place of the 6th, if he ended below him. The two with the worst average of points over two years go down to the Divisional C.",

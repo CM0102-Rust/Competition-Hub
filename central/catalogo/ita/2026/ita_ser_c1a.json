@@ -45,7 +45,7 @@
   "tier": 3,
   "roles": []
  },
- "new_competition": {"name": "Italian Serie C", "short_name": "Serie C", "abbreviation": "C", "reputation": 8},
+ "new_competition": {"name": "Italian Serie C", "short_name": "Serie C", "abbreviation": "C"},
  "class": {"type": "league", "modes": {"regroup": null, "stages": null}},
  "constructor": {"year": "game", "discipline": 17, "importance": 20, "stages": 21, "ground_capacity": 1500, "ground_seated": null},
  "rules": {

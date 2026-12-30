@@ -10,6 +10,9 @@ use std::sync::{Arc, Mutex};
 /// The answer of `get_ineligibility_code` for a player who is "in-eligible for this match".
 const NOT_ELIGIBLE: u8 = 2;
 
+/// The fewest youngsters a national team plays a match with a limit by age with.
+const A_SIDE_AND_ITS_BENCH: usize = 16;
+
 /// The bit of the age of a match's limit, in the byte the game keeps it in, that says it is the one of the year of birth.
 const BY_YEAR: u8 = 0x80;
 
@@ -86,7 +89,16 @@ pub(crate) fn shown(limit: u8) -> i32 {
 pub(crate) unsafe fn ineligibility(player: u32, fixture: u32) -> u8 {
     let game = Fixture(fixture);
     let Some(limit) = of(game).filter(|limit| limit.over == 0 && read_i32(player) < read_i32(G_STAFF_COUNT)) else { return 0 };
-    if over(Staff(player), limit.in_a_byte(game.season_year() as i16 as i32, this_year())) { NOT_ELIGIBLE } else { 0 }
+    let byte = limit.in_a_byte(game.season_year() as i16 as i32, this_year());
+    if !over(Staff(player), byte) {
+        return 0;
+    }
+    // a national team has the players it called for its own matches, and no grey ones while they are enough: of too few youngsters it
+    // would come with two or three, or none, and the engine stops at such a match. The others may play for it then
+    // ponytail: the call-up does not know the limit; one that calls the youngsters of the country makes this unneeded
+    let side = [game.home_club(), game.away_club()].into_iter().find(|c| !c.is_null() && exe::database_is_national_team(*c) != 0 && (0..50).any(|k| c.squad(k) == player));
+    let young = |c: Club| (0..50).map(|k| c.squad(k)).filter(|p| *p != 0 && !over(Staff(*p), byte)).count();
+    if side.is_some_and(|c| young(c) < A_SIDE_AND_ITS_BENCH) { 0 } else { NOT_ELIGIBLE }
 }
 
 /// Puts the limit of the match in the table of the limits of its named players (42 bytes at `t`), when some over the age may

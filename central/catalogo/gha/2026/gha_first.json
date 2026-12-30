@@ -19,7 +19,7 @@
    }
   ]
  },
- "new_competition": {"name": "Ghanaian First Division", "short_name": "Ghanaian First Division", "abbreviation": "GFD", "reputation": 8},
+ "new_competition": {"name": "Ghanaian First Division", "short_name": "Ghanaian First Division", "abbreviation": "GFD"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

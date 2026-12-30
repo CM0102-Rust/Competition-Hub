@@ -35,7 +35,7 @@
  "source": "2026/27",
  "engine": "data",
  "identity": {"db": "Belgian Division 2 VV", "db_aliases": ["Tweede nationale VV"], "nation": "bel", "roles": [], "tier": 4},
- "new_competition": {"name": "Belgian Division 2 VV", "short_name": "Division 2 VV", "abbreviation": "D2V", "reputation": 1},
+ "new_competition": {"name": "Belgian Division 2 VV", "short_name": "Division 2 VV", "abbreviation": "D2V"},
  "class": {"type": "league", "modes": null},
  "optional": true,
  "needs": ["bel_fourth_acff"],

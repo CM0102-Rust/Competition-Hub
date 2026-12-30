@@ -18,7 +18,7 @@
    }
   ]
  },
- "new_competition": {"name": "Andorran First Division", "short_name": "Andorran First Division", "abbreviation": "AFD", "reputation": 4},
+ "new_competition": {"name": "Andorran First Division", "short_name": "Andorran First Division", "abbreviation": "AFD"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 3,

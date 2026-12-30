@@ -24,7 +24,7 @@
    }
   ]
  },
- "new_competition": {"name": "Fiji Second Division", "short_name": "Fiji Second Division", "abbreviation": "FSD", "reputation": 1},
+ "new_competition": {"name": "Fiji Second Division", "short_name": "Fiji Second Division", "abbreviation": "FSD"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

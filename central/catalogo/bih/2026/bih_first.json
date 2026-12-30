@@ -13,7 +13,7 @@
   "regulation": "2026/27",
   "not_as_real": []
  },
- "new_competition": {"name": "Bosnian Premier League", "short_name": "Bosnian Premier League", "abbreviation": "BPL", "reputation": 8},
+ "new_competition": {"name": "Bosnian Premier League", "short_name": "Bosnian Premier League", "abbreviation": "BPL"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 4,

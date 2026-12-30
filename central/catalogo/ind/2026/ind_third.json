@@ -18,7 +18,7 @@
    }
   ]
  },
- "new_competition": {"name": "Indian Football League 2", "short_name": "Indian Football League 2", "abbreviation": "IFL", "reputation": 2},
+ "new_competition": {"name": "Indian Football League 2", "short_name": "Indian Football League 2", "abbreviation": "IFL"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 1,

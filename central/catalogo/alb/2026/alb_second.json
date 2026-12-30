@@ -27,7 +27,7 @@
    {"pt": "Quantos jogos tem a repescagem não foi achado: aqui, ida e volta.", "en": "How many matches the play-off has was not found: here, two legs."}
   ]
  },
- "new_competition": {"name": "Albanian Second Division", "short_name": "Albanian Second Division", "abbreviation": "ASD", "reputation": 3},
+ "new_competition": {"name": "Albanian Second Division", "short_name": "Albanian Second Division", "abbreviation": "ASD"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 3,

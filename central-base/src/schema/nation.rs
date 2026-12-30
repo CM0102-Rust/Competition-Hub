@@ -13,6 +13,7 @@ pub static NATION: &[Field] = &[
     f("source", "Source", "Origem", "Where the values come from: the original game or a season", "De onde vêm os valores: o jogo original ou uma temporada", Text),
     f("status", "What is missing", "O que falta", "What the file does not describe yet", "O que o arquivo ainda não descreve", Fixed),
     f("label", "Name in the hub", "Nome na central", "Shown in the lists in place of the database's name", "Aparece nas listas no lugar do nome da base", Text),
+    f("reputation", "Reputation", "Reputação", "How big the country is in football, from 0 to 10,000. Empty, it is the database's", "O tamanho do país no futebol, de 0 a 10.000. Vazia, vale a da base", Int(0, 10_000)),
     f("playable", "New playable nation", "País jogável novo", "A nation the original game does not let you play", "Um país que o jogo original não deixa jogar", Bool),
     f("like", "The rest as in", "O resto como em", "The nation of the original game whose transfer, squad and discipline rules this one takes where its file says nothing", "O país do jogo original de quem este pega as regras de transferência, elenco e disciplina que o arquivo não diz", Nation).null("The file says it all", "O arquivo diz tudo"),
     f("identity", "Identity", "Identidade", "Which nation of the database this is", "Qual país da base é este", Group(IDENTITY)).always(),

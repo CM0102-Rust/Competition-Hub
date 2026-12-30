@@ -32,7 +32,7 @@
    }
   ]
  },
- "new_competition": {"name": "Romanian Third Division", "short_name": "Romanian Third Division", "abbreviation": "RTD", "reputation": 4},
+ "new_competition": {"name": "Romanian Third Division", "short_name": "Romanian Third Division", "abbreviation": "RTD"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

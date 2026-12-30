@@ -231,7 +231,7 @@ fn under(l: &mut Log, of: &str, d: &Project, c: &mut Catalogue, nation: &str, ye
         for (from, set) in sources {
             let of = format!("{of} / under {b} x{n}, rules of {from} {}", set.map_or(String::new(), |s| c.sets[s].id.clone()));
             let r = match country::with_comp(d, Some(c), from, set.map_or(Source::Game, Source::Set)) { Ok(r) => r, Err(e) => { l.say("UNDER_NO_FILE", &of, &e); continue } };
-            let new = NewCompetition { from: from.clone(), nation: Some(nat.clone()), confederation: None, comp: None, name: "Under Division".into(), short: String::new(), abbreviation: String::new(), reputation: 5 };
+            let new = NewCompetition { from: from.clone(), nation: Some(nat.clone()), confederation: None, comp: None, name: "Under Division".into(), short: String::new(), abbreviation: String::new(), reputation: None };
             match catch_unwind(AssertUnwindSafe(|| wizard::competition(&r, &new, year, Lang::En))) {
                 Err(_) => l.say("PANIC", &of, "competition"),
                 Ok(Err(e)) => l.say("UNDER_REFUSED", &of, &e),
@@ -344,7 +344,7 @@ fn everything() {
                     let sources = [b.clone(), "eng_prm".into(), "arg_prm".into(), "mex_first".into(), "sco_prm".into(), "ger_regional".into(), "bra_nat_first".into(), "ita_ser_c1a".into(), "usa_mls".into()];
                     let f0 = sources[r.n(sources.len())].clone();
                     if q.file(&f0).is_none() { continue; }
-                    let n = NewCompetition { from: f0.clone(), nation: Some(nat.clone()), confederation: None, comp: None, name: "Under Division".into(), short: String::new(), abbreviation: String::new(), reputation: 5 };
+                    let n = NewCompetition { from: f0.clone(), nation: Some(nat.clone()), confederation: None, comp: None, name: "Under Division".into(), short: String::new(), abbreviation: String::new(), reputation: None };
                     match wizard::competition(&q, &n, year, Lang::En) {
                         Err(e) => l.say("UNDER_REFUSED", &of2, &format!("{f0}: {e}")),
                         Ok(mut files) => {

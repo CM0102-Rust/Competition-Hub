@@ -870,7 +870,11 @@ pub(crate) unsafe extern "thiscall" fn choose_standout(this: u32) {
         }
     }
     if melhor != 0 {
-        this.set_adjusted_player_id(*(*((melhor + match_player::STAFF) as *const u32) as *const u32));
+        // fix (0x6d0f80): of a match neither side has a player for, the best is an empty place, and the original reads through it
+        match read_usize(melhor + match_player::STAFF) {
+            0 => fixed!("0x6d0f80", "a match without players has no standout"),
+            person => this.set_adjusted_player_id(read_u32(person)),
+        }
     }
 }
 

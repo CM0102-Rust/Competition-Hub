@@ -38,7 +38,7 @@
    }
   ]
  },
- "new_competition": {"name": "Czech First League", "short_name": "Czech First League", "abbreviation": "CFL", "reputation": 10},
+ "new_competition": {"name": "Czech First League", "short_name": "Czech First League", "abbreviation": "CFL"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

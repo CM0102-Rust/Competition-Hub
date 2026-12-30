@@ -22,7 +22,7 @@
    }
   ]
  },
- "new_competition": {"name": "Tanzanian First Division", "short_name": "Tanzanian First Division", "abbreviation": "TFD", "reputation": 8},
+ "new_competition": {"name": "Tanzanian First Division", "short_name": "Tanzanian First Division", "abbreviation": "TFD"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

@@ -18,7 +18,7 @@
    }
   ]
  },
- "new_competition": {"name": "Bulgarian First League", "short_name": "Bulgarian First League", "abbreviation": "BFL", "reputation": 9},
+ "new_competition": {"name": "Bulgarian First League", "short_name": "Bulgarian First League", "abbreviation": "BFL"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

@@ -13,7 +13,7 @@
   "regulation": "2026",
   "not_as_real": []
  },
- "new_competition": {"name": "Turkmenistan Higher League", "short_name": "Higher League", "abbreviation": "THL", "reputation": 4},
+ "new_competition": {"name": "Turkmenistan Higher League", "short_name": "Higher League", "abbreviation": "THL"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 4,

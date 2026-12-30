@@ -5,7 +5,7 @@
  "id": "chi_primera_b",
  "engine": "data",
  "identity": {"db": "Chilean Second Division", "db_aliases": ["Chilean Primera B", "Primera B de Chile", "Primera B"], "nation": "chi"},
- "new_competition": {"name": "Chilean Second Division", "short_name": "Chilean Second", "abbreviation": "CPB", "reputation": 7},
+ "new_competition": {"name": "Chilean Second Division", "short_name": "Chilean Second", "abbreviation": "CPB"},
  "about": {
   "pt": "Os 14 clubes jogam primeiro em duas zonas de sete, a do norte e a do sul do país, onde cada par se enfrenta quatro vezes. Os quatro primeiros de cada zona vão à fase final, um grupo de oito em turno e returno que começa do zero, com um bônus pela colocação na zona: três, dois, um e nenhum ponto. O 1º é o campeão e sobe com o 2º; o 3º e o 4º jogam a promoção contra o 16º e o 15º da primeira divisão. Dois clubes empatados em pontos por uma dessas posições a decidem num jogo. Os últimos das duas zonas se enfrentam em ida e volta, e quem perde cai.",
   "en": "The 14 clubs first play in two zones of seven, the north and the south of the country, where each pair meets four times. The first four of each zone go to the final stage, a group of eight, home and away, that begins from zero, with a bonus for the place in the zone: three, two, one and no points. The 1st is the champion and goes up with the 2nd; the 3rd and the 4th play the promotion ties against the 16th and the 15th of the first division. Two clubs level on points for one of these places decide it in one match. The last clubs of the two zones meet over two legs, and the loser goes down.",

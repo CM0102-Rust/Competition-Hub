@@ -39,7 +39,7 @@
  "source": "2026",
  "engine": "data",
  "identity": {"db": "Norwegian Second Division", "db_aliases": ["Norwegian 2nd Division"], "nation": "nor", "roles": [], "tier": 3},
- "new_competition": {"name": "Norwegian Second Division", "short_name": "Second Division", "abbreviation": "D2", "reputation": 5},
+ "new_competition": {"name": "Norwegian Second Division", "short_name": "Second Division", "abbreviation": "D2"},
  "class": {"type": "league", "modes": null},
  "constructor": {"year": "start(0)", "discipline": 21, "importance": 20, "stages": 3},
  "rules": {

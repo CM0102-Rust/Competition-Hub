@@ -47,7 +47,7 @@
  "source": "2026",
  "engine": "data",
  "identity": {"db": "Swedish Third Division", "db_aliases": ["Swedish Division 2"], "nation": "swe", "roles": [], "tier": 4},
- "new_competition": {"name": "Swedish Third Division", "short_name": "Third Division", "abbreviation": "D3", "reputation": 4},
+ "new_competition": {"name": "Swedish Third Division", "short_name": "Third Division", "abbreviation": "D3"},
  "class": {"type": "league", "modes": null},
  "constructor": {"year": "start(0)", "discipline": 28, "importance": 20, "stages": 9},
  "rules": {

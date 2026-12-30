@@ -22,7 +22,7 @@
    }
   ]
  },
- "new_competition": {"name": "Malawian First Division", "short_name": "Malawian First Division", "abbreviation": "MFD", "reputation": 4},
+ "new_competition": {"name": "Malawian First Division", "short_name": "Malawian First Division", "abbreviation": "MFD"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

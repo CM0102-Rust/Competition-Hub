@@ -19,7 +19,7 @@
    }
   ]
  },
- "new_competition": {"name": "Slovak First Division", "short_name": "Slovak First Division", "abbreviation": "SFD", "reputation": 9},
+ "new_competition": {"name": "Slovak First Division", "short_name": "Slovak First Division", "abbreviation": "SFD"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

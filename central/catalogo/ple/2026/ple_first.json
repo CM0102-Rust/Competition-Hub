@@ -28,7 +28,7 @@
    }
   ]
  },
- "new_competition": {"name": "West Bank Premier League", "short_name": "West Bank Premier League", "abbreviation": "WBP", "reputation": 5},
+ "new_competition": {"name": "West Bank Premier League", "short_name": "West Bank Premier League", "abbreviation": "WBP"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

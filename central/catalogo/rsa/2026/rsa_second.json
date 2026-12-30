@@ -13,7 +13,7 @@
   "regulation": "2026/27",
   "not_as_real": []
  },
- "new_competition": {"name": "South African Second Division", "short_name": "African Second Division", "abbreviation": "SAS", "reputation": 6},
+ "new_competition": {"name": "South African Second Division", "short_name": "African Second Division", "abbreviation": "SAS"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

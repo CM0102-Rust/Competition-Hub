@@ -22,7 +22,7 @@
    }
   ]
  },
- "new_competition": {"name": "Macau First Division", "short_name": "Macau First Division", "abbreviation": "MFD", "reputation": 3},
+ "new_competition": {"name": "Macau First Division", "short_name": "Macau First Division", "abbreviation": "MFD"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

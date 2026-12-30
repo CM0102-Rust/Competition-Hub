@@ -346,6 +346,6 @@
   }
  ],
  "entrants": [],
- "new_competition": {"name": "Argentine Primera Nacional", "short_name": "Primera Nacional", "abbreviation": "APN", "reputation": 12},
+ "new_competition": {"name": "Argentine Primera Nacional", "short_name": "Primera Nacional", "abbreviation": "APN"},
  "modes_params": null
 }

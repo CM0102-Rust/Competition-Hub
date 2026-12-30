@@ -13,7 +13,7 @@
   "regulation": "2026",
   "not_as_real": []
  },
- "new_competition": {"name": "Kazakhstan Premier League", "short_name": "Kazakhstan Premier League", "abbreviation": "KPL", "reputation": 9},
+ "new_competition": {"name": "Kazakhstan Premier League", "short_name": "Kazakhstan Premier League", "abbreviation": "KPL"},
  "constructor": {"year": "game", "discipline": "league", "importance": 20},
  "rules": {
   "legs": 2,

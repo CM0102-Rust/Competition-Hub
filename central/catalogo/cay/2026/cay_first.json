@@ -27,7 +27,7 @@
    }
   ]
  },
- "new_competition": {"name": "Caymanian First Division", "short_name": "Caymanian First Division", "abbreviation": "CFD", "reputation": 3},
+ "new_competition": {"name": "Caymanian First Division", "short_name": "Caymanian First Division", "abbreviation": "CFD"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

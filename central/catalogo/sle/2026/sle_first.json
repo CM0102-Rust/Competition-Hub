@@ -27,7 +27,7 @@
    }
   ]
  },
- "new_competition": {"name": "Sierra Leonean First Division", "short_name": "Leonean First Division", "abbreviation": "SLF", "reputation": 4},
+ "new_competition": {"name": "Sierra Leonean First Division", "short_name": "Leonean First Division", "abbreviation": "SLF"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

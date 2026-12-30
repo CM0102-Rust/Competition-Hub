@@ -26,7 +26,7 @@
    }
   ]
  },
- "new_competition": {"name": "Albanian First Division", "short_name": "Albanian First Division", "abbreviation": "AFD", "reputation": 7},
+ "new_competition": {"name": "Albanian First Division", "short_name": "Albanian First Division", "abbreviation": "AFD"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 3,

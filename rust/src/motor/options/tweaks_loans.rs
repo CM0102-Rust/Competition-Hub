@@ -25,7 +25,7 @@ pub(crate) static OPTIONS: &[GameOption] = &[
     GameOption { key: "loan_home", label: "Loans: going home", choices: &["x2.0", "x1.0", "x1.5", "x2.5", "x3.0", "x4.0"] },
     GameOption { key: "loan_playing_time", label: "Loans: where he plays", choices: &["x1.3", "x1.0", "x1.5", "x2.0", "x2.5", "x3.0"] },
     GameOption { key: "loan_list", label: "Loans: loan list", choices: &["Any lendable", "Only spare players"] },
-    GameOption { key: "loan_level", label: "Loans: club level x his rep", choices: &["Off", "0.25", "0.50", "0.75", "1.00", "1.25", "1.50"] },
+    GameOption { key: "loan_level", label: "Loans: club level x his rep", choices: &["0.75", "0.25", "0.50", "0.90", "1.00", "1.25", "1.50", "Off"] },
     GameOption { key: "loan_listed_willing", label: "Loans: listed player accepts", choices: OFF_ON },
     GameOption { key: "loan_youth_demand", label: "Loans: demand for youngsters", choices: &["x3.0", "x1.0", "x1.5", "x2.0", "x4.0", "x5.0"] },
     GameOption { key: "loan_unhappiness", label: "Loans: blocked starter loses", choices: &["30", "0", "10", "20", "50", "100"] },
@@ -46,7 +46,7 @@ const REQUEST_WILLINGNESS: &[f64] = &[2.75, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 5
 const REQUESTS: &[u32] = &[2, 1, 4, 8, 16, 32, 64];
 const HOME: &[f64] = &[2.0, 1.0, 1.5, 2.5, 3.0, 4.0];
 const PLAYING_TIME: &[f64] = &[1.3, 1.0, 1.5, 2.0, 2.5, 3.0];
-const LEVEL: &[f64] = &[0.0, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5];
+const LEVEL: &[f64] = &[0.75, 0.25, 0.5, 0.9, 1.0, 1.25, 1.5, 0.0]; // (30/12/2026, Lucas: 75% and for any age, where the Tweaks have no limit)
 const YOUTH_DEMAND: &[f64] = &[3.0, 1.0, 1.5, 2.0, 4.0, 5.0];
 const UNHAPPINESS: &[i32] = &[30, 0, 10, 20, 50, 100];
 const UNHAPPINESS_GAP: &[i32] = &[1000, 0, 500, 1500, 2000, 3000];
@@ -178,6 +178,12 @@ unsafe fn training(club: u32) -> i32 {
     Club(club).training() as u8 as i32
 }
 
+/// The reputation of a player for `loan_level`: at home or the current one, the bigger. A player known abroad has a small one at home
+/// (Rafa Marín, of Napoli: 3307 and 7224), and by it alone he went to clubs half his size.
+unsafe fn known(p: Staff) -> u16 {
+    (p.player().home_reputation() as u16).max(p.player().current_reputation() as u16)
+}
+
 unsafe fn reputation(club: u32) -> i32 {
     Club(club).reputation() as u16 as i32
 }
@@ -228,9 +234,9 @@ unsafe fn rule_a(r: &Rules, owner: u32, p: Staff, dest: u32) -> Option<u8> {
     if youth && !home && training(dest) < training(owner) - r.training_margin {
         return Some(2);
     }
-    // loan_level: an adult does not go down to a much smaller club (its reputation against his home reputation, +0x9;
+    // loan_level: nobody goes down to a much smaller club (its reputation against his, at home or current;
     // Lucas, 20/12/2026: the Tweaks read the current one, +0xb)
-    if !youth && r.level > 0.0 && (reputation(dest) as f64) < r.level * p.player().home_reputation() as u16 as f64 {
+    if r.level > 0.0 && (reputation(dest) as f64) < r.level * known(p) as f64 {
         return Some(2);
     }
     Some(0)
@@ -305,7 +311,7 @@ unsafe fn listed_accepts(r: &Rules, p: Staff, owner: u32, club: u32) -> bool {
         return false;
     }
     let listed: unsafe extern "C" fn(u32, u32) -> u32 = core::mem::transmute(FN_STAFF_IS_LOAN_LISTED as usize);
-    if listed(p.addr(), 0) == 0 || (reputation(club) as f64) < r.level * p.player().home_reputation() as u16 as f64 {
+    if listed(p.addr(), 0) == 0 || (reputation(club) as f64) < r.level * known(p) as f64 {
         return false;
     }
     age(p) > r.youth_age || going_home(p, owner, club) || training(club) >= training(owner) - r.training_margin

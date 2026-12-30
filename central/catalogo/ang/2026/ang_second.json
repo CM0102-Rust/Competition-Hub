@@ -32,7 +32,7 @@
    }
   ]
  },
- "new_competition": {"name": "Angolan Second Division", "short_name": "Angolan Second Division", "abbreviation": "ASD", "reputation": 4},
+ "new_competition": {"name": "Angolan Second Division", "short_name": "Angolan Second Division", "abbreviation": "ASD"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

@@ -24,7 +24,7 @@
    }
   ]
  },
- "new_competition": {"name": "Togolese Second Division", "short_name": "Togolese Second Division", "abbreviation": "TSD", "reputation": 1},
+ "new_competition": {"name": "Togolese Second Division", "short_name": "Togolese Second Division", "abbreviation": "TSD"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

@@ -13,7 +13,7 @@
   "regulation": "2026/27",
   "not_as_real": []
  },
- "new_competition": {"name": "Kuwait Premier League", "short_name": "Kuwait Premier League", "abbreviation": "KPL", "reputation": 8},
+ "new_competition": {"name": "Kuwait Premier League", "short_name": "Kuwait Premier League", "abbreviation": "KPL"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

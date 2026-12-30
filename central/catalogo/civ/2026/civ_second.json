@@ -28,7 +28,7 @@
    }
   ]
  },
- "new_competition": {"name": "Ivorian Second Division", "short_name": "Ivorian Second Division", "abbreviation": "ISD", "reputation": 4},
+ "new_competition": {"name": "Ivorian Second Division", "short_name": "Ivorian Second Division", "abbreviation": "ISD"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,
