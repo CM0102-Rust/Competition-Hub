@@ -368,9 +368,6 @@ pub(crate) unsafe fn move_clubs(top: League, play: &Play, levels: &[Level], next
         let mut spared: Vec<u32> = Vec::new();
         if !state && !below.held.is_empty() && pairs(k as u32) {
             spared = spare_the_best(&upper, &lower);
-            if !spared.is_empty() {
-                play.log(&format!("fewer clubs come up than go down: {} stay", central_mend::names(&spared)));
-            }
         }
         let mut refused = 0;
         for lower in lower.iter().filter(|_| !state) { // (the game's exchange is of the national divisions)
@@ -388,6 +385,10 @@ pub(crate) unsafe fn move_clubs(top: League, play: &Play, levels: &[Level], next
             feed(top, play, levels, k as u32, next);
         } else if state || pairs(k as u32) {
             exchange_again(top, play, above, below, refused, &spared);
+        }
+        spared.retain(|c| plays_at(Club(*c), &above.places)); // (not the ones that went after all, for a club that came up by the final tables)
+        if !spared.is_empty() {
+            play.log(&format!("fewer clubs come up than go down: {} stay", central_mend::names(&spared)));
         }
         to_their_areas(above, below);
     }
@@ -603,6 +604,11 @@ unsafe fn exchange_again(top: League, play: &Play, above: &Level, below: &Level,
     let title = central_mend::title(above.held.first().and_then(|l| Play::at(*l)).as_ref().unwrap_or(play));
     if state {
         return play.log(&format!("{} up, {} down", central_mend::names(&came), central_mend::names(&went)));
+    }
+    // with too few clubs in the database, or a play-off for going up that was not held, the final tables are the rule and not a repair
+    let by_rule = |league: &u32| Play::at(*league).is_some_and(|p| (League(*league).club_count().max(0) as u32) < p.clubs() || central_stages::promotion_not_held(League(*league), &p));
+    if below.held.iter().any(by_rule) {
+        return play.log(&format!("{}: by the final tables {} up, {} down: a play-off of the level below was not held", title, central_mend::names(&came), central_mend::names(&went)));
     }
     central_mend::tell(play, format!("{}: the turnover sent {} clubs up and {} go down; by the final tables {} went up and {} down", title, gone_up, marked.max(relegated as usize), central_mend::names(&came), central_mend::names(&went)),
         format!("{}: a virada subiu {} clubes e {} caem; pelas tabelas finais subiram {} e caíram {}", title, gone_up, marked.max(relegated as usize), central_mend::names(&came), central_mend::names(&went)));

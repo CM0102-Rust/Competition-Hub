@@ -311,6 +311,7 @@ unsafe fn give_countries(nation: u32) {
         }
     }
     if !given.is_empty() {
+        central_b_teams::forget_names();
         central::announce(format!("central: {} clubs of no country are of the one they play in: {}", given.len(), central_mend::names(&given)));
     }
 }

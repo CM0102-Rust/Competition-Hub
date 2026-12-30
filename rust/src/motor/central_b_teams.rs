@@ -103,9 +103,15 @@ pub(crate) unsafe fn is_second(club: Club) -> bool {
     by_name().get(read_u32(club.addr()) as usize).copied() == Some(true) || !first_team(club).is_null()
 }
 
+static NAMED: Mutex<Option<(u64, std::sync::Arc<Vec<bool>>)>> = Mutex::new(None);
+
+/// The second teams are looked for again: some clubs were given a country (`central_clubs::give_countries`).
+pub(crate) fn forget_names() {
+    *NAMED.lock().unwrap_or_else(|e| e.into_inner()) = None;
+}
+
 /// The second teams by their names, at their rows.
 unsafe fn by_name() -> std::sync::Arc<Vec<bool>> {
-    static NAMED: Mutex<Option<(u64, std::sync::Arc<Vec<bool>>)>> = Mutex::new(None);
     let now = now();
     let mut named = NAMED.lock().unwrap_or_else(|e| e.into_inner());
     if let Some((_, known)) = named.as_ref().filter(|n| n.0 == now) {
@@ -118,7 +124,12 @@ unsafe fn by_name() -> std::sync::Arc<Vec<bool>> {
         nations.entry(club.nation().addr()).or_default().push((k, central_names::text(club.addr() + club::NAME), central_names::text(club.addr() + club::SHORT_NAME)));
     }
     let mut known = vec![false; count];
-    nations.values().flat_map(|clubs| cm0102_central::teams::second_teams(clubs)).for_each(|k| known[k] = true);
+    // (a first team the database has closed has no country, and its second one may be given one: "Eik Tønsberg B")
+    let of_none = nations.get(&0).cloned().unwrap_or_default();
+    for (nation, clubs) in &nations {
+        let with_them = if *nation == 0 { clubs.clone() } else { [&clubs[..], &of_none[..]].concat() };
+        cm0102_central::teams::second_teams(&with_them).into_iter().filter(|k| club_at(*k as i32).nation().addr() == *nation).for_each(|k| known[k] = true);
+    }
     if central_check::on() {
         let alone: Vec<String> = (0..count).filter(|k| known[*k] && first_team(club_at(*k as i32)).is_null()).map(|k| central_names::text(club_at(k as i32).addr() + club::NAME)).collect();
         central::announce(format!("central second teams by their names alone ({}): {}", alone.len(), alone.join("; ")));

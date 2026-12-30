@@ -33,7 +33,7 @@
  ],
  "b_teams": {
   "pairs": [
-   [{"name": "Aalesunds FK", "aliases": ["Aalesund"]}, {"name": "Aalesund 2", "aliases": ["Aalesunds FK 2"]}],
+   [{"name": "Aalesunds FK", "aliases": ["Aalesund", "Aalesund FK"]}, {"name": "Aalesund 2", "aliases": ["Aalesunds FK 2", "Ålesund IF B"]}],
    [{"name": "SK Brann", "aliases": ["Brann"]}, {"name": "Brann 2", "aliases": ["SK Brann 2"]}],
    [{"name": "FK Haugesund", "aliases": ["Haugesund"]}, {"name": "Haugesund 2", "aliases": ["FK Haugesund 2"]}],
    [{"name": "KFUM-Kameratene Oslo", "aliases": ["KFUM Oslo"]}, {"name": "KFUM Oslo 2", "aliases": ["KFUM-Kameratene Oslo 2"]}],
@@ -51,7 +51,7 @@
    [{"name": "Sogndal Fotball", "aliases": ["Sogndal"]}, {"name": "Sogndal 2", "aliases": ["Sogndal Fotball 2"]}],
    [{"name": "Stabæk Fotball", "aliases": ["Stabæk"]}, {"name": "Stabæk 2", "aliases": ["Stabæk Fotball 2"]}],
    [{"name": "Strømsgodset Toppfotball", "aliases": ["Strømsgodset"]}, {"name": "Strømsgodset 2", "aliases": ["Strømsgodset Toppfotball 2"]}],
-   [{"name": "Tromsø IL", "aliases": ["Tromsø"]}, {"name": "Tromsø 2", "aliases": ["Tromsø IL 2"]}],
+   [{"name": "Tromsø IL", "aliases": ["Tromsø"]}, {"name": "Tromsø 2", "aliases": ["Tromsø IL 2", "Trømsø IL B"]}],
    [{"name": "Viking FK", "aliases": ["Viking"]}, {"name": "Viking 2", "aliases": ["Viking FK 2"]}],
    [{"name": "Vålerenga Fotball", "aliases": ["Vålerenga"]}, {"name": "Vålerenga 2", "aliases": ["Vålerenga Fotball 2"]}],
    [{"name": "Åsane Fotball", "aliases": ["Åsane"]}, {"name": "Åsane 2", "aliases": ["Åsane Fotball 2"]}],

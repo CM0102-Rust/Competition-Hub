@@ -1847,6 +1847,12 @@ pub(crate) unsafe fn won_promotions(league: League) -> u32 {
     (0..play.stage_count()).map(of).sum()
 }
 
+/// Whether a stage that sends clubs up (a play-off, a promotion group, the final) was not made in the season that ends.
+pub(crate) unsafe fn promotion_not_held(league: League, play: &Play) -> bool {
+    let sends_up = |k: &u32| play.stage(*k).is_some_and(|s| match s.value("decides").str() { Some("promotion") => true, Some("title") => s.goes_up() > 0, _ => false });
+    (0..play.stage_count()).filter(sends_up).any(|k| stage_object(league, k).is_none())
+}
+
 /// How many clubs go up from a league by its file, but for the play-offs: from its tables, its parallel groups, its last tables and its promotion
 /// groups, held or not, for a database with too few clubs for all of them.
 pub(crate) unsafe fn promised(league: League) -> u32 {
@@ -2583,7 +2589,14 @@ unsafe fn honours(league: League) -> u32 {
         if let Some(stage) = title_of_before(league, &play) {
             return Some(of_stage(stage));
         }
-        let k = (0..play.stage_count()).rev().find(|k| play.stage(*k).is_some_and(|s| s.value("decides").str() == Some("title")))?;
+        let decided = (0..play.stage_count()).rev().find(|k| play.stage(*k).is_some_and(|s| s.value("decides").str() == Some("title")));
+        let Some(k) = decided else {
+            // a cup with groups that ends in a table for places in the level above, without a final: who comes first there won it, and not
+            // the leader of its first group (the first half of Pernambuco's championship)
+            let last = (0..play.stage_count()).rev().find(|k| play.stage(*k).is_some_and(|s| !s.shown_only()))?;
+            let table = play.stage(last).filter(|s| play.group_cup() && !s.knockout() && !s.is_group() && s.value("decides").str() == Some("promotion"));
+            return table.and_then(|_| stage_object(league, last)).map(|s| of_stage(s));
+        };
         // the same club won both halves: there was no final, or there is a table of that club alone in its place
         let halves = || Some([place(league, play.stage(k)?.sides().arr().first()?.str()?, "")?.0, ranked(league)].concat());
         match stage_object(league, k).map(|s| of_stage(s)) {

@@ -19,7 +19,6 @@ This is a first version. Expect bugs, above all in formats few people have playe
 - Each catalogue entry lists what is not as in reality. Prize money is often the 2001 figure.
 - The European cups are set up when the season of the continent turns over, on 21 June. The champion of a league that ends after that day (Albania, Bulgaria, Montenegro, Ukraine in the catalogue of 2026) enters a year late. The same in Africa for Senegal and Tanzania.
 - A reserve side whose first team plays in another country's league is only kept out of a cup where the cup's file names it.
-- A cup with groups that ends in a table for places, and not in a final, has on record the leader of its first group. In the catalogue this is the first half of Pernambuco's championship (Brazil): who goes on to the second half is right, the name in the list of winners is not.
 
 ## When something goes wrong
 
