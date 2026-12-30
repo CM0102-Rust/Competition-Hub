@@ -1545,7 +1545,12 @@ pub(crate) unsafe extern "thiscall" fn record_international_result(this: u32, p:
     if exe::database_is_national_team(p.home_club()) == 0 || exe::database_is_national_team(p.away_club()) == 0 {
         return;
     }
-    let comp = read_usize(p.competition().addr());
+    let mut comp = read_usize(p.competition().addr());
+    // our version: a tournament of the hub that the under-21 teams play (`central_ages::young_nations`) gives no senior caps and no points
+    // in the FIFA ranking; the game's own matches of theirs are the two competitions named below
+    if exe::club_is_national_team(p.home_club()) != 0 && comp != read_usize(KEY_CLUB_COMP_FOOTBALL_TOURNAMENT_OF_THE_OLYMPIC_GAMES) {
+        comp = read_usize(KEY_CLUB_COMP_UNDER_21_INTERNATIONAL);
+    }
     // Packs: Saturn v6 "Under-21 caps non-binding": the two keys swap places, so an Under-21 match only marks the
     // general record (the byte the B team's sets) and a B international ties the player to the nation.
     let (mark_only, binding) = if opt_packs::pack_on(opt_packs::S6) {

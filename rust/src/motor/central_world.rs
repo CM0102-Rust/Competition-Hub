@@ -37,7 +37,11 @@ impl Career {
     /// The row of a club of the history: one the database has closed, of no country, won it once and enters nothing (the
     /// Finnish cup of 2001).
     unsafe fn still_open(&self, club: u32) -> Option<u32> {
-        let at = club.checked_sub(read_usize(G_CLUB_TABLE))? / club::SIZE;
+        let mut at = club.checked_sub(read_usize(G_CLUB_TABLE))? / club::SIZE;
+        // (the under-21 team that won a tournament of its own is its country here, as the others that enter: `central_ages::young_nations`)
+        if self.teams && at as usize >= self.rows().end {
+            at -= read_i32(G_NATION_COUNT) as u32;
+        }
         (self.rows().contains(&(at as usize)) && !club_at(at as i32).nation().is_null()).then_some(at)
     }
 }
@@ -103,6 +107,14 @@ pub(crate) unsafe fn found(play: &Play, file: &Json, out: impl Fn(Club) -> bool)
     let took: Vec<(u32, i32)> = found.iter().map(|e| (e.club, took.iter().rfind(|t| t.0 == (e.club as u32)).map_or(-2, |t| t.1))).map(|x| (x.0 as u32, x.1)).collect();
     if youth {
         found.iter_mut().for_each(|e| e.club = known.youth(e.club as u32).unwrap_or(e.club as u32) as usize);
+    }
+    if central_ages::young_nations(play) {
+        for e in &mut found {
+            let team = exe::database_get_national_u21_team(club_at(e.club as i32).nation());
+            if team != 0 {
+                e.club = read_u32(team) as usize;
+            }
+        }
     }
     if central_check::on() && core::ptr::eq(file, &*play.file) {
         central_season::entered(play, &took, &found);

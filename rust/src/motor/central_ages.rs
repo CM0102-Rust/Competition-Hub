@@ -4,6 +4,7 @@
 
 use super::*;
 use cm0102_central::json::Json;
+use cm0102_central::rules::of_nations;
 use cm0102_central::season::{value, Season};
 use std::sync::{Arc, Mutex};
 
@@ -70,6 +71,15 @@ unsafe fn of(fixture: Fixture) -> Option<Limit> {
     Limit::of(file, fixture.season_year() as i16 as i32)
 }
 
+/// The oldest limit by age whose tournament the under-21 teams of the countries play: the Olympic one, which they play in the game too.
+const OF_THE_UNDER_21: u8 = 23;
+
+/// Whether the teams of a competition between countries are their under-21 ones, which the game calls up by itself: a senior team has
+/// two or three players of the age.
+pub(crate) fn young_nations(play: &central_play::Play) -> bool {
+    of_nations(&play.file) && Limit::of(&play.file, play.season.year).is_some_and(|limit| limit.age <= OF_THE_UNDER_21)
+}
+
 unsafe fn this_year() -> i32 {
     read_i16(G_CURRENT_DATE_YEAR) as i32
 }
@@ -95,7 +105,7 @@ pub(crate) unsafe fn ineligibility(player: u32, fixture: u32) -> u8 {
     }
     // a national team has the players it called for its own matches, and no grey ones while they are enough: of too few youngsters it
     // would come with two or three, or none, and the engine stops at such a match. The others may play for it then
-    // ponytail: the call-up does not know the limit; one that calls the youngsters of the country makes this unneeded
+    // (the under-21 teams, which play such a tournament, have them: `young_nations`; this is for a limit below 21, or a small country)
     let side = [game.home_club(), game.away_club()].into_iter().find(|c| !c.is_null() && exe::database_is_national_team(*c) != 0 && (0..50).any(|k| c.squad(k) == player));
     let young = |c: Club| (0..50).map(|k| c.squad(k)).filter(|p| *p != 0 && !over(Staff(*p), byte)).count();
     if side.is_some_and(|c| young(c) < A_SIDE_AND_ITS_BENCH) { 0 } else { NOT_ELIGIBLE }

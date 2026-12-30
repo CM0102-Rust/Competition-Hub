@@ -982,7 +982,10 @@ pub(crate) unsafe extern "thiscall" fn add_fixture(this: u32, game: u32, clear: 
             let id = read_usize(c) as i32;
             if id != read_usize(KEY_CLUB_COMP_B_INTERNATIONAL) as i32 && id != read_usize(KEY_CLUB_COMP_UNDER_21_INTERNATIONAL) as i32 && game.flags() & 3 == 0 {
                 let friendly: unsafe extern "thiscall" fn(u32, u32) -> u32 = core::mem::transmute(FN_FRIENDLY_IS_FRIENDLY_COMPETITION as usize);
-                if exe::national_teams_is_finals_comp(read_usize(G_NATIONAL_TEAMS), c) == 0 || friendly(read_usize(G_FRIENDLY), game.competition().addr()) != 0 {
+                // our version: the under-21 teams of a tournament of their own (`central_ages::young_nations`) have no match of theirs on the day
+                // before, which would leave this one without its call-up; the game's own tournament of theirs, the Olympic one, is a finals
+                let of_the_young = exe::club_is_national_team(game.home_club()) != 0;
+                if !of_the_young && exe::national_teams_is_finals_comp(read_usize(G_NATIONAL_TEAMS), c) == 0 || friendly(read_usize(G_FRIENDLY), game.competition().addr()) != 0 {
                     exe::reservecomp_add_b_or_under21_fixture(read_usize(G_RESERVE_COMP), game);
                 }
             }

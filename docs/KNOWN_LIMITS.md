@@ -12,6 +12,7 @@ This is a first version. Expect bugs, above all in formats few people have playe
 
 - The bench has at most 9 places, even where the real rules allow 12.
 - A squad has at most 50 players.
+- A career has room for 92 countries more than the ones the original game plays. With more files than that, the ones that do not fit are left out, and the game does not say so.
 - **The files have rules, not clubs.** A competition is played with the clubs of your database. If they are not there, or have other names, the game does not find them.
 - Nobody goes down when your database has no clubs in the division below: the relegated ones stay. With the usual databases this happens in most Brazilian state championships.
 - Many competitions at once fill the calendar. With several state championships and cups on, matches may fall on the same days: turn on a few at a time.

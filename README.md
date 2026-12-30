@@ -144,7 +144,7 @@ What helps most:
 
 Open an [issue](../../issues) with the version, the database, the leagues you chose, the date in the game and the file `ddraw.log`. A save from just before the problem is worth more than any description.
 
-What is known to be missing or different is in [known limits](docs/KNOWN_LIMITS.md).
+What is known to be missing or different is in [known limits](docs/KNOWN_LIMITS.md). What changed in each version is in the [changelog](CHANGELOG.md).
 
 ## How it was made
 

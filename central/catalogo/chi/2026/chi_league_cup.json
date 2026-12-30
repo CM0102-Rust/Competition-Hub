@@ -5,7 +5,7 @@
  "id": "chi_league_cup",
  "engine": "data",
  "optional": true,
- "identity": {"db": "Chilean League Cup", "db_aliases": ["Copa de la Liga", "Copa de la Liga (Chile)"], "nation": "chi", "roles": ["nation.league_cup"]},
+ "identity": {"db": "Chilean League Cup", "db_aliases": ["Copa de la Liga (Chile)"], "nation": "chi", "roles": ["nation.league_cup"]},
  "new_competition": {"name": "Chilean League Cup", "short_name": "Copa de la Liga", "abbreviation": "CLC", "reputation": 8},
  "about": {
   "pt": "Copa criada em 2026 para os 16 clubes da primeira divisão. São quatro grupos de quatro, montados em serpentina pela classificação do ano anterior, com os que subiram no fim da fila. Os grupos são em turno e returno, de março a junho, e só o primeiro de cada um passa. As semifinais são em ida e volta e a final é um jogo só, em campo neutro, em julho. Empate vai aos pênaltis.",

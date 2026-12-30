@@ -26,9 +26,10 @@ const SECOND_ROUND: u32 = 20;
 /// The routine of a competition's table that gives the one its teams play for a place in; `vtables.rs` has no name for it.
 pub(crate) const PLAYS_FOR: u32 = 0x78;
 
-/// What the file says of a competition of national teams; `None` for one of clubs.
+/// What the file says of a competition of national teams; `None` for one of clubs, and for one of the under-21 teams: the federation
+/// asks nothing of the coach in it, who has the senior team's to play.
 unsafe fn play_of(this: u32) -> Option<Play> {
-    Play::at(this).filter(|play| of_nations(&play.file))
+    Play::at(this).filter(|play| of_nations(&play.file) && !central_ages::young_nations(play))
 }
 
 /// The rounds of the knockout that decides who wins the competition (the last of its stages, or a cup's own), the name and the

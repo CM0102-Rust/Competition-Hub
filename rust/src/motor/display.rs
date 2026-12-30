@@ -1142,6 +1142,11 @@ pub(crate) unsafe extern "C" fn free_net_send_buffer() {
     display_free_buffer(NET_SEND_BUFFER)
 }
 
+/// The display packet buffer once a screen passes its 3,072 bytes: every area a screen can have, each with 255 columns and
+/// 255 rows. (In the original the areas after that show "network.h 134" and "network.h 139", and their rows are copied past
+/// the end: the menu of the competitions with the countries of many files.)
+pub(crate) const DISPLAY_PACKET_ROOM: u32 = 1 + 0xf9 * (20 + 2 * (2 + 255));
+
 /// Builds the display packet buffer (`DISPLAY_PACKET_BUFFER`, 3072 bytes) and registers `free_display_packet_buffer`
 /// with `atexit` (a static initialiser of the exe, before WinMain).
 /// Original: `init_display_packet_buffer` (0x55ef20, display.cpp, cdecl).
@@ -2058,6 +2063,16 @@ pub(crate) unsafe extern "thiscall" fn compare_display_reset(d: u32, release: u3
 pub(crate) unsafe extern "thiscall" fn display_add_area(d: u32, x1: u32, y1: u32, x2: u32, y2: u32, columns: u32, column_weights: u32,
     rows: u32, row_weights: u32, marks: u32, colour: u32, owner: u32) -> i16 {
     covered!("tel37_3 add an area");
+    let size = display_add_area_packet_size(columns, column_weights, rows, row_weights);
+    let (pos, room) = (read_u32(DISPLAY_PACKET_BUFFER + network_buffer::POS), read_u32(DISPLAY_PACKET_BUFFER + network_buffer::CAPACITY));
+    if pos + size > room && room < DISPLAY_PACKET_ROOM {
+        let data = exe::crt_realloc(read_usize(DISPLAY_PACKET_BUFFER + network_buffer::DATA), DISPLAY_PACKET_ROOM);
+        if data != 0 {
+            fixed!("network.h 134", "the areas of the screen pass {} bytes: room for {}", room, DISPLAY_PACKET_ROOM);
+            write_usize(DISPLAY_PACKET_BUFFER + network_buffer::DATA, data);
+            write_u32(DISPLAY_PACKET_BUFFER + network_buffer::CAPACITY, DISPLAY_PACKET_ROOM);
+        }
+    }
     let [x1, y1, x2, y2] = if display_coords_scaled() { scale_rect([x1, y1, x2, y2]) } else { [x1, y1, x2, y2] };
     for v in [x1, y1, x2, y2] {
         display_packet_put(v, 2, 0x86);

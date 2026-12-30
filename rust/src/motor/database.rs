@@ -5278,7 +5278,7 @@ pub(crate) unsafe fn set_extra_staff_birth_date(s: Staff) {
 /// `KEY_NATION_ENGLAND`, gets a manager (job 5 in `staff::JOB_FOR_CLUB`, `staff::JOB_FOR_NATION` = 5) with no club and
 /// no national team (he does not go into the slot).
 ///
-/// Over 23,000: box (0x65f, 0x6aa, 0x6f5, 0x734) and 0. Writes "generated %ld extra non playing staff" to 0xde1f64 and
+/// Over the free people (23,000 in the original; here `free_people`, one for each place there is): box (0x65f, 0x6aa, 0x6f5, 0x734) and 0. Writes "generated %ld extra non playing staff" to 0xde1f64 and
 /// returns 1. The pair local is only read when `exe::club_get_linked_b_team` returns a partner.
 /// Original: `database_generate_extra_non_playing_staff` (0x527240, Database.cpp, cdecl).
 pub(crate) unsafe extern "C" fn database_generate_extra_non_playing_staff() -> u32 {
@@ -5293,6 +5293,7 @@ pub(crate) unsafe extern "C" fn database_generate_extra_non_playing_staff() -> u
             read_i32(s.addr()), text(s.first_name()), text(s.second_name()), text(s.club_job().addr() + club::NAME));
     }
     let national_team = |c: u32| gi(c) >= gi(G_CLUB_COUNT) - 2 * gi(G_NATION_COUNT);
+    let limit = free_people();
     let mut gerados = 0i32;
     for &(d, k, cargo, row) in &[(0x19fu32, 5u32, 8u8, 0x65fu32), (0x1b3, 7, 9, 0x6aa), (0x1cf, 3, 10, 0x6f5)] {
         let mut i = 0i32;
@@ -5314,7 +5315,7 @@ pub(crate) unsafe extern "C" fn database_generate_extra_non_playing_staff() -> u
             let target = ((rep(Club(c)) + 500) * k as i32 / 10000).clamp(1, k as i32); // the commission by reputation
             while has < target {
                 has += 1;
-                if gerados >= 23000 {
+                if gerados >= limit {
                     database_error_box(row);
                     return 0;
                 }
@@ -5343,7 +5344,7 @@ pub(crate) unsafe extern "C" fn database_generate_extra_non_playing_staff() -> u
         if !vale || read_usize(c + club::MANAGER) != 0 {
             continue;
         }
-        if gerados >= 23000 {
+        if gerados >= limit {
             database_error_box(0x734);
             return 0;
         }
@@ -11235,8 +11236,8 @@ pub(crate) unsafe fn load_db_allocate_separately(text: &[u8], step: &mut i32) {
     }
 }
 
-/// The linked layout, first pass: the counts and the bytes of each block. The people get the spare rows plus 0x5f05
-/// (0x52d with the index extension), the non-players the spare rows plus 23,000 (none with the extension), the player
+/// The linked layout, first pass: the counts and the bytes of each block. The people get the spare rows, 0x52d and
+/// the free people (`free_people`, none with the index extension), the non-players the spare rows and the free people, the player
 /// sheets 0x52d, the club competitions the 127 reserve rows and the name tables the spare rows. A version 1 staff.dat
 /// gets its own 157-byte table, and the preferences theirs (the spare rows added).
 pub(crate) unsafe fn load_db_size_linked(text: &[u8], step: &mut i32, extension: u8, spare: i32) -> LoadDbBlocks {
@@ -11259,7 +11260,7 @@ pub(crate) unsafe fn load_db_size_linked(text: &[u8], step: &mut i32, extension:
             4 => { write_i32(G_NATION_COUNT, n); b.shared = b.shared.wrapping_add(mul(n, nation::SIZE)); }
             5 => { write_i32(G_STADIUM_COUNT, n); b.shared = b.shared.wrapping_add(mul(n, 0x4e)); }
             6 => {
-                let rows = n.wrapping_add(spare).wrapping_add(if extension == 0 { 0x5f05 } else { LOAD_DB_STAFF_SLACK });
+                let rows = n.wrapping_add(spare).wrapping_add(if extension == 0 { free_people() } else { 0 }).wrapping_add(LOAD_DB_STAFF_SLACK);
                 write_i32(G_STAFF_COUNT, rows);
                 // performance (branch desempenho): room for the virtual players of matches played at once
                 b.staff = b.staff.wrapping_add(mul(rows.wrapping_add(PARALLEL_VIRTUAL_ROWS), staff::SIZE));
@@ -11271,7 +11272,7 @@ pub(crate) unsafe fn load_db_size_linked(text: &[u8], step: &mut i32, extension:
             }
             7 => load_db_add(G_OFFICIAL_COUNT, n),
             9 => {
-                let rows = if extension == 0 { n.wrapping_add(spare).wrapping_add(LOAD_DB_FREE_PEOPLE) } else { n.wrapping_add(spare) };
+                let rows = if extension == 0 { n.wrapping_add(spare).wrapping_add(free_people()) } else { n.wrapping_add(spare) };
                 write_i32(G_NON_PLAYER_COUNT, rows);
                 b.non_players = b.non_players.wrapping_add(mul(rows, 0x44));
             }
@@ -11395,7 +11396,7 @@ pub(crate) unsafe fn load_db_fill_linked_rows(extension: u8, spare: i32) {
     }
     if extension == 0 {
         covered!("r7_02_1 free people rows");
-        for i in 1..=LOAD_DB_FREE_PEOPLE {
+        for i in 1..=free_people() {
             let row = read_i32(G_STAFF_COUNT) - i - spare;
             let sheet = read_i32(G_NON_PLAYER_COUNT) - i - spare;
             load_db_blank_person(row, [-1, -1, 0], -1, sheet, 6);
@@ -12049,6 +12050,21 @@ pub(crate) const LOAD_DB_STEPS: u32 = 0x2e;
 pub(crate) const LOAD_DB_RESERVE_COMPS: i32 = 0x7f;
 
 pub(crate) const LOAD_DB_FREE_PEOPLE: i32 = 0x59d8;
+
+/// The free people of a new career, whom `database_generate_extra_non_playing_staff` turns into the staff the clubs lack.
+///
+/// The original has 23,000, too few once the leagues of many countries are chosen: "Database.cpp 1844" and clubs without a
+/// manager. Here each club of index.dat has its 5 coaches, 7 scouts, 3 physios and manager; the ones left over are cut with
+/// the others of type 6 (`database_trim_staff_tables`). A career without files of the hub has the game's own countries, for
+/// which the 23,000 are enough, and keeps them.
+pub(crate) unsafe fn free_people() -> i32 {
+    if !central::any() {
+        return LOAD_DB_FREE_PEOPLE;
+    }
+    let clubs: i32 = (0..LOAD_DB_INDEX_SLOTS).map(|k| LOAD_DB_INDEX + k * LOAD_DB_ENTRY_SIZE)
+        .filter(|&e| matches!(read_i32(e + LOAD_DB_ENTRY_TABLE_ID), 0 | 1)).map(|e| read_i32(e + db_index_entry::RECORD_COUNT)).sum();
+    LOAD_DB_FREE_PEOPLE.max(clubs * (5 + 7 + 3 + 1))
+}
 
 pub(crate) const LOAD_DB_STAFF_SLACK: i32 = 0x52d;
 
