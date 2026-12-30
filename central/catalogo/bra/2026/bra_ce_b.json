@@ -28,7 +28,7 @@
  "engine": "data",
  "identity": {
   "db": "Brazilian Ceará Série B",
-  "db_aliases": ["Campeonato Cearense Série B", "Campeonato Cearense Segunda Divisão"],
+  "db_aliases": ["Campeonato Cearense Série B", "Campeonato Cearense Segunda Divisão", "Brazilian Campeonato Cearense Série B"],
   "nation": "bra",
   "roles": ["nation.state_league"]
  },

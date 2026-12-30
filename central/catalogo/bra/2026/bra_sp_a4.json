@@ -23,7 +23,7 @@
  "engine": "data",
  "identity": {
   "db": "Brazilian São Paulo Série A4",
-  "db_aliases": ["Campeonato Paulista Série A4", "Paulista Série A4", "Paulistão A4"],
+  "db_aliases": ["Campeonato Paulista Série A4", "Paulista Série A4", "Paulistão A4", "Brazilian Campeonato Paulista Série A4"],
   "nation": "bra",
   "roles": ["nation.state_league"]
  },

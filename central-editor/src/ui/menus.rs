@@ -9,7 +9,7 @@ use crate::hub::json::Json;
 use crate::hub::lang::{pick, Lang};
 use crate::hub::menu::{self, LINE, MAIN};
 use crate::model::menus::{self, Listed, Place, Shown, Step, What};
-use crate::model::project::Project;
+use crate::model::project::{Project, WORLD};
 use eframe::egui::{self, Align, Align2, Color32, EventFilter, FontId, Id, Key, Layout, Modifiers, Painter, Pos2, Rect, RichText, Sense, Stroke, StrokeKind, TextEdit, Ui, Vec2};
 use std::collections::BTreeSet;
 use std::ops::Range;
@@ -307,13 +307,15 @@ pub fn page(app: &mut App, ui: &mut Ui) {
         let name = all.iter().find(|m| m.0 == page.menu).map_or("?", |m| m.1.as_str());
         let laid = menus::laid_out(&app.project);
         let items = || Rc::new(all.iter().map(|(menu, name)| {
+            let file = if menu.starts_with("nation:") { menu.as_str() } else { WORLD };
             let note = match menu.as_str() {
+                m if laid.iter().any(|l| l.0 == m) && app.project.entry(file).is_some_and(|e| !e.is_mine()) => t("arranged by the pack", "arrumado pelo pacote"),
                 m if laid.iter().any(|l| l.0 == m) => t("arranged by you", "arrumado por você"),
                 MAIN => "",
                 m if m.starts_with("nation:") => t("nation", "país"),
                 _ => t("between nations", "entre países"),
             };
-            Item::new(menu.as_str(), name.as_str(), note)
+            Item::new(menu.as_str(), name.as_str(), note).also(&app.project.nation_words(name))
         }).collect());
         let width = (ui.available_width() - 20.0).min(300.0);
         if let Some(i) = picker::picker(ui, Id::new("which menu"), name, width, lang, items) {
@@ -716,8 +718,8 @@ impl List<'_> {
                 }
                 // why it does not show in the game; or the name the rest of the editor has for it
                 match one {
-                    _ if hidden => _ = write(end + 10.0, self.t("hidden", "escondida"), 12.0, if chosen { grey } else { c.yellow }, right - 30.0),
-                    _ if !shows => _ = write(end + 10.0, menus::why_not(self.p, &self.page.menu, row, lang), 12.0, if chosen { grey } else { c.yellow }, right),
+                    _ if hidden => _ = write(end + 10.0, self.t("hidden", "escondida"), 12.0, grey, right - 30.0),
+                    _ if !shows => _ = write(end + 10.0, menus::why_not(self.p, &self.page.menu, row, lang), 12.0, grey, right),
                     Some(l) => whole_name(l, &name, end),
                     None if closed => _ = write(end + 10.0, &format!("({})", row.get("items").arr().len()), 12.0, grey, right),
                     None => {}
@@ -824,7 +826,7 @@ impl List<'_> {
             Some(Target::Into(_, i)) => _ = tree.paint.rect_stroke(row_of(*i).shrink(1.0), 6.0, pen, StrokeKind::Inside),
             Some(Target::Out) => {
                 if let Some(part) = after.filter(|_| goes) {
-                    part.paint.rect_stroke(part.paint.clip_rect().shrink(2.0), 8.0, Stroke::new(1.5_f32, c.yellow), StrokeKind::Inside);
+                    part.paint.rect_stroke(part.paint.clip_rect().shrink(2.0), 8.0, Stroke::new(1.5_f32, c.blue), StrokeKind::Inside);
                 }
             }
             None => {}

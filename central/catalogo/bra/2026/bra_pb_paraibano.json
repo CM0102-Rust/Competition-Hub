@@ -35,7 +35,7 @@
  "engine": "data",
  "identity": {
   "db": "Brazilian Paraíba State Championship",
-  "db_aliases": ["Campeonato Paraibano", "Campeonato Paraibano Primeira Divisão"],
+  "db_aliases": ["Campeonato Paraibano", "Campeonato Paraibano Primeira Divisão", "Brazilian Campeonato Paraibano"],
   "nation": "bra",
   "roles": ["nation.state_league"]
  },

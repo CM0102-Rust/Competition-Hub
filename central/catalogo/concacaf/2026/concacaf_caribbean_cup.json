@@ -12,8 +12,8 @@
   "regulation": "CONCACAF Caribbean Cup 2026",
   "not_as_real": [
    {
-    "pt": "As ligas do Caribe não existem no jogo: os clubes de cada país são sorteados entre os de maior reputação. As duas vagas da CFU Club Shield, que não está aqui, vão a clubes de outros países da região.",
-    "en": "The Caribbean leagues do not exist in the game: the clubs of each country are drawn from among those of highest reputation. The two places of the CFU Club Shield, which is not here, go to clubs from other countries of the region."
+    "pt": "Os clubes de cada país vão pela colocação da última temporada na liga dele. Se a carreira não joga essa liga, são sorteados entre os de maior reputação. As duas vagas da CFU Club Shield, que não está aqui, vão a clubes de outros países da região.",
+    "en": "The clubs of each country go by last season's places in its league. When the career does not play that league, they are drawn from among those of highest reputation. The two places of the CFU Club Shield, which is not here, go to clubs of other countries of the region."
    },
    {
     "pt": "A base original não tem clubes da República Dominicana: as vagas dela vão a Cuba, a Porto Rico e a outros.",
@@ -44,38 +44,19 @@
  "table": {"clubs": 10, "prize_fund": 0},
  "dates": {"setup": "01/07", "start": "04/08", "end": "05/12"},
  "entrants": [
-  {"from": {"nation": "Dominican Republic"}, "order": "reputation", "shuffle_best": true, "count": 2},
-  {"from": {"nation": "Jamaica"}, "order": "reputation", "shuffle_best": true, "count": 2},
-  {"from": {"nation": "Trinidad & Tobago"}, "order": "reputation", "shuffle_best": true, "count": 2},
-  {"from": {"nation": "Haiti"}, "order": "reputation", "shuffle_best": true, "count": 1},
-  {"from": {"nation": "Surinam"}, "order": "reputation", "shuffle_best": true, "count": 1},
-  {
-   "from": {"confederation": "concacaf"},
-   "exclude": [
-    {"from": {"nation": ["Mexico", "United States", "Canada", "Costa Rica", "Guatemala", "Honduras", "Panama", "El Salvador", "Nicaragua", "Belize"]}}
-   ],
-   "order": "reputation",
-   "shuffle_best": true,
-   "max_per_nation": 1,
-   "fill_to": 10
-  },
-  {
-   "from": {"confederation": "concacaf"},
-   "exclude": [
-    {"from": {"nation": ["Mexico", "United States", "Canada", "Costa Rica", "Guatemala", "Honduras", "Panama", "El Salvador", "Nicaragua", "Belize"]}}
-   ],
-   "order": "reputation",
-   "max_per_nation": 2,
-   "fill_to": 10
-  },
-  {
-   "from": {"confederation": "concacaf"},
-   "exclude": [
-    {"from": {"nation": ["Mexico", "United States", "Canada", "Costa Rica", "Guatemala", "Honduras", "Panama", "El Salvador", "Nicaragua", "Belize"]}}
-   ],
-   "order": "reputation",
-   "fill_to": 10
-  }
+  {"from": {"db": "Dominican Republic First Division", "db_aliases": ["Dominican Football League"]}, "last_season": true, "order": "position", "max_per_nation": 2},
+  {"from": {"nation": "Dominican Republic"}, "order": "reputation", "shuffle_best": true, "max_per_nation": 2},
+  {"from": {"db": "Jamaican Premier League"}, "last_season": true, "order": "position", "max_per_nation": 2},
+  {"from": {"nation": "Jamaica"}, "order": "reputation", "shuffle_best": true, "max_per_nation": 2},
+  {"from": {"db": "Trinidad and Tobago First Division"}, "last_season": true, "order": "position", "max_per_nation": 2},
+  {"from": {"nation": "Trinidad & Tobago"}, "order": "reputation", "shuffle_best": true, "max_per_nation": 2},
+  {"from": {"db": "Haitian First Division"}, "last_season": true, "order": "position", "max_per_nation": 1},
+  {"from": {"nation": "Haiti"}, "order": "reputation", "shuffle_best": true, "max_per_nation": 1},
+  {"from": {"db": "Surinamese First Division"}, "last_season": true, "order": "position", "max_per_nation": 1},
+  {"from": {"nation": "Surinam"}, "order": "reputation", "shuffle_best": true, "max_per_nation": 1},
+  {"from": {"confederation": "concacaf"}, "exclude": [{"from": {"nation": ["Mexico", "United States", "Canada", "Costa Rica", "Guatemala", "Honduras", "Panama", "El Salvador", "Nicaragua", "Belize"]}}], "order": "reputation", "shuffle_best": true, "max_per_nation": 1, "fill_to": 10},
+  {"from": {"confederation": "concacaf"}, "exclude": [{"from": {"nation": ["Mexico", "United States", "Canada", "Costa Rica", "Guatemala", "Honduras", "Panama", "El Salvador", "Nicaragua", "Belize"]}}], "order": "reputation", "max_per_nation": 2, "fill_to": 10},
+  {"from": {"confederation": "concacaf"}, "exclude": [{"from": {"nation": ["Mexico", "United States", "Canada", "Costa Rica", "Guatemala", "Honduras", "Panama", "El Salvador", "Nicaragua", "Belize"]}}], "order": "reputation", "fill_to": 10}
  ],
  "deal": [{"sort": "reputation"}, {"shuffle_each": 2}, {"pots": 2, "apart": ["nation"]}],
  "stages": [

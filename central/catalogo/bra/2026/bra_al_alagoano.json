@@ -28,7 +28,7 @@
  "engine": "data",
  "identity": {
   "db": "Brazilian Alagoas State Championship",
-  "db_aliases": ["Campeonato Alagoano", "Campeonato Alagoano Série A"],
+  "db_aliases": ["Campeonato Alagoano", "Campeonato Alagoano Série A", "Brazilian Campeonato Alagoano"],
   "nation": "bra",
   "roles": ["nation.state_league"]
  },

@@ -36,7 +36,7 @@
  "engine": "data",
  "identity": {
   "db": "Brazilian Paraíba Segunda Divisão",
-  "db_aliases": ["Campeonato Paraibano Segunda Divisão", "Campeonato Paraibano Série B"],
+  "db_aliases": ["Campeonato Paraibano Segunda Divisão", "Campeonato Paraibano Série B", "Brazilian Campeonato Paraibano Segunda Divisão"],
   "nation": "bra",
   "roles": ["nation.state_league"]
  },

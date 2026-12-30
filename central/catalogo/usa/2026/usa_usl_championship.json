@@ -12,6 +12,7 @@
   "model": "conferences",
   "regulation": {"pt": "2026 (USL, estrutura da temporada)", "en": "2026 (USL, season structure)"},
   "not_as_real": [
+   {"pt": "A USL anunciou acesso e queda a partir de 2028; isso não está aqui: ninguém troca de divisão em ano nenhum.", "en": "The USL announced promotion and relegation from 2028 on; that is not here: nobody changes division in any year."},
    {
     "pt": "Os clubes do Leste jogam 24 vezes e os do Oeste 22, só dentro da conferência. No regulamento são 30 jogos para todos, com cinco ou seis contra clubes da outra.",
     "en": "The Eastern clubs play 24 times and the Western ones 22, only within the conference. In the regulations it is 30 matches for all, with five or six against clubs from the other conference."

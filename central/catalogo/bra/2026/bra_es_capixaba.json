@@ -27,7 +27,7 @@
  "engine": "data",
  "identity": {
   "db": "Brazilian Espírito Santo State Championship",
-  "db_aliases": ["Campeonato Capixaba", "Campeonato Capixaba Série A", "Capixabão"],
+  "db_aliases": ["Campeonato Capixaba", "Campeonato Capixaba Série A", "Capixabão", "Brazilian Campeonato Capixaba"],
   "nation": "bra",
   "roles": ["nation.state_league"]
  },

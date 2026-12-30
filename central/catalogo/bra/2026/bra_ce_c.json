@@ -31,7 +31,7 @@
  "engine": "data",
  "identity": {
   "db": "Brazilian Ceará Série C",
-  "db_aliases": ["Campeonato Cearense Série C", "Campeonato Cearense Terceira Divisão"],
+  "db_aliases": ["Campeonato Cearense Série C", "Campeonato Cearense Terceira Divisão", "Brazilian Campeonato Cearense Série C"],
   "nation": "bra",
   "roles": ["nation.state_league"]
  },

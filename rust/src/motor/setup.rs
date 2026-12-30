@@ -258,7 +258,9 @@ pub(crate) unsafe extern "C" fn load_game_data(path: *const u8) -> u32 {
     let _load = central_foreign::Load;
     match central_foreign::recognise(path, temporary.as_ptr()) {
         Some(true) => {}
-        Some(false) => central_store::central_from_save(temporary.as_ptr()),
+        Some(false) => if !central_store::central_from_save(temporary.as_ptr()) {
+            return 0;
+        },
         None => return 0, // (another version's, without the files of its competitions: the player was told)
     }
     central_nation::from_save(temporary.as_ptr());
@@ -1176,8 +1178,11 @@ pub(crate) unsafe extern "C" fn save_game_data(path: *const u8, a4: u32) -> u32 
     exe::screenmanager_send_network_status_message(G_SCREEN_MANAGER, (text.as_ptr()) as u32, (0x25) as i32, 0x25, -1);
     let (t, row) = if options() & 0x8000 != 0 { (3, 0x2c82) } else { (4, 0x2c8a) };
     options_to_save(temporary.as_ptr()); // our version: the options go into the save with the *.tmp files
-    central_store::central_to_save(temporary.as_ptr()); // and the competition rules
-    central_nation::to_save(temporary.as_ptr());
+    if !central_store::central_to_save(temporary.as_ptr()) || !central_nation::to_save(temporary.as_ptr()) { // and the competition rules
+        exe::crt_remove(l); // half a save under the career's name would not load
+        central_store::not_saved();
+        return 0;
+    }
     opt_club::to_save(temporary.as_ptr()); // the contracts and prices of the club
     opt_start::leave_the_comp_files_of_the_load();
     if exe::zadd_matching_files(l, temporary.as_ptr(), 0xa813ac, a4, t) == 0 {

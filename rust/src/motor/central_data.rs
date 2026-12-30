@@ -175,6 +175,14 @@ pub(crate) fn refuse(what: String) {
     }
 }
 
+/// Something for the same box that the log has in other words.
+pub(crate) fn tell(what: String) {
+    let mut list = REFUSED.lock().unwrap_or_else(|e| e.into_inner());
+    if !list.contains(&what) {
+        list.push(what);
+    }
+}
+
 /// What was refused since the last time it was asked.
 pub(crate) fn refused() -> Vec<String> {
     core::mem::take(&mut *REFUSED.lock().unwrap_or_else(|e| e.into_inner()))

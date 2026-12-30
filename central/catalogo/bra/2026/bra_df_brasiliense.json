@@ -23,7 +23,7 @@
  "engine": "data",
  "identity": {
   "db": "Brazilian Brasília State Championship",
-  "db_aliases": ["Campeonato Brasiliense", "Candangão", "Campeonato Candango", "Campeonato Brasiliense Série A"],
+  "db_aliases": ["Campeonato Brasiliense", "Candangão", "Campeonato Candango", "Campeonato Brasiliense Série A", "Brazilian Campeonato Brasiliense"],
   "nation": "bra",
   "roles": ["nation.state_league"]
  },

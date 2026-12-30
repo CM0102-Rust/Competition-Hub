@@ -31,7 +31,7 @@
  "engine": "data",
  "identity": {
   "db": "Brazilian Santa Catarina Série B",
-  "db_aliases": ["Campeonato Catarinense Série B", "Catarinense Série B"],
+  "db_aliases": ["Campeonato Catarinense Série B", "Catarinense Série B", "Brazilian Campeonato Catarinense Série B"],
   "nation": "bra",
   "roles": ["nation.state_league"]
  },

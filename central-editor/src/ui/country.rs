@@ -26,6 +26,12 @@ pub struct CountryPage {
     other: Option<(String, Source)>,
     /// The copy of the project with the country in it, and what it was made from.
     made: Option<(Start, Result<Project, String>)>,
+    /// The project as it was when the copy was made.
+    from: Option<Project>,
+    /// The copies of the other starts, as they were left.
+    kept: Vec<(Start, Project, Project, BTreeSet<String>)>,
+    /// Whether the person was told that it is not in the game yet.
+    told: bool,
     lists: Lists,
     /// The competitions that are not wanted.
     out: BTreeSet<String>,
@@ -38,7 +44,7 @@ pub struct CountryPage {
 }
 
 /// The pages of a country that are its rules, and the ones of a competition.
-const BLOCKS: [(&str, &str, &str); 5] = [("season", "Season", "Temporada"), ("transfers", "Transfers", "Transferências"), ("squad", "Squad", "Elenco"), ("discipline", "Cards", "Cartões"), ("awards", "Awards", "Prêmios")];
+const BLOCKS: [(&str, &str, &str); 5] = [("season", "Season", "Temporada"), ("transfers", "Transfers", "Transferências"), ("squad", "Squad", "Elenco"), ("discipline", "Discipline", "Disciplina"), ("awards", "Awards", "Prêmios")];
 const OF_A_COMP: [(&str, &str, &str); 4] = [("entrants", "Clubs", "Clubes"), ("rules", "Rules", "Regras"), ("calendar", "Calendar", "Calendário"), ("table", "Money", "Dinheiro")];
 /// The rules most people come for.
 const QUICK: [&str; 5] = ["subs_named", "subs_used", "foreigners_named", "foreigners_squad", "non_eu_squad"];
@@ -52,12 +58,42 @@ enum Asked {
     /// A competition of a set of the catalogue.
     Add(usize, String),
     Use { another: bool },
+    /// Another season to see the dates in.
+    Year(i32),
+    Say(String),
     Cancel,
+    Folder,
 }
 
 impl CountryPage {
     pub fn start(nation: i32) -> CountryPage {
         CountryPage { nation: Some(nation), ..CountryPage::default() }
+    }
+
+    fn copy(&self) -> Option<&Project> {
+        self.made.as_ref()?.1.as_ref().ok()
+    }
+
+    /// A country is being made that the project does not have.
+    pub fn is_open(&self, p: &Project) -> bool {
+        self.nation.is_some_and(|n| country::key_of_nation(p, n).is_none())
+    }
+
+    pub fn can_walk(&self, back: bool) -> bool {
+        self.copy().is_some_and(|d| if back { d.can_undo() } else { d.can_redo() })
+    }
+
+    /// The last change of the copy, taken back or made again.
+    pub fn walk(&mut self, back: bool) {
+        if let Some((_, Ok(d))) = &mut self.made {
+            if back { d.undo() } else { d.redo() };
+        }
+    }
+
+    /// Whether there are changes here that closing the window would lose; it is said once.
+    pub fn left_behind(&mut self, p: &Project) -> bool {
+        let changed = self.is_open(p) && (self.can_walk(true) || !self.out.is_empty() || !self.kept.is_empty());
+        changed && !std::mem::replace(&mut self.told, true)
     }
 
     #[cfg(test)]
@@ -87,7 +123,15 @@ pub fn page(app: &mut App, ui: &mut Ui) {
     let mut asked = None;
     ui.add_space(6.0);
     if app.project.db.is_none() {
-        theme::card(ui, |ui| ui.label(t("Open the game's folder first: the countries and their clubs come from its database.", "Abra antes a pasta do jogo: os países e os clubes vêm da base dela.")));
+        ui.label(theme::title(t("New playable nation", "País jogável novo"), 24.0));
+        ui.add_space(6.0);
+        theme::card(ui, |ui| {
+            ui.label(t("Open the game's folder first: the countries and their clubs come from its database.", "Abra antes a pasta do jogo: os países e os clubes vêm da base dela."));
+            ui.add_space(4.0);
+            if theme::primary(ui, t("Open the game's folder…", "Abrir a pasta do jogo…"), true).clicked() {
+                asked = Some(Asked::Folder);
+            }
+        });
     } else {
         body(app, &mut page, catalogue.list_mut(), ui, &mut asked);
     }
@@ -98,8 +142,20 @@ pub fn page(app: &mut App, ui: &mut Ui) {
             if let Start::Rules(id, of) = &start {
                 page.other = Some((id.clone(), *of));
             }
-            (page.start, page.made, page.open) = (Some(start), None, None);
-            page.out.clear();
+            // what was changed in a start is there when the person comes back to it
+            let out = std::mem::take(&mut page.out);
+            if let (Some((was, Ok(d))), Some(from)) = (page.made.take(), page.from.take()) {
+                if d.can_undo() || !out.is_empty() {
+                    page.kept.push((was, d, from, out));
+                }
+            }
+            if let Some(i) = page.kept.iter().position(|k| k.0 == start) {
+                let (was, d, from, out) = page.kept.remove(i);
+                page.lists = Lists::default();
+                page.lists.read(&d, lang, false);
+                (page.made, page.from, page.out, page.found) = (Some((was, Ok(d))), Some(from), out, None);
+            }
+            (page.start, page.open) = (Some(start), None);
         }
         Some(Asked::Edit(key, edits)) => if let Some((_, Ok(d))) = &mut page.made {
             if let Some(said) = d.edit(&key, &edits) {
@@ -118,9 +174,11 @@ pub fn page(app: &mut App, ui: &mut Ui) {
             }
             page.lists.read(d, lang, true);
         },
-        Some(Asked::Use { another }) => if let Some((_, Ok(d))) = &page.made {
-            let d = country::without(d, &page.out, &app.project);
-            let n = country::put(&mut app.project, &d);
+        Some(Asked::Year(year)) => app.year = year,
+        Some(Asked::Say(text)) => app.say(text, false),
+        Some(Asked::Use { another }) => if let (Some((_, Ok(d))), Some(from)) = (&page.made, &page.from) {
+            let d = country::without(d, &page.out, from, app.year, lang);
+            let n = country::put(&mut app.project, &d, from);
             let key = page.nation.and_then(|id| country::key_of_nation(&app.project, id));
             app.say(format!("{}: {}. {}", t("In your game", "No seu jogo"), counted(n as i64, t("file", "arquivo"), t("files", "arquivos")), t("Save to play", "Grave para jogar")), false);
             page = CountryPage::default();
@@ -136,6 +194,13 @@ pub fn page(app: &mut App, ui: &mut Ui) {
             }
         },
         Some(Asked::Cancel) => (page, app.page) = (CountryPage::default(), Page::Home),
+        Some(Asked::Folder) => {
+            (app.catalogue, app.country) = (catalogue, page);
+            if app.ask_folder() {
+                app.page = Page::NewNation;
+            }
+            return;
+        }
     }
     app.catalogue = catalogue;
     app.country = page;
@@ -152,7 +217,7 @@ fn body(app: &App, page: &mut CountryPage, mut c: Option<&mut Catalogue>, ui: &m
     // the heading: which country, what there is of it and the season of the database
     ui.horizontal(|ui| {
         let place = c.as_deref().and_then(|c| sets.first().map(|s| c.places[c.sets[*s].place].name[lang as usize].clone()));
-        let name = place.or_else(|| row.map(|n| n.name.clone())).unwrap_or_else(|| t("New country", "País novo").to_string());
+        let name = place.or_else(|| row.map(|n| p.nation_name(&n.name).to_string())).unwrap_or_else(|| t("New country", "País novo").to_string());
         ui.label(theme::title(name, 24.0));
         if !sets.is_empty() {
             theme::pill(ui, t("ready in the catalogue", "pronto no catálogo"), colors(ui).green);
@@ -170,14 +235,14 @@ fn body(app: &App, page: &mut CountryPage, mut c: Option<&mut Catalogue>, ui: &m
             let mut count = std::collections::HashMap::new();
             clubs(db).for_each(|c| *count.entry(c.nation).or_insert(0i64) += 1);
             let mut free: Vec<_> = db.nations.iter().filter(|n| !n.name.is_empty() && !taken.contains(&n.id)).collect();
-            free.sort_by_key(|n| fold(&n.name));
+            free.sort_by_key(|n| fold(p.nation_name(&n.name)));
             let note = |n: i32| {
                 let clubs = counted(*count.get(&n).unwrap_or(&0), t("club", "clube"), t("clubs", "clubes"));
                 ready.of_nation(n).map_or(clubs.clone(), |s| format!("{} {s} · {clubs}", t("catalogue", "catálogo")))
             };
-            Rc::new(free.iter().map(|n| Item::new(n.id.to_string(), n.name.as_str(), note(n.id))).collect())
+            Rc::new(free.iter().map(|n| Item::new(n.id.to_string(), p.nation_name(&n.name), note(n.id)).also(&p.nation_words(&n.name))).collect())
         };
-        let shown = row.map_or(t("Choose the country", "Escolher o país"), |n| n.name.as_str()).to_string();
+        let shown = row.map_or(t("Choose the country", "Escolher o país"), |n| p.nation_name(&n.name)).to_string();
         if let Some(id) = picker::picker(ui, Id::new("new nation"), shown, 300.0, lang, items).and_then(|x| x.value.parse().ok()) {
             *asked = Some(Asked::Nation(id));
         }
@@ -189,7 +254,11 @@ fn body(app: &App, page: &mut CountryPage, mut c: Option<&mut Catalogue>, ui: &m
     }
 
     // where it starts from
-    let of = country::rules(c.as_deref(), p, lang);
+    let mut of = country::rules(c.as_deref(), p, lang);
+    // (its own are the set of the catalogue)
+    if let Some(this) = c.as_deref().and_then(|c| sets.first().map(|s| country::id_of(&c.sets[*s].id).to_string())) {
+        of.retain(|x| x.0 != this);
+    }
     let first = |id: &str| of.iter().find(|x| x.0 == id).and_then(|x| x.2.first()).map(|x| x.0);
     // the country a capture asked for has the first of its seasons
     if let (Some((id, from)), None) = (&mut page.other, &page.start) {
@@ -254,13 +323,15 @@ fn body(app: &App, page: &mut CountryPage, mut c: Option<&mut Catalogue>, ui: &m
             page.lists = Lists::default();
             page.lists.read(d, lang, false);
         }
-        (page.made, page.found) = (Some((start, made)), None);
+        // (the country itself is not a change to take back)
+        let made = made.map(|mut d| { d.forget_steps(); d });
+        (page.made, page.from, page.found) = (Some((start, made)), Some(p.clone()), None);
     }
-    let CountryPage { made: Some((_, made)), lists, out, open, block, found, .. } = page else { return };
+    let CountryPage { made: Some((_, made)), from: Some(from), lists, out, open, block, found, .. } = page else { return };
     let d = match made {
         Ok(d) => &*d,
         Err(e) => {
-            theme::card(ui, |ui| ui.label(RichText::new(e.as_str()).color(colors(ui).yellow)));
+            theme::card(ui, |ui| ui.label(RichText::new(format!("⚠ {e}")).color(colors(ui).yellow)));
             return;
         }
     };
@@ -271,7 +342,7 @@ fn body(app: &App, page: &mut CountryPage, mut c: Option<&mut Catalogue>, ui: &m
     let all = country::comps_of(d, &key);
     let now = (d.revision, out.len());
     if found.as_ref().is_none_or(|f| f.0 != now) {
-        let whole = country::without(d, out, p);
+        let whole = country::without(d, out, from, year, lang);
         *found = Some((now, whole.findings(lang).into_iter().filter(|f| f.file == key || all.contains(&f.file)).collect()));
     }
     let found = found.as_ref().map_or(&[][..], |f| &f.1);
@@ -280,6 +351,13 @@ fn body(app: &App, page: &mut CountryPage, mut c: Option<&mut Catalogue>, ui: &m
 
     // the end
     theme::card(ui, |ui| {
+        if let Some((asks, has)) = country::short(d, nation, all.iter().filter(|k| !out.contains(*k)).filter_map(|k| d.file(k)), country::first_season(p)) {
+            let few = match lang {
+                Lang::En => format!("⚠ The leagues ask for {asks} clubs, and your database has {has} of this country: the last divisions go short."),
+                Lang::Pt => format!("⚠ As ligas pedem {asks} clubes, e a sua base tem {has} deste país: as últimas divisões ficam incompletas."),
+            };
+            ui.label(RichText::new(few).size(13.5).color(colors(ui).yellow)); // with its ⚠
+        }
         let errors: Vec<&Finding> = found.iter().filter(|f| f.level == Level::Error).collect();
         for f in errors.iter().take(4) {
             ui.label(RichText::new(format!("⚠ {}: {}", d.name(&f.file), f.message)).size(13.0).color(colors(ui).red));
@@ -303,7 +381,9 @@ fn body(app: &App, page: &mut CountryPage, mut c: Option<&mut Catalogue>, ui: &m
 }
 
 /// A page of one of the files of the copy, drawn here; what was changed in it.
-fn part(d: &Project, lists: &Lists, found: &[Finding], year: i32, lang: Lang, key: &str, ui: &mut Ui, asked: &mut Option<Asked>, draw: impl FnOnce(&mut Form, &mut Ui)) {
+///
+/// What it opens besides (a page of the file that is not among these) is told of.
+fn part(d: &Project, lists: &Lists, found: &[Finding], year: i32, lang: Lang, key: &str, ui: &mut Ui, asked: &mut Option<Asked>, draw: impl FnOnce(&mut Form, &mut Ui, &mut i32)) {
     let Some(file) = d.file(key) else { return };
     let made = bracket(file, &|id: &str| d.name(id), lang);
     let mut form = Form {
@@ -314,15 +394,22 @@ fn part(d: &Project, lists: &Lists, found: &[Finding], year: i32, lang: Lang, ke
         goto: None,
         place: Default::default(),
         year,
-        edits: Vec::new(), resets: Vec::new(), files: Vec::new(), open: None, show: None, message: None,
+        edits: Vec::new(), resets: Vec::new(), files: Vec::new(), open: None, show: None, message: None, folder: false,
     };
-    draw(&mut form, ui);
-    let Form { mut edits, resets, files, .. } = form;
+    let mut season = year;
+    draw(&mut form, ui, &mut season);
+    let Form { mut edits, resets, files, show, open, message, .. } = form;
     edits.extend(resets.into_iter().map(|path| Edit { path, value: None }));
     if !edits.is_empty() {
         *asked = Some(Asked::Edit(key.to_string(), edits));
     } else if !files.is_empty() {
         *asked = Some(Asked::Files(files));
+    } else if season != year {
+        *asked = Some(Asked::Year(season));
+    } else if let Some(text) = message {
+        *asked = Some(Asked::Say(text));
+    } else if show.is_some() || open.is_some() {
+        *asked = Some(Asked::Say(pick(lang, "This page opens once the country is in your game: \"Use it in my game\", at the end", "Esta página abre depois que o país estiver no seu jogo: \"Usar no meu jogo\", no fim").to_string()));
     }
 }
 
@@ -385,14 +472,14 @@ fn competitions(d: &Project, c: Option<&mut Catalogue>, lists: &Lists, found: &[
                 }
                 let (asks, has) = country::clubs_of(d, key);
                 let text = match (asks, has) {
-                    (Some(n), Some(h)) if h < n => format!("{n} {}, {} {h}", t("clubs", "clubes"), t("your database has", "a sua base tem")),
+                    (Some(n), Some(h)) if h < n => format!("⚠ {n} {}, {} {h}", t("clubs", "clubes"), t("your database has", "a sua base tem")),
                     (Some(n), Some(_)) => format!("{n} {}", t("clubs of your database", "clubes da sua base")),
                     (Some(n), None) => format!("{n} {}", t("clubs", "clubes")),
                     _ => String::new(),
                 };
                 let few = asks.zip(has).is_some_and(|(n, h)| h < n);
                 let text = small(ui, text);
-                ui.label(if few { text.color(colors(ui).yellow) } else { text });
+                ui.label(if few { text.color(colors(ui).yellow) } else { text }); // with its ⚠
             };
             ui.horizontal(|ui| {
                 if theme::check(ui, &mut on, false, "").changed() {
@@ -425,7 +512,7 @@ fn competitions(d: &Project, c: Option<&mut Catalogue>, lists: &Lists, found: &[
                         ui.label(small(ui, there.join(", ")).size(13.5));
                         ui.add_space(6.0);
                     }
-                    part(d, lists, found, year, lang, key, ui, asked, |form, ui| _ = pages::show(form, ui, tab, &mut { year }));
+                    part(d, lists, found, year, lang, key, ui, asked, |form, ui, season| _ = pages::show(form, ui, tab, season));
                 });
             }
         }
@@ -438,7 +525,7 @@ fn of_the_country(d: &Project, lists: &Lists, found: &[Finding], year: i32, lang
     theme::card(ui, |ui| {
         ui.label(theme::title(t("Rules of the country", "Regras do país"), 17.0));
         ui.add_space(4.0);
-        part(d, lists, found, year, lang, key, ui, asked, |form, ui| {
+        part(d, lists, found, year, lang, key, ui, asked, |form, ui, _| {
             let at = form.at("squad");
             let cells: Vec<_> = QUICK.iter().filter_map(|k| SQUAD.iter().find(|f| f.key == *k)).map(|f| (f, at.of(f.key))).collect();
             form.cells(ui, &cells);
@@ -452,7 +539,9 @@ fn of_the_country(d: &Project, lists: &Lists, found: &[Finding], year: i32, lang
                     ui.label(small(ui, t("Decided in the stages of each one", "Decidido nas fases de cada uma")));
                     return;
                 };
-                if ui.add_sized([72.0, 28.0], DragValue::new(&mut n).range(0..=8).speed(0.04)).changed() {
+                let size = |k: &str| d.file(k).and_then(|f| f.at("table.clubs").int()).unwrap_or(16);
+                let most = ((size(upper).min(size(lower)) - 1) / 2).clamp(n, 8.max(n));
+                if ui.add_sized([72.0, 28.0], DragValue::new(&mut n).range(0..=most).speed(0.04)).changed() {
                     *asked = Some(Asked::Files(country::exchange(d, upper, lower, n)));
                 }
             });
@@ -464,7 +553,7 @@ fn of_the_country(d: &Project, lists: &Lists, found: &[Finding], year: i32, lang
             }
         });
         if let Some(tab) = *block {
-            theme::inner(ui, |ui| part(d, lists, found, year, lang, key, ui, asked, |form, ui| _ = pages::show(form, ui, tab, &mut { year })));
+            theme::inner(ui, |ui| part(d, lists, found, year, lang, key, ui, asked, |form, ui, season| _ = pages::show(form, ui, tab, season)));
         }
     });
 }

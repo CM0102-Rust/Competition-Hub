@@ -31,7 +31,7 @@
  "engine": "data",
  "identity": {
   "db": "Brazilian Brasília Série B",
-  "db_aliases": ["Campeonato Brasiliense Série B", "Candangão Série B", "Campeonato Brasiliense Segunda Divisão"],
+  "db_aliases": ["Campeonato Brasiliense Série B", "Candangão Série B", "Campeonato Brasiliense Segunda Divisão", "Brazilian Campeonato Brasiliense Série B"],
   "nation": "bra",
   "roles": ["nation.state_league"]
  },

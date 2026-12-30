@@ -4,14 +4,10 @@
  "kind": "nation",
  "id": "jap",
  "about": {
-  "pt": "Em 2026/27 o Japão passou a jogar de agosto a junho, com uma parada no inverno. São três divisões de 20 clubes e a JFL abaixo delas, a Copa da Liga, a Copa do Imperador, que acaba no dia 1º de janeiro, e a Supercopa. Um clube inscreve quantos estrangeiros quiser e leva até cinco para cada jogo, quatro na J2 e na J3; os de países parceiros da liga não contam. O quarto cartão amarelo na liga dá um jogo de suspensão, e nas copas o segundo.",
-  "en": "In 2026/27 Japan began to play from August to June, with a winter break. There are three divisions of 20 clubs and the JFL below them, the League Cup, the Emperor's Cup, which ends on 1 January, and the Super Cup. A club registers as many foreigners as it likes and takes up to five to a match, four in the J2 and the J3; those from the league's partner countries do not count. The fourth yellow card in the league brings a ban of one match, and in the cups the second.",
+  "pt": "Em 2026/27 o Japão passou a jogar de agosto a junho, com uma parada no inverno. São três divisões de 20 clubes e a JFL abaixo delas, a Copa da Liga, a Copa do Imperador, que acaba no dia 1º de janeiro, e a Supercopa. Um clube inscreve quantos estrangeiros quiser e leva até cinco para cada jogo, quatro na J2 e na J3; os de países parceiros da liga não contam. O mercado abre de 29 de junho a 16 de setembro e de 1º de fevereiro a 3 de março. O quarto cartão amarelo na liga dá um jogo de suspensão, e nas copas o segundo.",
+  "en": "In 2026/27 Japan began to play from August to June, with a winter break. There are three divisions of 20 clubs and the JFL below them, the League Cup, the Emperor's Cup, which ends on 1 January, and the Super Cup. A club registers as many foreigners as it likes and takes up to five to a match, four in the J2 and the J3; those from the league's partner countries do not count. The market is open from 29 June to 16 September and from 1 February to 3 March. The fourth yellow card in the league brings a ban of one match, and in the cups the second.",
   "regulation": "2026/27",
   "not_as_real": [
-   {
-    "pt": "As janelas de 2026/27 não foram encontradas, só o último dia de inscrição, 19 de março: o verão vai de 1º de julho a 31 de agosto, e o inverno, de 22 de janeiro a 19 de março.",
-    "en": "The 2026/27 windows were not found, only the last registration day, 19 March: the summer runs from 1 July to 31 August, and the winter from 22 January to 19 March."
-   },
    {"pt": "A liga tem outros países parceiros além dos seis do arquivo.", "en": "The league has other partner countries besides the six in the file."}
   ]
  },
@@ -42,10 +38,10 @@
  "transfers": {
   "rules_id": 15,
   "windows": [
-   {"open": "01/07", "open_moves_to": null, "close": "31/08", "close_moves_to": null},
-   {"open": "22/01", "open_moves_to": null, "close": "19/03", "close_moves_to": null}
+   {"open": "29/06", "close": "16/09", "open_moves_to": null, "close_moves_to": null},
+   {"open": "01/02", "close": "03/03", "open_moves_to": null, "close_moves_to": null}
   ],
-  "loans": {"mode": "always"},
+  "loans": {"mode": "window_only"},
   "loan_end": "any_time",
   "loan_period": "next_month_to_season_end",
   "free_transfer": false,

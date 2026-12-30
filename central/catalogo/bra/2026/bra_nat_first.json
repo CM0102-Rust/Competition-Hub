@@ -19,8 +19,8 @@
     "en": "The game's prize money goes to the champion, as in the original; the CBF pays by position, and the figures were not found."
    },
    {
-    "pt": "As rodadas dos anos sem Copa do Mundo e as de 2027 foram distribuídas entre as datas reais do começo, do fim e das pausas: só as de 2026 são as da CBF.",
-    "en": "The rounds of the years without a World Cup and those of 2027 were spread across the real start, end and break dates: only those of 2026 are the CBF's."
+    "pt": "As rodadas dos anos sem Copa do Mundo, de 2028 em diante, foram distribuídas entre as datas reais do começo, do fim e das pausas: só as de 2026 e de 2027 são as da CBF.",
+    "en": "The rounds of the years without a World Cup, from 2028 on, were spread across the real start, end and break dates: only those of 2026 and of 2027 are the CBF's."
    }
   ]
  },
@@ -517,7 +517,7 @@
      {"date": "27/01", "year": 0, "weekday": "wed", "slot": "evening", "tv": []},
      {"date": "03/02", "year": 0, "weekday": "wed", "slot": "evening", "tv": []},
      {"date": "10/02", "year": 0, "weekday": "wed", "slot": "evening", "tv": []},
-     {"date": "24/02", "year": 0, "weekday": "wed", "slot": "evening", "tv": []},
+     {"date": "17/02", "year": 0, "weekday": "wed", "slot": "evening", "tv": []},
      {"date": "10/03", "year": 0, "weekday": "wed", "slot": "evening", "tv": []},
      {
       "date": "14/03",
@@ -526,7 +526,6 @@
       "slot": "afternoon",
       "tv": [{"weekday": "sat", "slot": "afternoon", "matches": 1}, {"weekday": "sat", "slot": "afternoon", "matches": 1}]
      },
-     {"date": "17/03", "year": 0, "weekday": "wed", "slot": "evening", "tv": []},
      {
       "date": "21/03",
       "year": 0,
@@ -599,13 +598,14 @@
       "tv": [{"weekday": "sat", "slot": "afternoon", "matches": 1}, {"weekday": "sat", "slot": "afternoon", "matches": 1}]
      },
      {
-      "date": "13/06",
+      "date": "06/06",
       "year": 0,
       "weekday": "sun",
       "slot": "afternoon",
       "tv": [{"weekday": "sat", "slot": "afternoon", "matches": 1}, {"weekday": "sat", "slot": "afternoon", "matches": 1}]
      },
-     {"date": "16/06", "year": 0, "weekday": "wed", "slot": "evening", "tv": []},
+     {"date": "17/06", "year": 0, "weekday": "thu", "slot": "evening", "tv": []},
+     {"date": "28/07", "year": 0, "weekday": "wed", "slot": "evening", "tv": []},
      {
       "date": "01/08",
       "year": 0,
@@ -628,21 +628,8 @@
       "slot": "afternoon",
       "tv": [{"weekday": "sat", "slot": "afternoon", "matches": 1}, {"weekday": "sat", "slot": "afternoon", "matches": 1}]
      },
-     {"date": "18/08", "year": 0, "weekday": "wed", "slot": "evening", "tv": []},
-     {
-      "date": "22/08",
-      "year": 0,
-      "weekday": "sun",
-      "slot": "afternoon",
-      "tv": [{"weekday": "sat", "slot": "afternoon", "matches": 1}, {"weekday": "sat", "slot": "afternoon", "matches": 1}]
-     },
-     {
-      "date": "29/08",
-      "year": 0,
-      "weekday": "sun",
-      "slot": "afternoon",
-      "tv": [{"weekday": "sat", "slot": "afternoon", "matches": 1}, {"weekday": "sat", "slot": "afternoon", "matches": 1}]
-     },
+     {"date": "25/08", "year": 0, "weekday": "wed", "slot": "evening", "tv": []},
+     {"date": "01/09", "year": 0, "weekday": "wed", "slot": "evening", "tv": []},
      {
       "date": "05/09",
       "year": 0,
@@ -664,6 +651,7 @@
       "slot": "afternoon",
       "tv": [{"weekday": "sat", "slot": "afternoon", "matches": 1}, {"weekday": "sat", "slot": "afternoon", "matches": 1}]
      },
+     {"date": "07/10", "year": 0, "weekday": "thu", "slot": "evening", "tv": []},
      {
       "date": "10/10",
       "year": 0,

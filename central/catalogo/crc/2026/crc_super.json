@@ -49,6 +49,7 @@
    ]
   }
  ],
+ "dates": {"setup": "08/06"},
  "entrants": [
   {"from": "crc_first", "winner": true},
   {"from": "crc_first", "places": ["crc_first:stage:0:1"], "order": "reputation", "count": 1},

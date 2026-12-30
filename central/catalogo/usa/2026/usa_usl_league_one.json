@@ -12,6 +12,7 @@
   "model": "table_and_finals",
   "regulation": {"pt": "2026 (USL, estrutura da temporada)", "en": "2026 (USL, season structure)"},
   "not_as_real": [
+   {"pt": "A USL anunciou acesso e queda a partir de 2028; isso não está aqui: ninguém troca de divisão em ano nenhum.", "en": "The USL announced promotion and relegation from 2028 on; that is not here: nobody changes division in any year."},
    {
     "pt": "Falta o quarto desempate do regulamento, os pontos contra os quatro primeiros da tabela: depois dos gols vêm os cartões e o sorteio.",
     "en": "The regulations' fourth tie-breaker is missing, points against the top four of the table: after goals come cards and the draw."

@@ -24,7 +24,7 @@
  "engine": "data",
  "identity": {
   "db": "Brazilian Rio de Janeiro Série B2",
-  "db_aliases": ["Campeonato Carioca Série B2", "Carioca Série B2", "Campeonato Carioca da Série B2"],
+  "db_aliases": ["Campeonato Carioca Série B2", "Carioca Série B2", "Campeonato Carioca da Série B2", "Brazilian Campeonato Carioca Série B2"],
   "nation": "bra",
   "roles": ["nation.state_league"]
  },

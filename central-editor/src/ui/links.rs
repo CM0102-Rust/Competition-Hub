@@ -80,7 +80,7 @@ pub fn page(app: &mut App, ui: &mut Ui) {
     ui.label(small(ui, page.said.as_str()).size(14.0));
     ui.label(small(ui, t("When one is wrong, choose the right one at its side: a new career uses it once you save.", "Se alguma estiver errada, escolha a certa ao lado dela: a carreira nova passa a usá-la depois que você gravar.")).size(14.0));
     if page.changed.0 == app.project.revision && !page.changed.1.is_empty() {
-        ui.label(RichText::new(page.changed.1.as_str()).size(14.0).color(colors(ui).yellow));
+        ui.label(RichText::new(page.changed.1.as_str()).size(14.0).color(colors(ui).edited));
     }
     ui.add_space(8.0);
     if page.awards.iter().any(|c| !c.links.is_empty()) {
@@ -187,7 +187,7 @@ fn line(app: &App, ui: &mut Ui, of: Option<&Country>, every: &[&Link], l: &Link,
         if let Some(i) = picker::picker(ui, Id::new(("link", l.name())), text, wide, lang, items) {
             asked = Some(if i.value.is_empty() { Given::Nothing } else { Given::Row(i.value) });
         }
-        if matches!(l.how, How::Chosen | How::None) && theme::mini(ui, "⟲", t("Let the game find it by itself", "Deixar o jogo achar sozinho"), 28.0, Some(c.yellow)).clicked() {
+        if matches!(l.how, How::Chosen | How::None) && theme::mini(ui, "⟲", t("Let the game find it by itself", "Deixar o jogo achar sozinho"), 28.0, Some(c.edited)).clicked() {
             asked = Some(Given::Found);
         }
     }
@@ -208,9 +208,10 @@ fn line(app: &App, ui: &mut Ui, of: Option<&Country>, every: &[&Link], l: &Link,
             How::Name => (t("same name", "mesmo nome"), c.grey),
             How::Made => (t("a league more, of this database", "uma liga a mais, desta base"), c.green),
             How::Place => (t("recognised by its place", "reconhecida pelo lugar"), c.green),
-            How::Chosen => (g("chosen by you", "escolhida por você", "escolhido por você"), c.yellow),
-            How::None => (g("none, chosen by you: the game goes without it", "nenhuma, escolha sua: o jogo segue sem ela", "nenhum, escolha sua: o jogo segue sem ele"), c.yellow),
-            How::NotFound if l.lost() => (g("not found: the game goes without it", "não achada: o jogo segue sem ela", "não achado: o jogo segue sem ele"), c.red),
+            How::Chosen => (g("chosen by you", "escolhida por você", "escolhido por você"), c.edited),
+            How::None => (g("none, chosen by you: the game goes without it", "nenhuma, escolha sua: o jogo segue sem ela", "nenhum, escolha sua: o jogo segue sem ele"), c.edited),
+            How::NotFound if l.key.as_ref().is_some_and(|k| app.project.is_off(k) || app.project.off().contains(k)) => (t("off, and this database does not have it", "desligada, e esta base não a tem"), c.grey),
+            How::NotFound if l.lost() => (g("this database does not have it: the game goes without it", "não existe nesta base: o jogo segue sem ela", "não existe nesta base: o jogo segue sem ele"), c.red),
             How::NotFound => (t("this database does not have it, and it is not missed", "esta base não tem, e não faz falta"), c.grey),
         };
         let mut text = egui::text::LayoutJob::default();

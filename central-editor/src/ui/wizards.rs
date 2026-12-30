@@ -33,7 +33,7 @@ fn buttons(ui: &mut Ui, make: &str, missing: Option<&str>, lang: Lang) -> (bool,
         let made = theme::primary(ui, make, missing.is_none()).clicked();
         let gave_up = ui.button(pick(lang, "Cancel", "Cancelar")).clicked();
         if let Some(m) = missing {
-            ui.label(RichText::new(m).size(13.5).color(colors(ui).yellow));
+            ui.label(small(ui, m).size(13.5));
         }
         (made, gave_up)
     }).inner
@@ -53,6 +53,8 @@ pub struct CompetitionPage {
     above: Option<String>,
     /// How many clubs go up and down between the two.
     exchanged: i64,
+    /// What would hold the save if it was made as it is, and the files that was looked for in.
+    held: Option<(String, Vec<String>)>,
 }
 
 impl CompetitionPage {
@@ -84,7 +86,7 @@ impl CompetitionPage {
         CompetitionPage {
             n: NewCompetition { from, nation, confederation, comp, name: String::new(), short: String::new(), abbreviation: String::new(), reputation: 10 },
             new: comp.is_none(),
-            of: None, rules: None, above: None, exchanged: 2,
+            of: None, rules: None, above: None, exchanged: 2, held: None,
         }
     }
 }
@@ -235,6 +237,28 @@ pub fn competition(app: &mut App, ui: &mut Ui) {
         };
         if let Ok(files) = &result {
             ui.label(small(ui, format!("{} central\\{}", t("It will be saved in", "Vai ser gravada em"), p.path_of(&files[0].0))));
+            // looked at once the choices stop changing
+            let now: String = files.iter().map(|f| f.1.text()).collect();
+            if w.held.as_ref().is_none_or(|h| h.0 != now) {
+                if ui.input(|i| i.pointer.any_down()) {
+                    ui.ctx().request_repaint();
+                } else {
+                    let mut with = p.clone();
+                    with.change(files.iter().map(|(k, f)| (k.clone(), Some(f.clone()))).collect(), None, "");
+                    let old: Vec<_> = app.findings.iter().map(|f| (&f.file, &f.path)).collect();
+                    let new = with.findings(lang).into_iter().filter(|f| with.blocks(f) && !old.contains(&(&f.file, &f.path)));
+                    w.held = Some((now, new.map(|f| format!("{}: {}", with.name(&f.file), f.message)).collect()));
+                }
+            }
+            if let Some((_, held)) = w.held.as_ref().filter(|h| !h.1.is_empty()) {
+                ui.label(RichText::new(t("As it is, these have to be put right before you save:", "Do jeito que está, isto precisa ser acertado antes de gravar:")).size(13.0).color(colors(ui).red));
+                for text in held.iter().take(4) {
+                    ui.label(RichText::new(format!("⚠ {text}")).size(13.0).color(colors(ui).red));
+                }
+                if held.len() > 4 {
+                    ui.label(small(ui, format!("{} {}", t("and more:", "e mais:"), held.len() - 4)));
+                }
+            }
         }
         ui.add_space(4.0);
         let (create, cancel) = buttons(ui, t("Make the competition", "Criar a competição"), result.as_ref().err().map(String::as_str), lang);
@@ -278,6 +302,10 @@ pub fn import(app: &mut App, ui: &mut Ui) {
                 ui.label(&w.name);
             }
         });
+        if let Some(why) = &app.not_read {
+            ui.add_space(6.0);
+            ui.label(RichText::new(format!("⚠ {}: {why}", t("This file could not be read", "Não deu para ler este arquivo"))).size(13.5).color(colors(ui).red));
+        }
         let Some(w) = &mut w else { return };
         let i = &mut w.import;
         if !i.label.is_empty() {
@@ -304,6 +332,7 @@ pub fn import(app: &mut App, ui: &mut Ui) {
                         None => (t("new", "novo"), Status::New),
                         Some(e) if e.now.as_ref() == Some(file) => (t("the same", "igual"), Status::Original),
                         Some(e) if e.status() == Status::Original => (t("changes the original", "muda o original"), Status::Edited),
+                        Some(e) if e.status() == Status::Packed && !added.contains(key) => (t("changes the pack's", "muda o do pacote"), Status::Edited),
                         Some(_) if added.contains(key) => (t("adds to yours", "soma ao que há"), Status::Edited),
                         Some(_) => (t("takes its place", "troca o que há"), Status::Edited),
                     };
@@ -405,10 +434,10 @@ pub struct PackPage {
 }
 
 impl PackPage {
-    /// With what is not the original's.
+    /// With what the player changed, made or turned off; what is of a pack goes with that one.
     pub fn start(app: &App) -> PackPage {
         let p = &app.project;
-        let mine = |k: &&String| p.entry(k).is_some_and(|e| e.status() != Status::Original) || p.off().contains(*k);
+        let mine = |k: &&String| p.entry(k).is_some_and(|e| e.is_mine()) || p.turned_off(k);
         PackPage { label: String::new(), era: String::new(), keys: p.files().map(|x| x.0).filter(mine).cloned().collect() }
     }
 }
@@ -430,6 +459,10 @@ pub fn pack(app: &mut App, ui: &mut Ui) {
         ui.horizontal(|ui| {
             ui.label(theme::title(t("What goes in it", "O que vai nele"), 17.0));
             ui.label(small(ui, counted(w.keys.len() as i64, t("file", "arquivo"), t("files", "arquivos"))));
+            let packed: Vec<&String> = app.project.files().map(|f| f.0).filter(|k| app.project.in_a_pack(k) && !w.keys.contains(*k)).collect();
+            if !packed.is_empty() && ui.button(format!("{} ({})", t("The ones of the pack too", "Também os do pacote"), packed.len())).clicked() {
+                w.keys.extend(packed.into_iter().cloned());
+            }
         });
         ui.add_space(4.0);
         for b in app.tree.iter() {

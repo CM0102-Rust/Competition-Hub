@@ -5,8 +5,8 @@
  "id": "tur",
  "label": "Turquia",
  "about": {
-  "pt": "As quatro divisões profissionais da Turquia, a Copa e a Supercopa. A temporada vai do começo de agosto ao fim de maio, com uma pausa em janeiro. Há duas janelas de transferência, de 1º de julho a 1º de setembro e todo o mês de janeiro, e os empréstimos só acontecem com elas abertas. Um clube da Süper Lig tem no máximo catorze estrangeiros. Na 1. Lig são oito, seis deles relacionados por jogo, e nas divisões de baixo, nenhum.",
-  "en": "The four professional divisions of Turkey, the Cup and the Super Cup. The season goes from the beginning of August to the end of May, with a break in January. There are two transfer windows, from the 1st of July to the 1st of September and the whole of January, and loans are made only while they are open. A club of the Süper Lig has at most fourteen foreigners. In the 1. Lig there are eight, six of them named for a match, and in the divisions below, none.",
+  "pt": "As quatro divisões profissionais da Turquia, a Copa e a Supercopa. A temporada vai do começo de agosto ao fim de maio, com uma pausa em janeiro. Há duas janelas de transferência, de 22 de junho a 4 de setembro e de 1º de janeiro a 5 de fevereiro, e os empréstimos só acontecem com elas abertas. Um clube da Süper Lig tem no máximo catorze estrangeiros. Na 1. Lig são oito, e nas divisões de baixo, nenhum.",
+  "en": "The four professional divisions of Turkey, the Cup and the Super Cup. The season goes from the beginning of August to the end of May, with a break in January. There are two transfer windows, from the 22nd of June to the 4th of September and from the 1st of January to the 5th of February, and loans are made only while they are open. A club of the Süper Lig has at most fourteen foreigners. In the 1. Lig there are eight, and in the divisions below, none.",
   "regulation": "2026/27",
   "not_as_real": [
    {
@@ -43,8 +43,8 @@
  },
  "transfers": {
   "windows": [
-   {"open": "01/07", "open_moves_to": null, "close": "01/09", "close_moves_to": null},
-   {"open": "01/01", "open_moves_to": null, "close": "01/02", "close_moves_to": null}
+   {"open": "22/06", "close": "04/09", "open_moves_to": null, "close_moves_to": null},
+   {"open": "01/01", "close": "05/02", "open_moves_to": null, "close_moves_to": null}
   ],
   "loans": {"mode": "window_only", "refusal": 9},
   "loan_end": "any_time",
@@ -56,7 +56,7 @@
  "squad": {
   "foreigners_squad": 14,
   "non_eu_squad": null,
-  "foreigners_named": {"tur_first": 14, "tur_cup": 14, "tur_second": 6, "tur_second_b": 0, "tur_3_lig": 0, "default": 14},
+  "foreigners_named": {"tur_second": 8, "tur_second_b": 0, "tur_3_lig": 0, "default": 14, "tur_first": 14, "tur_cup": 14},
   "non_eu_named": null,
   "foreigners_outside_top": {"tur_second": 8, "default": 0},
   "age_rule": {"reserves": {"age": 21, "over": 0, "read_by_engine": true}},

@@ -562,6 +562,15 @@ pub fn sizes_for(sizes: &[usize], clubs: usize) -> Option<Vec<usize>> {
     Some(out)
 }
 
+/// The sizes of the parallel tables of a league for the clubs there are: with fewer than they hold, the shortage is shared by all of them while
+/// each has five clubs or more; with fewer still only the first ones are held, as many as the clubs fill, and the others have nobody (0).
+pub fn shared(sizes: &[usize], clubs: usize) -> Vec<usize> {
+    let held = if clubs / sizes.len().max(1) >= 5 { sizes.len() } else { (1..=sizes.len()).find(|k| sizes[..*k].iter().sum::<usize>() >= clubs).unwrap_or(sizes.len()) };
+    let mut out = sizes_for(&sizes[..held], clubs).unwrap_or_else(|| sizes[..held].to_vec());
+    out.resize(sizes.len(), 0);
+    out
+}
+
 /// Whether the condition of a source holds (`if`), in a competition of `nation`: the lower divisions of the nation are in the career,
 /// another source finds a club, or the career plays a competition; with `not`, that it is not so.
 pub fn holds(s: &Json, world: &dyn World, nation: Option<u32>, notes: &mut Vec<String>) -> bool {
@@ -989,6 +998,17 @@ pub fn bracket_to(winners: usize, clubs: usize, late: &[usize], rounds: usize) -
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn a_shortage_is_shared_by_the_parallel_tables() {
+        use super::shared;
+        assert_eq!(shared(&[16, 16], 16), [8, 8]); // Morocco's third division
+        assert_eq!(shared(&[14, 14, 14], 18), [6, 6, 6]); // Haiti's first
+        assert_eq!(shared(&[12; 8], 32), [11, 11, 10, 0, 0, 0, 0, 0]); // Romania's third
+        assert_eq!(shared(&[15, 15, 15], 31), [11, 10, 10]); // and no table of one club, as Slovakia's third had
+        assert_eq!(shared(&[10, 10], 20), [10, 10]);
+        assert_eq!(shared(&[10, 10], 3), [3, 0]);
+    }
+
     use super::*;
     use crate::library::LIBRARY;
     use std::cell::RefCell;

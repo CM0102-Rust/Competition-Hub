@@ -39,7 +39,7 @@
  "engine": "data",
  "identity": {
   "db": "Brazilian Sergipe State Championship",
-  "db_aliases": ["Campeonato Sergipano", "Campeonato Sergipano Série A1"],
+  "db_aliases": ["Campeonato Sergipano", "Campeonato Sergipano Série A1", "Brazilian Campeonato Sergipano"],
   "nation": "bra",
   "roles": ["nation.state_league"]
  },

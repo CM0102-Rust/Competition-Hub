@@ -23,7 +23,7 @@
   ]
  },
  "engine": "data",
- "identity": {"db": "Copa Alagoas", "db_aliases": ["Copa Alagoas de Futebol", "Alagoas State Cup"], "nation": "bra", "roles": []},
+ "identity": {"db": "Copa Alagoas", "db_aliases": ["Copa Alagoas de Futebol", "Alagoas State Cup", "Brazilian Copa Alagoas"], "nation": "bra", "roles": []},
  "class": {"type": "group_cup", "modes": {}},
  "optional": true,
  "needs": ["bra_al_alagoano"],

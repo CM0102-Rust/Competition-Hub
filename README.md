@@ -17,7 +17,7 @@ This is not only an editor. It is **two programs that work together**:
 
 **The files only work in this game.** In the original `cm0102.exe`, patched or not, the competitions are inside the code and nothing reads the files: whatever you edit will not show there. You can play without ever opening the editor, but you cannot use the editor without this game.
 
-Every release brings the two together, and may fix either one. Always update both.
+Every release brings the two together, and may fix either one. Always update all three programs and the `catalogo` folder together.
 
 ![The competition editor](docs/images/editor/04-catalogue-competition.png)
 

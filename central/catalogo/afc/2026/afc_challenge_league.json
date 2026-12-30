@@ -18,8 +18,8 @@
     "en": "The venue of each group is the home ground of the club in the first pot; in reality the AFC picks one of the four."
    },
    {
-    "pt": "As vagas de cada país, os confrontos da preliminar e os potes são os de 2026/27 e não mudam com o ranking da AFC; o clube é o de maior reputação ainda sem copa.",
-    "en": "Each country's places, the preliminary ties and the pots are those of 2026/27 and do not change with the AFC ranking; the club is the one with the highest reputation that has no cup place yet."
+    "pt": "As vagas de cada país, os confrontos da preliminar e os potes são os de 2026/27 e não mudam com o ranking da AFC; o clube é o mais bem colocado da liga ainda sem copa ou, se a carreira não a joga, o de maior reputação.",
+    "en": "The places of each country, the preliminary ties and the pots are those of 2026/27 and do not change with the AFC ranking; the club is the best placed of the league without a cup yet or, when the career does not play it, the one of highest reputation."
    },
    {
     "pt": "Quatro jogos da preliminar foram em outros dias, de 12 de agosto a 15 de setembro; aqui os nove são em 11 de agosto.",
@@ -206,10 +206,13 @@
   }
  ],
  "entrants": [
-  {"from": {"nation": "Lebanon"}, "order": "reputation", "count": 2, "round": 2},
-  {"from": {"nation": "Turkmenistan"}, "order": "reputation", "count": 1, "round": 2},
+  {"from": {"db": "Lebanese Premier League"}, "last_season": true, "order": "position", "round": 2, "max_per_nation": 2},
+  {"from": {"nation": "Lebanon"}, "order": "reputation", "round": 2, "max_per_nation": 2},
+  {"from": {"db": "Turkmenistan Higher League"}, "last_season": true, "order": "position", "round": 2, "max_per_nation": 1},
+  {"from": {"nation": "Turkmenistan"}, "order": "reputation", "round": 2, "max_per_nation": 1},
   {"from": {"nation": "Tajikistan"}, "order": "reputation", "count": 1, "round": 2},
-  {"from": {"nation": "Kuwait"}, "order": "reputation", "count": 1, "round": 2},
+  {"from": {"db": "Kuwait Premier League"}, "last_season": true, "order": "position", "round": 2, "max_per_nation": 1},
+  {"from": {"nation": "Kuwait"}, "order": "reputation", "round": 2, "max_per_nation": 1},
   {
    "from": {
     "nation": [
@@ -221,8 +224,16 @@
    "fill_to": 5,
    "round": 2
   },
-  {"from": {"nation": "Indonesia"}, "order": "reputation", "count": 1, "round": 2},
-  {"from": {"nation": "The Philippines"}, "order": "reputation", "count": 1, "round": 2},
+  {
+   "from": {"db": "Indonesian Premier Division", "db_aliases": ["Indonesian First Division", "Indonesian Super League"]},
+   "last_season": true,
+   "order": "position",
+   "round": 2,
+   "max_per_nation": 1
+  },
+  {"from": {"nation": "Indonesia"}, "order": "reputation", "round": 2, "max_per_nation": 1},
+  {"from": {"db": "Philippine First Division"}, "last_season": true, "order": "position", "round": 2, "max_per_nation": 1},
+  {"from": {"nation": "The Philippines"}, "order": "reputation", "round": 2, "max_per_nation": 1},
   {"from": {"nation": "Myanmar"}, "order": "reputation", "count": 1, "round": 2},
   {
    "from": {
@@ -230,7 +241,8 @@
    },
    "order": "reputation",
    "fill_to": 8,
-   "round": 2
+   "round": 2,
+   "exclude": {"clubs": ["Brunei DPMM FC II"]}
   },
   {"from": {"nation": "Kyrgyzstan"}, "order": "reputation", "count": 1, "class": 1},
   {"from": {"nation": "Syria"}, "order": "reputation", "count": 1, "class": 0},
@@ -238,9 +250,11 @@
   {"from": {"nation": "Kyrgyzstan"}, "order": "reputation", "count": 1, "class": 0},
   {"from": {"nation": "Syria"}, "order": "reputation", "count": 1, "class": 1},
   {"from": {"nation": "Bangladesh"}, "order": "reputation", "count": 1, "class": 0},
-  {"from": {"nation": "Bhutan"}, "order": "reputation", "count": 1, "class": 1},
+  {"from": {"db": "Bhutan Premier League"}, "last_season": true, "order": "position", "class": 1, "max_per_nation": 1},
+  {"from": {"nation": "Bhutan"}, "order": "reputation", "class": 1, "max_per_nation": 1},
   {"from": {"nation": "Afghanistan"}, "order": "reputation", "count": 1, "class": 0},
-  {"from": {"nation": "Maldives"}, "order": "reputation", "count": 1, "class": 1},
+  {"from": {"db": "Maldives Premier League"}, "last_season": true, "order": "position", "class": 1, "max_per_nation": 1},
+  {"from": {"nation": "Maldives"}, "order": "reputation", "class": 1, "max_per_nation": 1},
   {"from": {"nation": "Tajikistan"}, "order": "reputation", "count": 1, "class": 0},
   {
    "from": {
@@ -257,16 +271,27 @@
   {"from": {"nation": "Mongolia"}, "order": "reputation", "count": 1, "class": 1},
   {"from": {"nation": "Chinese Taipei"}, "order": "reputation", "count": 1, "class": 0},
   {"from": {"nation": "Myanmar"}, "order": "reputation", "count": 1, "class": 1},
-  {"from": {"nation": "Laos"}, "order": "reputation", "count": 1, "class": 0},
-  {"from": {"nation": "Brunei Darussalam"}, "order": "reputation", "count": 1, "class": 1},
+  {"from": {"db": "Lao First Division", "db_aliases": ["Lao League 1"]}, "last_season": true, "order": "position", "class": 0, "max_per_nation": 1},
+  {"from": {"nation": "Laos"}, "order": "reputation", "class": 0, "max_per_nation": 1},
+  {"from": {"db": "Brunei First Division", "db_aliases": ["Brunei Super League"]}, "last_season": true, "order": "position", "class": 1, "max_per_nation": 1},
+  {"from": {"nation": "Brunei Darussalam"}, "order": "reputation", "class": 1, "max_per_nation": 1, "exclude": {"clubs": ["Brunei DPMM FC II"]}},
   {"from": {"nation": ["Timor-Leste", "East Timor"]}, "order": "reputation", "count": 1, "class": 0},
-  {"if": {"not": {"from": {"nation": ["Timor-Leste", "East Timor"]}}}, "from": {"nation": "Macau"}, "order": "reputation", "count": 1, "class": 0},
+  {
+   "from": {"db": "Macau First Division"},
+   "last_season": true,
+   "order": "position",
+   "if": {"not": {"from": {"nation": ["Timor-Leste", "East Timor"]}}},
+   "class": 0,
+   "max_per_nation": 1
+  },
+  {"if": {"not": {"from": {"nation": ["Timor-Leste", "East Timor"]}}}, "from": {"nation": "Macau"}, "order": "reputation", "class": 0, "max_per_nation": 1},
   {
    "from": {
     "nation": ["Macau", "Guam", "North Korea", "Laos", "Cambodia", "Myanmar", "Brunei Darussalam", "Mongolia", "Chinese Taipei", "Indonesia", "The Philippines"]
    },
    "order": "reputation",
-   "fill_to": 26
+   "fill_to": 26,
+   "exclude": {"clubs": ["Brunei DPMM FC II"]}
   }
  ],
  "variants": [],

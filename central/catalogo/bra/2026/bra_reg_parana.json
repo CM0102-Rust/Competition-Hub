@@ -31,7 +31,7 @@
  "engine": "data",
  "identity": {
   "db": "Brazilian Paraná State Championship",
-  "db_aliases": ["Campeonato Paranaense", "Paranaense", "Campeonato Paranaense Primeira Divisão"],
+  "db_aliases": ["Campeonato Paranaense", "Paranaense", "Campeonato Paranaense Primeira Divisão", "Brazilian Campeonato Paranaense"],
   "nation": "bra",
   "roles": ["nation.state_league"]
  },

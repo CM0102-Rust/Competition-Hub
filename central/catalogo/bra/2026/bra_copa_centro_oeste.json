@@ -28,7 +28,7 @@
   ]
  },
  "engine": "data",
- "identity": {"db": "Copa Centro-Oeste", "db_aliases": ["Central-West Cup"], "nation": "bra", "roles": []},
+ "identity": {"db": "Copa Centro-Oeste", "db_aliases": ["Central-West Cup", "Brazilian Campeonato Central"], "nation": "bra", "roles": []},
  "class": {"type": "group_cup", "modes": {}},
  "optional": true,
  "constructor": {"year": "start_plus4_weeks", "discipline": "own", "importance": 15, "stages": 3},

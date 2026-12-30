@@ -27,7 +27,7 @@
  "engine": "data",
  "identity": {
   "db": "Brazilian Piauí Série B",
-  "db_aliases": ["Campeonato Piauiense Série B", "Campeonato Piauiense Segunda Divisão"],
+  "db_aliases": ["Campeonato Piauiense Série B", "Campeonato Piauiense Segunda Divisão", "Brazilian Campeonato Piauiense Série B"],
   "nation": "bra",
   "roles": ["nation.state_league"]
  },

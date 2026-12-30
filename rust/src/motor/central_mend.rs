@@ -47,7 +47,7 @@ pub(crate) unsafe fn best_of(play: &Play) -> Vec<u32> {
         Some(nation) => world.club(*k as usize).nation == nation && (states.is_empty() || states.contains(&world.club(*k as usize).section)),
         None => confederation.is_some_and(|c| world.in_confederation(*k as usize, c)),
     };
-    let goes = |k: &u32| if youth { known.youth(*k).is_some() } else { !world.b_team(*k as usize) && !known.made(*k) };
+    let goes = |k: &u32| if youth { known.youth(*k).is_some() } else { !world.b_team(*k as usize) && !known.made(*k) && !is_all_star_team(club_at(*k as i32)) };
     let mut out: Vec<u32> = world.rows().filter(|k| here(&(*k as u32)) && goes(&(*k as u32))).map(|x| x as u32).collect();
     out.sort_by_key(|k| Reverse(club_at(*k as i32).reputation()));
     out.into_iter().map(|k| if youth { known.youth(k).unwrap_or(k) } else { k }).map(|k| club_at(k as i32).addr()).collect()

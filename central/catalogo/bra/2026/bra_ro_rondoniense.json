@@ -36,7 +36,7 @@
  "engine": "data",
  "identity": {
   "db": "Brazilian Rondônia State Championship",
-  "db_aliases": ["Campeonato Rondoniense", "Campeonato Rondoniense Primeira Divisão"],
+  "db_aliases": ["Campeonato Rondoniense", "Campeonato Rondoniense Primeira Divisão", "Brazilian Campeonato Rondoniense"],
   "nation": "bra",
   "roles": ["nation.state_league"]
  },

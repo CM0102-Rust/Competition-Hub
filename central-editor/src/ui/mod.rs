@@ -24,6 +24,7 @@ use crate::hub::lang::{pick, Lang};
 use crate::hub::schema;
 use crate::hub::validate::{Finding, Level};
 use crate::model::bracket::{bracket, counted};
+use crate::model::catalogue::Older;
 use crate::model::country::first_season;
 use crate::model::dates::by_stages;
 use crate::model::exchange;
@@ -109,10 +110,14 @@ pub struct App {
     /// What the catalogue has for the nations and the competitions without a file.
     ready: side::Ready,
     import: Option<wizards::ImportPage>,
+    /// Why the last file chosen to be imported was not read.
+    not_read: Option<String>,
     pack: Option<wizards::PackPage>,
     links: Option<links::LinksPage>,
     menus: menus::MenusPage,
     catalogue: catalogue::CataloguePage,
+    /// What came from the catalogue as it was before, by the name of its place, as of a revision of the project.
+    older: Option<((u64, Lang), Vec<(String, Older)>)>,
 }
 
 fn kind_of(key: &str) -> &'static str {
@@ -173,6 +178,8 @@ impl App {
             country: Default::default(),
             ready: Default::default(),
             import: None,
+            not_read: None,
+            older: None,
             pack: None,
             links: None,
             menus: Default::default(),
@@ -252,6 +259,7 @@ impl App {
         }
         (self.listed, self.checked, self.page) = (None, None, Page::Home);
         (self.competition, self.import, self.pack, self.links) = (None, None, None, None);
+        (self.not_read, self.older) = (None, None);
         (self.menus, self.catalogue, self.country, self.ready) = Default::default();
         self.lists = Lists::default();
         self.config.folder = self.project.folder.clone();
@@ -294,8 +302,9 @@ impl App {
     fn read_import(&mut self, path: &Path) {
         let name = path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
         match exchange::read(&self.project, path, self.lang) {
-            Ok(import) => self.import = Some(wizards::ImportPage { name, import }),
-            Err(e) => self.say(format!("{name}: {e}"), true),
+            Ok(import) => (self.import, self.not_read) = (Some(wizards::ImportPage { name, import }), None),
+            // the one read before is not what was chosen now
+            Err(e) => (self.import, self.not_read) = (None, Some(format!("{name}: {e}"))),
         }
     }
 
@@ -331,6 +340,10 @@ impl App {
     }
 
     fn walk(&mut self, back: bool) {
+        // the page of a new country has a copy of its own
+        if self.page == Page::NewNation {
+            return self.country.walk(back);
+        }
         let menus = laid_out(&self.project);
         let key = if back { self.project.undo() } else { self.project.redo() };
         if let Some(menu) = changed(&menus, &laid_out(&self.project)) {
@@ -396,7 +409,7 @@ impl App {
             self.side.focus = true;
         }
         // a text field has its own undo
-        if !ctx.wants_keyboard_input() || ctx.memory(|m| m.has_focus(Id::new(menus::TREE))) {
+        if !ctx.wants_keyboard_input() || ctx.memory(|m| [menus::TREE, side::LIST].iter().any(|list| m.has_focus(Id::new(*list)))) {
             if pressed(Modifiers::COMMAND | Modifiers::SHIFT, Key::Z) || pressed(Modifiers::COMMAND, Key::Y) {
                 self.walk(false);
             } else if pressed(Modifiers::COMMAND, Key::Z) {
@@ -428,8 +441,8 @@ impl App {
                 ui.spacing_mut().item_spacing.x = 2.0;
                 let line = colors(ui).line;
                 for (back, symbol, tip, can) in [
-                    (true, "⟲", t("Undo (Ctrl+Z)", "Desfazer (Ctrl+Z)"), self.project.can_undo()),
-                    (false, "⟳", t("Redo (Ctrl+Y)", "Refazer (Ctrl+Y)"), self.project.can_redo()),
+                    (true, "⟲", t("Undo (Ctrl+Z)", "Desfazer (Ctrl+Z)"), self.can_walk(true)),
+                    (false, "⟳", t("Redo (Ctrl+Y)", "Refazer (Ctrl+Y)"), self.can_walk(false)),
                 ] {
                     if theme::mini(ui, symbol, tip, 30.0, (!can).then_some(line)).clicked() && can {
                         self.walk(back);
@@ -458,7 +471,8 @@ impl App {
                 // the list of the ones turned off has no file of its own to count
                 let n = self.project.unsaved().len().max(!self.project.is_saved() as usize);
                 let text = if n > 0 { format!("{} ({n})", t("Save", "Gravar")) } else { t("Save", "Gravar").to_string() };
-                if theme::primary(ui, text, !self.project.is_saved()).on_hover_text("Ctrl+S").clicked() {
+                let saved = self.project.is_saved();
+                if theme::primary(ui, text, !saved).on_hover_text(if saved { t("Nothing to save", "Nada para gravar") } else { "Ctrl+S" }).clicked() {
                     self.save();
                 }
                 ui.add_space(6.0);
@@ -487,7 +501,10 @@ impl App {
         match page {
             Page::NewCompetition => self.competition = Some(wizards::CompetitionPage::start(self, from.as_deref(), None, None)),
             Page::Pack => self.pack = Some(wizards::PackPage::start(self)),
-            Page::NewNation => self.country = Default::default(),
+            // the one that was being made is still there
+            Page::NewNation => if !self.country.is_open(&self.project) {
+                self.country = Default::default();
+            },
             _ => {}
         }
         self.page = page;
@@ -498,11 +515,13 @@ impl App {
         let lang = self.lang;
         let t = |en, pt| pick(lang, en, pt);
         let holding = self.findings.iter().filter(|f| self.project.blocks(f)).count();
-        let errors = self.findings.iter().filter(|f| f.level == Level::Error).count();
-        let warnings = self.findings.len() - errors;
+        // a file that could not be read is out too, whatever is right with the others
+        let unread = self.project.unread.len();
+        let errors = self.findings.iter().filter(|f| f.level == Level::Error).count() + unread;
+        let warnings = self.findings.len() + unread - errors;
         ui.horizontal(|ui| {
             let c = colors(ui);
-            if self.findings.is_empty() {
+            if errors + warnings == 0 {
                 ui.label(RichText::new(format!("✔ {}", t("Nothing wrong with the edited and new files", "Nada errado nos arquivos editados e novos"))).size(13.5).color(c.green));
             } else {
                 let symbol = if self.findings_open { "▾" } else { "▸" };
@@ -511,13 +530,13 @@ impl App {
                 if errors > 0 {
                     let text = counted(errors as i64, t("error", "erro"), t("errors", "erros"));
                     let out: BTreeSet<&str> = self.findings.iter().filter(|f| f.level == Level::Error && !self.project.blocks(f)).map(|f| f.file.as_str()).collect();
-                    let files = counted(out.len() as i64, t("file", "arquivo"), t("files", "arquivos"));
+                    let files = counted((out.len() + unread) as i64, t("file", "arquivo"), t("files", "arquivos"));
                     let text = if holding > 0 { format!("{text}, {} {}", holding, if holding == 1 { t("holds the saving", "impede a gravação") } else { t("hold the saving", "impedem a gravação") }) } else { text };
-                    let text = if out.is_empty() { text } else { format!("{text}; {} {files} {}", t("the game leaves", "o jogo deixa"), t("out", "de fora")) };
+                    let text = if out.len() + unread == 0 { text } else { format!("{text}; {} {files} {}", t("the game leaves", "o jogo deixa"), t("out", "de fora")) };
                     texts.push(ui.add(egui::Label::new(RichText::new(text).size(13.5).color(c.red)).sense(egui::Sense::click())));
                 }
                 if warnings > 0 {
-                    texts.push(ui.add(egui::Label::new(RichText::new(counted(warnings as i64, t("warning", "aviso"), t("warnings", "avisos"))).size(13.5).color(c.yellow)).sense(egui::Sense::click())));
+                    texts.push(ui.add(egui::Label::new(RichText::new(format!("⚠ {}", counted(warnings as i64, t("warning", "aviso"), t("warnings", "avisos")))).size(13.5).color(c.yellow)).sense(egui::Sense::click())));
                 }
                 if head.clicked() || texts.iter().any(|r| r.clicked()) {
                     self.findings_open = !self.findings_open;
@@ -532,12 +551,23 @@ impl App {
         if let Some((text, true)) = self.said() {
             ui.label(RichText::new(text).size(13.5).color(colors(ui).red));
         }
-        if !self.findings_open || self.findings.is_empty() {
+        if !self.findings_open || errors + warnings == 0 {
             return;
         }
         let mut go = None;
-        egui::ScrollArea::vertical().id_salt("found").min_scrolled_height(190.0).max_height(190.0).auto_shrink([false, true]).show_rows(ui, 24.0, self.findings.len(), |ui, rows| {
-            for f in &self.findings[rows] {
+        egui::ScrollArea::vertical().id_salt("found").min_scrolled_height(190.0).max_height(190.0).auto_shrink([false, true]).show_rows(ui, 24.0, errors + warnings, |ui, rows| {
+            for i in rows {
+                let Some(f) = i.checked_sub(unread).map(|i| &self.findings[i]) else {
+                    let (name, why) = &self.project.unread[i];
+                    ui.horizontal(|ui| {
+                        let c = colors(ui);
+                        ui.set_height(24.0);
+                        ui.label(RichText::new("⚠").color(c.red));
+                        ui.label(RichText::new(name).size(13.5).color(c.text));
+                        ui.add(egui::Label::new(RichText::new(&why[lang as usize]).size(13.5).color(c.text)).truncate());
+                    });
+                    continue;
+                };
                 let r = ui.scope_builder(egui::UiBuilder::new().sense(egui::Sense::click()), |ui| {
                     ui.set_width(ui.available_width());
                     ui.horizontal(|ui| {
@@ -546,10 +576,15 @@ impl App {
                         ui.label(RichText::new("⚠").color(if f.level == Level::Error { c.red } else { c.yellow }));
                         ui.label(RichText::new(self.project.name(&f.file)).size(13.5).color(c.text));
                         let place = self.project.file(&f.file).map(|file| schema::place(file, &f.path, lang)).unwrap_or_default();
-                        ui.add(egui::Label::new(small(ui, place)).truncate());
-                        ui.add(egui::Label::new(RichText::new(&f.message).size(13.5).color(c.text)).truncate());
+                        // some messages begin with the place
+                        let message = f.message.strip_prefix(&place).and_then(|m| m.strip_prefix(": ")).filter(|_| !place.is_empty()).unwrap_or(&f.message);
+                        ui.add(egui::Label::new(small(ui, place.as_str())).truncate());
+                        ui.add(egui::Label::new(RichText::new(message).size(13.5).color(c.text)).truncate());
                     });
                 }).response.on_hover_cursor(egui::CursorIcon::PointingHand);
+                if r.has_focus() {
+                    ui.painter().rect_stroke(r.rect, 6.0, egui::Stroke::new(1.2_f32, colors(ui).green), egui::StrokeKind::Inside);
+                }
                 if r.clicked() {
                     go = Some((f.file.clone(), f.path.clone()));
                 }
@@ -589,6 +624,8 @@ impl App {
                     Some(home::Asked::Folder) => _ = self.ask_folder(),
                     Some(home::Asked::Page(p)) => self.start(p),
                     Some(home::Asked::File(k)) => self.open_file(&k),
+                    Some(home::Asked::Mine) => self.side.show_mine(),
+                    Some(home::Asked::Renew(i)) => self.renew(i),
                     None => {}
                 },
             }
@@ -614,7 +651,7 @@ impl App {
             goto: self.goto.as_ref().map(|g| (g.path.as_str(), g.scroll > 0)),
             place: Default::default(),
             year: self.year,
-            edits: Vec::new(), resets: Vec::new(), files: Vec::new(), open: None, show: None, message: None,
+            edits: Vec::new(), resets: Vec::new(), files: Vec::new(), open: None, show: None, message: None, folder: false,
         };
         let (mut act, mut to, mut year) = (None, tab, self.year);
 
@@ -631,6 +668,7 @@ impl App {
                 Status::Original => t("original", "original"),
                 Status::Edited => t("edited", "editado"),
                 Status::New => t("new", "novo"),
+                Status::Packed => t("from a pack", "do pacote"),
             };
             let color = side::color_of(ui, status);
             theme::pill(ui, text, color);
@@ -659,7 +697,7 @@ impl App {
                 let worst = form.findings.iter().filter(|f| pages::tab_of(kind, &f.path) == x.id).map(|f| f.level).min_by_key(|l| *l != Level::Error);
                 // (the lines of the table are of the page beside)
                 let of_the_table = |v: &Json| table::without(v);
-                let changed = entry.original.is_some() && x.members.iter().map(|m| (form.at(m), *m == "table")).any(|(at, table)| at.changed() && (!table || at.o.map(of_the_table) != Some(of_the_table(at.v))));
+                let changed = entry.base().is_some() && x.members.iter().map(|m| (form.at(m), *m == "table")).any(|(at, table)| at.changed() && (!table || at.o.map(of_the_table) != Some(of_the_table(at.v))));
                 let empty = match x.id {
                     "identity" => false,
                     "calendar" if by_stages(file) => false,
@@ -680,7 +718,7 @@ impl App {
                 }
                 add(pick(lang, x.name.0, x.name.1), color);
                 if changed {
-                    add(" ●", c.yellow);
+                    add(" ●", if on { color } else { c.edited });
                 }
                 if ui.add(egui::Button::new(text).fill(if on { c.chosen } else { c.button }).min_size(Vec2::new(0.0, 30.0))).clicked() {
                     to = x.id;
@@ -703,7 +741,7 @@ impl App {
         });
 
         // what was asked, in the order it can be done
-        let Form { edits, resets, files, open, show, message, .. } = form;
+        let Form { edits, resets, files, open, show, message, folder, .. } = form;
         self.set_year(year);
         if to != tab {
             self.page = Page::File(key.to_string(), to);
@@ -747,6 +785,10 @@ impl App {
             }
             None => {}
         }
+        if folder {
+            self.ask_folder();
+            return;
+        }
         if let Some(path) = show {
             self.go(key, &path);
         }
@@ -755,8 +797,23 @@ impl App {
         }
     }
 
+    fn can_walk(&self, back: bool) -> bool {
+        match (self.page == Page::NewNation, back) {
+            (true, _) => self.country.can_walk(back),
+            (_, true) => self.project.can_undo(),
+            _ => self.project.can_redo(),
+        }
+    }
+
     /// The question about the changes that are not saved.
     fn question(&mut self, ctx: &egui::Context) {
+        // a new country that is not in the game yet is shown once before the window closes
+        if ctx.input(|i| i.viewport().close_requested()) && !self.closing && self.capture.is_none() && self.country.left_behind(&self.project) {
+            ctx.send_viewport_cmd(ViewportCommand::CancelClose);
+            self.page = Page::NewNation;
+            self.say(self.t("This country is not in your game yet: use it, or close again to leave it", "Este país ainda não está no seu jogo: use-o, ou feche de novo para deixá-lo").to_string(), true);
+            return;
+        }
         if ctx.input(|i| i.viewport().close_requested()) && !self.closing && self.capture.is_none() && !self.project.is_saved() {
             ctx.send_viewport_cmd(ViewportCommand::CancelClose);
             self.waiting = Some(Waiting::Close);
@@ -801,6 +858,32 @@ impl App {
         }
     }
 
+    /// Brings what came from an older catalogue up to date.
+    fn renew(&mut self, at: usize) {
+        let older = self.older.take().and_then(|(_, mut all)| (at < all.len()).then(|| all.swap_remove(at).1));
+        let Some((older, c)) = older.zip(self.catalogue.list_mut()) else { return };
+        match c.renew(&mut self.project, &older, self.lang) {
+            Ok(n) => self.say(format!("{}: {}. {}", self.t("Brought up to date", "Atualizado"), counted(n as i64, self.t("file", "arquivo"), self.t("files", "arquivos")), self.t("Save to play; undo takes it back", "Grave para jogar; desfazer volta atrás")), false),
+            Err(e) => self.say(e, true),
+        }
+    }
+
+    /// The names of the countries in the two languages, and what is of an older catalogue, once there is one.
+    fn learn(&mut self) {
+        let of = (self.project.revision, self.lang);
+        let Some(c) = self.catalogue.list_mut() else { return };
+        if self.project.nations.is_empty() {
+            self.project.nations = c.nation_names();
+            if !self.project.nations.is_empty() {
+                self.listed = None;
+            }
+        }
+        if self.page == Page::Home && self.older.as_ref().is_none_or(|o| o.0 != of) {
+            let all = c.older(&self.project).into_iter().map(|o| (c.places[c.sets[o.set].place].name[self.lang as usize].clone(), o)).collect();
+            self.older = Some((of, all));
+        }
+    }
+
     /// The page a capture asks for.
     fn capture_page(&mut self, page: &str) {
         self.goto = None;
@@ -809,6 +892,7 @@ impl App {
             // (with a search in the list at the left: "home=mexico")
             _ if page.starts_with("home=") => {
                 self.page = Page::Home;
+                self.refresh();
                 let title = self.side.look_for(&page["home=".len()..], &self.tree);
                 self.side.focus = title;
             }
@@ -893,7 +977,13 @@ impl eframe::App for App {
             catalogue.look(self);
             self.ready.look(&self.project, catalogue.list_mut(), &self.side, &self.tree, self.lang);
             self.catalogue = catalogue;
-            match self.side.show(ui, &self.tree, now.as_deref(), &self.page, &self.ready, self.lang) {
+            self.learn();
+            let out: BTreeSet<String> = self.findings.iter().map(|f| &f.file).filter(|k| self.left_out(k)).cloned().collect();
+            match self.side.show(ui, &self.tree, now.as_deref(), &self.page, &self.ready, &out, self.lang) {
+                Some(side::Asked::Find(text)) => {
+                    self.catalogue.go_to_search(&text);
+                    self.page = Page::Catalogue;
+                }
                 Some(side::Asked::Open(k)) => self.open_file(&k),
                 Some(side::Asked::Page(page)) => self.page = page,
                 Some(side::Asked::Turn(k, on)) => self.project.turn(&k, on),
@@ -943,6 +1033,80 @@ mod tests {
             });
         });
         (over, out.shapes)
+    }
+
+    /// The colour of the warnings is only of the warnings: each place that uses it has their sign.
+    #[test]
+    fn yellow_is_a_warning() {
+        let mut others = Vec::new();
+        for at in std::fs::read_dir("src/ui").unwrap().flatten().map(|e| e.path()).filter(|p| !p.ends_with("theme.rs")) {
+            let text = std::fs::read_to_string(&at).unwrap();
+            others.extend(text.lines().filter(|l| l.contains(concat!(".", "yellow")) && !l.contains('⚠')).map(|l| format!("{}: {}", at.display(), l.trim())));
+        }
+        assert!(others.is_empty(), "{others:#?}");
+    }
+
+    /// With only a pack in the folder nothing is of the player's: not in the list, nor in the page of a new pack; and an import that
+    /// cannot be read leaves no other one in its place.
+    #[test]
+    fn a_folder_with_only_a_pack() {
+        let folder = Folder::new("ui_pack");
+        with_database(&folder);
+        std::fs::create_dir_all(folder.0.join("central")).unwrap();
+        std::fs::write(folder.0.join("central/pack.json"), r#"{"format": "cm0102-central", "version": 2, "kind": "pack", "id": "p", "label": "Mine", "inactive": ["bra_reg_rio"],
+            "files": [{"format": "cm0102-central", "kind": "competition", "id": "eng_prm", "rules": {"bench": 9}}]}"#).unwrap();
+        let mut capture = Capture::default();
+        capture.folder = Some(folder.0.clone());
+        let mut app = App::new(&egui::Context::default(), Some(capture));
+        app.refresh();
+        let mine = |app: &App| app.tree.iter().flat_map(|b| b.rows.iter().map(|r| r.status).chain([b.status])).filter(|s| matches!(s, Some(Status::Edited | Status::New))).count();
+        assert_eq!((mine(&app), wizards::PackPage::start(&app).keys.len(), app.project.pack_of("eng_prm").as_deref()), (0, 0, Some("Mine")));
+        app.project.edit("eng_prm", &[crate::model::project::tests::set("rules.subs", 5i64)]);
+        app.refresh();
+        assert_eq!((mine(&app), wizards::PackPage::start(&app).keys.len()), (1, 1));
+        let (good, bad) = (folder.0.join("good.json"), folder.0.join("bad.json"));
+        std::fs::write(&good, r#"{"format": "cm0102-central", "version": 2, "kind": "competition", "id": "eng_prm", "rules": {"bench": 8}}"#).unwrap();
+        std::fs::write(&bad, "{").unwrap();
+        app.read_import(&good);
+        assert!(app.import.is_some());
+        app.read_import(&bad);
+        assert!(app.import.is_none() && app.not_read.as_ref().is_some_and(|e| e.starts_with("bad.json")));
+    }
+
+    /// The keys walk the list at the left: down from the search, a country opened and closed, a file opened.
+    #[test]
+    fn the_list_with_the_keys() {
+        let ctx = egui::Context::default();
+        let mut app = App::new(&ctx, Some(Capture::default()));
+        app.lang = Lang::En;
+        app.side.focus = true;
+        let asked = std::cell::RefCell::new(None);
+        let key = |app: &mut App, key: Option<Key>| {
+            let events = key.map(|key| egui::Event::Key { key, physical_key: None, pressed: true, repeat: false, modifiers: Modifiers::NONE }).into_iter().collect();
+            _ = ctx.run(egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, Vec2::new(340.0, 700.0))), events, ..Default::default() }, |ctx| {
+                app.refresh();
+                egui::CentralPanel::default().show(ctx, |ui| {
+                    let got = app.side.show(ui, &app.tree, None, &Page::Home, &app.ready, &BTreeSet::new(), Lang::En);
+                    if got.is_some() {
+                        *asked.borrow_mut() = got;
+                    }
+                });
+            });
+        };
+        key(&mut app, None);
+        key(&mut app, None);
+        // from the search to the first line, FIFA; open, its first competition, and that one asked for
+        for k in [Key::ArrowDown, Key::ArrowRight, Key::ArrowDown, Key::Enter] {
+            key(&mut app, Some(k));
+        }
+        let first = app.tree[0].rows[0].key.clone();
+        assert!(matches!(asked.take(), Some(side::Asked::Open(k)) if Some(&k) == first.as_ref()));
+        // left goes to the branch and closes it: the next line down is the next branch
+        for k in [Key::ArrowLeft, Key::ArrowLeft, Key::ArrowDown, Key::ArrowRight, Key::ArrowDown, Key::Enter] {
+            key(&mut app, Some(k));
+        }
+        let second = app.tree[1].rows[0].key.clone();
+        assert!(matches!(asked.take(), Some(side::Asked::Open(k)) if Some(&k) == second.as_ref()));
     }
 
     /// The season chosen is the one kept, and what is changed before a folder that has the same file is not saved at once.
@@ -1262,6 +1426,12 @@ mod tests {
                 }
                 if over > 0.5 {
                     wide.push(format!("{lang:?} {page:?}: {over}"));
+                }
+                // a name with only its three dots left says nothing
+                app.page = page.clone();
+                let dots = |s: &egui::epaint::ClippedShape| matches!(&s.shape, egui::Shape::Text(t) if t.galley.elided && t.galley.size().x < 24.0 && t.galley.text().chars().count() > 3);
+                if frame(&ctx, &mut app).1.iter().any(dots) {
+                    wide.push(format!("{lang:?} {page:?}: a name is only dots"));
                 }
             }
         }

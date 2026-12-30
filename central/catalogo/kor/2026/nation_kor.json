@@ -44,7 +44,7 @@
    {"open": "16/01", "open_moves_to": null, "close": "26/03", "close_moves_to": null},
    {"open": "09/07", "open_moves_to": null, "close": "19/08", "close_moves_to": null}
   ],
-  "loans": {"mode": "always"},
+  "loans": {"mode": "window_only"},
   "loan_end": "any_time",
   "loan_period": "season_end_month",
   "free_transfer": false,

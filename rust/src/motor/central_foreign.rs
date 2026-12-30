@@ -26,6 +26,11 @@ use std::sync::Mutex;
 static LOADING: AtomicBool = AtomicBool::new(false);
 /// Whether the save just asked for was not loaded for want of the files of its competitions (`refused`).
 static REFUSED: AtomicBool = AtomicBool::new(false);
+
+/// The save is not to be loaded, and the player was told why.
+pub(crate) fn refuse() {
+    REFUSED.store(true, Relaxed);
+}
 /// Whether a box of the game's was asked for since the last object was read (`out_of_step`).
 static BOXED: AtomicBool = AtomicBool::new(false);
 /// The items of the save closed before their end, or past it.
@@ -715,9 +720,22 @@ pub(crate) unsafe fn year_of(record: u32, year: u32) -> u32 {
     if loading() { locked(&YEARS).get(&read_u32(record)).map_or(year, |y| *y as u32) } else { year }
 }
 
-/// Whether the career plays the club cups of a continent although it plays none of its countries, as the version that began it does.
+/// In the place of the row of a continent: all of them.
+const EVERY_ONE: i64 = -1;
+
+/// Whether the career plays the club cups of a continent although it plays none of its countries, as the version that began it does, or as
+/// the option asked when it began (`play_every_cup`).
 pub(crate) unsafe fn plays_the_cups_of(continent: u32) -> bool {
-    continent != 0 && central_store::with_state(CONTINENTS, |rows| rows.arr().iter().any(|row| row.int() == Some(read_u32(continent) as i64)))
+    continent != 0 && central_store::with_state(CONTINENTS, |rows| rows.arr().iter().filter_map(Json::int).any(|row| row == EVERY_ONE || row == read_u32(continent) as i64))
+}
+
+/// Option `continental_cups_always`: a new career has the club cups of every continent, whatever countries it plays. The career keeps it: the
+/// option changed later is for the next one.
+pub(crate) fn play_every_cup() {
+    if option_on!("continental_cups_always") && !opt_legends::alone() {
+        central_store::set_state(CONTINENTS, vec![Json::from(EVERY_ONE)].into());
+        central::announce("central: the club cups of every continent are played (option continental_cups_always)".to_string());
+    }
 }
 
 /// Whether a competition being made rests until its next season.

@@ -10,10 +10,6 @@
   "regulation": "2026/27",
   "not_as_real": [
    {
-    "pt": "A janela de verão abre em 16 de junho, a data de 2025: a de 2026 não foi achada. O fechamento, em 2 de setembro, é o de 2026.",
-    "en": "The summer window opens on 16 June, the 2025 date: the 2026 one was not found. The closing, on 2 September, is the 2026 one."
-   },
-   {
     "pt": "Nenhum limite de estrangeiros foi achado para hoje: aqui não há nenhum. O jogo também não tem a cota de jogadores formados no país.",
     "en": "No limit on foreign players was found for today: here there is none. The game also does not have the quota of home-grown players."
    },
@@ -59,10 +55,10 @@
  },
  "transfers": {
   "windows": [
-   {"open": "16/06", "open_moves_to": null, "close": "02/09", "close_moves_to": null},
-   {"open": "01/01", "open_moves_to": null, "close": "02/02", "close_moves_to": null}
+   {"open": "15/06", "close": "02/09", "open_moves_to": null, "close_moves_to": null},
+   {"open": "02/01", "close": "02/02", "open_moves_to": null, "close_moves_to": null}
   ],
-  "loans": {"mode": "always"},
+  "loans": {"mode": "window_only"},
   "loan_end": "any_time",
   "loan_period": "next_month_to_season_end",
   "free_transfer": true,

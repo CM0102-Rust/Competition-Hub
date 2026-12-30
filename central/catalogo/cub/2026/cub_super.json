@@ -50,6 +50,7 @@
    ]
   }
  ],
+ "dates": {"setup": "08/06"},
  "entrants": [
   {"from": "cub_first", "winner": true},
   {"from": "cub_first", "places": ["cub_first:stage:1:1"], "order": "reputation", "count": 1},

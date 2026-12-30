@@ -78,7 +78,7 @@
    "label": 1112,
    "sides": ["rsa_first:playoff_down:1", "table:playoff_up:1", "table:playoff_up:2"],
    "legs": 2,
-   "decides": "promotion",
+   "decides": "promotion", "bits": 34,
    "places": {"direct": 1, "playoff_up": 0, "playoff_down": 0, "relegated": 0},
    "dates": {"start": "28/05", "end": "15/06"},
    "generator": {"weekdays": ["sat", "sun", "wed"], "midweek": ["tue", "thu", "mon"], "breaks": [], "min_rest_days": 1},

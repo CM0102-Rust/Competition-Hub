@@ -5,8 +5,8 @@
  "id": "ita",
  "source": "2026/27",
  "about": {
-  "pt": "As regras da Itália em 2026/27. O mercado abre de 29 de junho a 1º de setembro e de 2 de janeiro a 1º de fevereiro, e os jogadores sem contrato podem assinar até 31 de março. Cada clube recebe até nove jogadores por empréstimo numa temporada. No campeonato, a suspensão por cartões amarelos vem no 5º, no 10º, no 14º, no 17º e no 19º, e depois a cada um; nas copas, a cada dois. Os times sub-23 da Série A jogam a Série C e a copa dela, mas não podem chegar à divisão do time principal nem jogar a Copa da Itália.",
-  "en": "The rules of Italy in 2026/27. The transfer market is open from 29 June to 1 September and from 2 January to 1 February, and players without a contract may sign until 31 March. A club takes up to nine players on loan in a season. In the championship the ban for yellow cards comes at the 5th, the 10th, the 14th, the 17th and the 19th, and then at each one; in the cups, at every second. The under-23 teams of the Serie A clubs play in the Serie C and in its cup, but may not reach the division of the first team nor play the Coppa Italia.",
+  "pt": "As regras da Itália em 2026/27. O mercado abre de 29 de junho a 1º de setembro e de 28 de dezembro a 1º de fevereiro, e os jogadores sem contrato podem assinar até 31 de março. Cada clube recebe até nove jogadores por empréstimo numa temporada. No campeonato, a suspensão por cartões amarelos vem no 5º, no 10º, no 14º, no 17º e no 19º, e depois a cada um; nas copas, a cada dois. Os times sub-23 da Série A jogam a Série C e a copa dela, mas não podem chegar à divisão do time principal nem jogar a Copa da Itália.",
+  "en": "The rules of Italy in 2026/27. The transfer market is open from 29 June to 1 September and from 28 December to 1 February, and players without a contract may sign until 31 March. A club takes up to nine players on loan in a season. In the championship the ban for yellow cards comes at the 5th, the 10th, the 14th, the 17th and the 19th, and then at each one; in the cups, at every second. The under-23 teams of the Serie A clubs play in the Serie C and in its cup, but may not reach the division of the first team nor play the Coppa Italia.",
   "regulation": {
    "pt": "2026/27 (FIGC, comunicado 235/A de 27/05/2026: períodos de transferência e empréstimos)",
    "en": "2026/27 (FIGC, communiqué 235/A of 27/05/2026: transfer and loan periods)"
@@ -75,9 +75,9 @@
  "transfers": {
   "rules_id": 14,
   "windows": [
-   {"open": "29/06", "open_moves_to": null, "close": "01/09", "close_moves_to": null},
-   {"open": "02/01", "open_moves_to": null, "close": "01/02", "close_moves_to": null},
-   {"open": "01/07", "open_moves_to": null, "close": "31/03", "close_moves_to": null}
+   {"open": "29/06", "close": "01/09", "open_moves_to": null, "close_moves_to": null},
+   {"open": "28/12", "close": "01/02", "open_moves_to": null, "close_moves_to": null},
+   {"open": "01/07", "close": "31/03", "open_moves_to": null, "close_moves_to": null}
   ],
   "loans": {"mode": "italy", "windows": [1, 2], "serie_c_max_on_loan": 9, "per_season": 9},
   "loan_end": {"mode": "june_or_windows", "windows": [1, 2]},
@@ -166,7 +166,8 @@
   "pairs": [
    ["Juventus", {"name": "Juventus Next Gen", "aliases": ["Juventus U23"]}],
    ["Atalanta", {"name": "Atalanta U23", "aliases": ["Atalanta Under 23"]}],
-   ["Internazionale", {"name": "Inter U23", "aliases": ["Internazionale U23"]}]
+   ["Internazionale", {"name": "Inter U23", "aliases": ["Internazionale U23"]}],
+   [{"name": "AC Milan", "aliases": ["Milan"]}, {"name": "Milan Futuro", "aliases": ["AC Milan Futuro"]}]
   ],
   "never_above": "first_team",
   "in_cups": true

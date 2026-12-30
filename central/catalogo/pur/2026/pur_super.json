@@ -49,6 +49,7 @@
    ]
   }
  ],
+ "dates": {"setup": "08/06"},
  "entrants": [
   {"from": "pur_first", "winner": true},
   {"from": "pur_first", "places": ["pur_first:stage:0:1"], "order": "reputation", "count": 1},

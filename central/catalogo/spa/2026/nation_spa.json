@@ -15,8 +15,8 @@
     "en": "Only Athletic Bilbao announces that it does not sign anyone who is not Basque; the other clubs on the list are the small Basque clubs where the original game applies the same rule."
    },
    {
-    "pt": "Fora das duas primeiras divisões ninguém contrata jogador de fora da União Europeia, como no jogo original; a regra atual dessas divisões não foi conferida.",
-    "en": "Outside the top two divisions nobody signs players from outside the European Union, as in the original game; the current rule for those divisions was not checked."
+    "pt": "Fora das duas primeiras divisões não há limite de jogadores de fora da União Europeia: a regra de 2026/27 dessas divisões não foi achada.",
+    "en": "Outside the top two divisions there is no limit of players from outside the European Union: the 2026/27 rule of those divisions was not found."
    },
    {
     "pt": "A temporada acaba em 13 de junho, uma semana antes da real, porque a do jogo vira no dia 20.",
@@ -58,8 +58,8 @@
  },
  "transfers": {
   "windows": [
-   {"open": "01/07", "open_moves_to": null, "close": "01/09", "close_moves_to": null},
-   {"open": "01/01", "open_moves_to": null, "close": "01/02", "close_moves_to": null}
+   {"open": "01/07", "close": "01/09", "open_moves_to": null, "close_moves_to": null},
+   {"open": "02/01", "close": "01/02", "open_moves_to": null, "close_moves_to": null}
   ],
   "loans": {"mode": "spain", "window_only": true, "same_division_after_league_matches": 5},
   "loan_end": "any_time",
@@ -77,9 +77,9 @@
  },
  "squad": {
   "foreigners_squad": 50,
-  "non_eu_squad_by_division": {"spa_first": 3, "spa_second": 2, "default": 0},
+  "non_eu_squad_by_division": {"spa_first": 3, "spa_second": 2, "default": null},
   "foreigners_named": null,
-  "non_eu_named": {"spa_first": 3, "spa_second": 2, "spa_cup": 3, "default": 3},
+  "non_eu_named": {"spa_first": 3, "spa_second": 2, "spa_cup": 3, "default": null},
   "not_foreign": ["Pays Basque"],
   "clubs_sign_only": [
    {

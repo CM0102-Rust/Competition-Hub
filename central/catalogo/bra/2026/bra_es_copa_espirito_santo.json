@@ -19,7 +19,7 @@
   ]
  },
  "engine": "data",
- "identity": {"db": "Copa Espírito Santo", "db_aliases": ["Copa ES", "Copa Espírito Santo de Futebol"], "nation": "bra", "roles": []},
+ "identity": {"db": "Copa Espírito Santo", "db_aliases": ["Copa ES", "Copa Espírito Santo de Futebol", "Brazilian Copa Espirito Santo"], "nation": "bra", "roles": []},
  "new_competition": {"name": "Copa Espírito Santo", "short_name": "Copa Espírito Santo", "abbreviation": "CES", "reputation": 4},
  "class": {"type": "group_cup"},
  "optional": true,

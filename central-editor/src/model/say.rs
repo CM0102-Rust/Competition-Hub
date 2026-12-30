@@ -9,7 +9,7 @@ use crate::hub::lang::{pick, Lang};
 use crate::hub::rounds::from_easter;
 use crate::hub::schema::competition::{BY_NATION_NAME, BY_ROUND, BY_YEAR, ENTRANT, FROM, SOURCE, STAGE, VARIANT};
 use crate::hub::schema::words::{option, CONFEDERATIONS, KEYS, ROUND_NAMES, ROUND_YEARS, SENTENCES, SLOTS, WEEKDAYS};
-use crate::hub::schema::{self, Code, Field, Kind, Text2};
+use crate::hub::schema::{self, Code, Field, Kind, Text2, Word};
 
 /// A number with a dot, or a comma, at each thousand.
 pub fn grouped(n: i64, lang: Lang) -> String {
@@ -145,6 +145,14 @@ pub fn days_of_month(m: u8) -> i64 {
     }
 }
 
+/// The groups of nations of the original.
+const GROUPS: [Word; 13] = [
+    ("hispanic_america", "Hispanic America", "América hispânica"), ("central_america", "Central America", "América Central"), ("caribbean", "Caribbean", "Caribe"),
+    ("mercosur", "Mercosur", "Mercosul"), ("lusophone", "Portuguese-speaking", "De língua portuguesa"), ("nordic", "Nordic countries", "Países nórdicos"), ("efta", "EFTA", "EFTA"),
+    ("eea", "European Economic Area", "Espaço Econômico Europeu"), ("british_isles", "British Isles", "Ilhas Britânicas"), ("former_yugoslavia", "Former Yugoslavia", "Antiga Iugoslávia"),
+    ("commonwealth", "Commonwealth", "Comunidade das Nações"), ("arab", "Arab countries", "Países árabes"), ("cotonou", "Cotonou Agreement", "Acordo de Cotonu"),
+];
+
 /// Whether the value has members or items of its own, too many for a line of words.
 fn many(kind: Kind, v: &Json) -> bool {
     by_name(v).is_none() && matches!(schema::chosen(kind, v), Kind::Group(_) | Kind::Patch(_) | Kind::List(_) | Kind::Map(..))
@@ -198,6 +206,10 @@ impl Say<'_> {
     /// The key of a map in words: a competition by its id, or by what comes after the confederation in it
     /// ("champions_league"); "the others"; else the key with what the keys are: "14 clubs", "Round 2".
     pub fn key(&self, what: Text2, k: &str) -> String {
+        // a group of nations is no competition, though one may have its name
+        if what == ("Group", "Grupo") {
+            return GROUPS.iter().find(|g| g.0 == k).map_or_else(|| k.replace('_', " "), |g| self.t(g.1, g.2).to_string());
+        }
         let ids = || CONFEDERATIONS.iter().map(|c| format!("{}_{k}", c.0));
         if let Some(id) = std::iter::once(k.to_string()).chain(ids()).find(|id| self.p.file(id).is_some()) {
             return self.p.name(&id);
@@ -260,6 +272,8 @@ impl Say<'_> {
                 let named: Vec<&str> = v.members().iter().filter_map(|(k, _)| lines().find(|f| f.key == k)).map(|f| f.label(self.lang)).collect();
                 named.join(", ")
             }
+            Kind::Null(n) => self.t(n.0, n.1).to_string(),
+            _ if v.is_null() => "–".to_string(),
             _ => v.str().map_or_else(|| super::changes::short(v, 40), |s| sentence(s, self.lang).to_string()),
         }
     }
@@ -369,11 +383,15 @@ impl Say<'_> {
             Json::Obj(_) => {
                 let field = |k: &str| SOURCE.iter().find(|f| f.key == k).map(|f| self.value(f.kind, v.get(k)));
                 let mut out: Vec<String> = Vec::new();
-                for k in ["db", "nation", "divisions", "role"] {
+                for k in ["db", "nation", "confederation", "divisions", "role", "nations"] {
                     if v.has(k) {
                         out.extend(field(k));
                     }
                 }
+                if v.has("not") {
+                    out.extend(field("not").map(|n| format!("{} {n}", self.t("any but", "qualquer uma, menos"))));
+                }
+                out.extend(self.ranked(v));
                 if v.get("outside_divisions").bool() == Some(true) {
                     out.push(self.t("clubs without a division", "clubes sem divisão").to_string());
                 }
@@ -381,6 +399,21 @@ impl Say<'_> {
             }
             _ => String::new(),
         }
+    }
+
+    /// "countries 1st to 4th of the UEFA ranking, but for Russia"
+    fn ranked(&self, v: &Json) -> Option<String> {
+        let nth = |i: usize| v.get("rank").at(&i.to_string()).int();
+        let (a, b) = (nth(0)?, nth(1).unwrap_or(nth(0)?));
+        let nth = |n| ordinal(n, self.lang);
+        let who = if a == b { format!("{} {}", self.t("country", "país"), nth(a)) } else { format!("{} {} {} {}", self.t("countries", "países"), nth(a), self.t("to", "a"), nth(b)) };
+        let of = v.get("of").str().unwrap_or("").to_uppercase();
+        let ranking = match self.lang {
+            Lang::En => format!("{who} of the {of} ranking"),
+            Lang::Pt => format!("{who} do ranking da {of}"),
+        };
+        let out: Vec<String> = v.get("without").arr().iter().filter_map(Json::str).map(|n| self.p.name(&format!("nation:{n}"))).collect();
+        Some(if out.is_empty() { ranking } else { format!("{ranking}, {} {}", self.t("but for", "menos"), join(&out, self.lang)) })
     }
 
     /// The place of the last edition a source takes its club from.
@@ -503,6 +536,45 @@ mod tests {
         }
     }
 
+    /// A line of entrants says who and from where.
+    fn is_whole(said: &str) -> bool {
+        !said.is_empty() && !said.trim_end().ends_with(':') && !said.starts_with(" ·") && !said.contains(":  ") && !said.contains("null")
+    }
+
+    /// Every line of the catalogue too, and nothing says "null".
+    #[test]
+    fn the_catalogue_in_words() {
+        fn files(folder: &std::path::Path, out: &mut Vec<std::path::PathBuf>) {
+            for e in std::fs::read_dir(folder).into_iter().flatten().flatten() {
+                if e.path().is_dir() { files(&e.path(), out) } else { out.push(e.path()) }
+            }
+        }
+        let (p, mut all) = (Project::new(), Vec::new());
+        files(std::path::Path::new("../central/catalogo"), &mut all);
+        let (mut wrong, mut lines) = (Vec::new(), 0);
+        for f in all.iter().filter_map(|at| super::super::project::read_file(at).ok()) {
+            for lang in [Lang::En, Lang::Pt] {
+                let say = Say { p: &p, lang, stages: &[], league: false };
+                for e in f.get("entrants").arr() {
+                    let said = say.entrant(e);
+                    lines += 1;
+                    if !is_whole(&said) {
+                        wrong.push(format!("{}: {said}: {}", f.get("id").text(), e.text()));
+                    }
+                }
+            }
+        }
+        assert!(lines > 1000 && wrong.is_empty(), "{lines} {}: {:#?}", wrong.len(), &wrong[..wrong.len().min(12)]);
+        for (lang, line, null) in [(Lang::En, "1st to 4th: countries 1st to 4th of the UEFA ranking", "Reserves: No limit, 14: 8"), (Lang::Pt, "1º ao 4º: países 1º a 4º do ranking da UEFA", "Reservas: Sem limite, 14: 8")] {
+            let say = Say { p: &p, lang, stages: &[], league: false };
+            assert_eq!(say.entrant(&Json::parse(r#"{"from": {"rank": [1, 4], "of": "uefa"}, "positions": [1, 2, 3, 4]}"#).unwrap()), line);
+            let squad = Json::parse(r#"{"kind": "nation", "squad": {"non_eu_squad_by_division": {"reserve": null, "14": 8}}}"#).unwrap();
+            let f = schema::find(&squad, "squad.non_eu_squad_by_division").unwrap();
+            let said = say.value(f.kind, squad.at("squad.non_eu_squad_by_division"));
+            assert!(!said.contains("null") && said.starts_with(null.split(',').next().unwrap()), "{said}");
+        }
+    }
+
     /// Every line of the library has its words: nothing panics and nothing is empty.
     #[test]
     fn the_library_in_words() {
@@ -518,7 +590,7 @@ mod tests {
                 }
                 for e in f.get("entrants").arr() {
                     let said = say.entrant(e);
-                    assert!(!said.is_empty() && !said.ends_with(": ") && !said.contains(":  "), "{key}: {said}: {}", e.text());
+                    assert!(is_whole(&said), "{key}: {said}: {}", e.text());
                 }
                 for s in f.get("stages").arr() {
                     say.stage(s);

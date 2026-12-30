@@ -44,7 +44,7 @@
   "bench": "nation",
   "subs": "nation",
   "fixed_numbers": 0,
-  "bits": 3,
+  "bits": 2,
   "word_ab": 0,
   "word_db": 0,
   "tiebreak_matches": 0

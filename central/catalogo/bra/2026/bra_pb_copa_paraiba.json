@@ -18,7 +18,7 @@
   ]
  },
  "engine": "data",
- "identity": {"db": "Copa Paraíba", "db_aliases": ["Copa Paraíba de Futebol", "Paraíba State Cup"], "nation": "bra", "roles": []},
+ "identity": {"db": "Copa Paraíba", "db_aliases": ["Copa Paraíba de Futebol", "Paraíba State Cup", "Brazilian Copa Paraiba"], "nation": "bra", "roles": []},
  "class": {"type": "group_cup", "modes": {}},
  "optional": true,
  "needs": ["bra_pb_paraibano"],

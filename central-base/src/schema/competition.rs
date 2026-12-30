@@ -74,6 +74,7 @@ pub static ABOUT: &[Field] = &[
     f("prize_real", "Prizes in reality", "Prêmios de verdade", "What it pays in reality, in its own money", "Quanto ela paga de verdade, na moeda dela", TEXT_IN_TWO),
     f("not_as_real", "Not as in reality", "Diferente da realidade", "What is not as in the regulation, and why", "O que não é como no regulamento, e por quê", List(&TEXT_IN_TWO)),
     f("set", "From the catalogue", "Do catálogo", "The set of the catalogue it came from (\"bra/2003\"), written by the editor when it is used", "O conjunto do catálogo de onde ela veio (\"bra/2003\"), que o editor escreve quando ela é usada", Text),
+    f("as_used", "As it came", "Como veio", "A mark of the file as it came from the catalogue, written by the editor: it tells a newer catalogue from a change of yours", "Uma marca do arquivo como ele veio do catálogo, que o editor escreve: ela distingue um catálogo mais novo de uma mudança sua", Fixed),
 ];
 
 const CLUB_STATUS: Kind = Choice(&[("professional", "Professional", "Profissional"), ("semi_professional", "Semi-professional", "Semiprofissional"), ("amateur", "Amateur (semi-professional in a league that is played)", "Amador (semiprofissional numa liga que se joga)")]);
@@ -1364,13 +1365,13 @@ static IF_NOT: &[Field] = &[
     f("continental", "In the continental cup", "Na copa continental", "The continental cup of this season", "A copa continental desta temporada", AMONG),
     f("exclude", "Leave out", "Deixar de fora", "Who does not enter by this line", "Quem não entra por esta linha", EXCLUDED),
     PLACED,
-    f("plays", "The career plays", "A carreira joga", "The line does not hold when this competition is played in the career", "A linha não vale quando esta competição é jogada na carreira", Comp),
+    f("plays", "The career plays", "A carreira joga", "The line does not hold when this competition is played in the career", "A linha não vale quando esta competição é jogada na carreira", COMP_OR_REF),
 ];
 
 /// A source as a condition of another: it has clubs or, with `not`, it has none. Or a competition the career plays or does not.
 static IF_CLUBS: &[Field] = &[
     f("not", "Nobody comes from", "Ninguém vem de", "The line holds when this source has no club", "A linha vale quando esta origem não tem nenhum clube", Group(IF_NOT)),
-    f("plays", "The career plays", "A carreira joga", "The line holds when this competition is played in the career", "A linha vale quando esta competição é jogada na carreira", Comp),
+    f("plays", "The career plays", "A carreira joga", "The line holds when this competition is played in the career", "A linha vale quando esta competição é jogada na carreira", COMP_OR_REF),
     f("from", "Somebody comes from", "Alguém vem de", "The line holds when this source has a club", "A linha vale quando esta origem tem algum clube", FROM),
     f("winner", "The champion", "O campeão", "The winner of its last edition", "O vencedor da última edição dela", Bool),
     f("runner_up", "The runner-up", "O vice", "The second of its last edition", "O segundo da última edição dela", Bool),

@@ -5,14 +5,10 @@
  "id": "fin",
  "label": "Finlândia",
  "about": {
-  "pt": "As regras do futebol finlandês em 2026. A temporada cabe no ano, de abril ao começo de novembro, sem jogos no fim de semana do solstício de verão. São quatro divisões nacionais e uma copa. Os clubes contratam em duas janelas, no fim do inverno e no verão. Os times reservas jogam nas divisões de baixo: nunca passam do time principal, descem junto com ele e não jogam a copa.",
-  "en": "The rules of Finnish football in 2026. The season fits in the year, from April to the beginning of November, with no matches on midsummer weekend. There are four national divisions and one cup. Clubs sign players in two windows, at the end of the winter and in the summer. The reserve teams play in the lower divisions: they never pass the first team, they go down with it and they stay out of the cup.",
+  "pt": "As regras do futebol finlandês em 2026. A temporada cabe no ano, de abril ao começo de novembro, sem jogos no fim de semana do solstício de verão. São quatro divisões nacionais e uma copa. Os clubes contratam em duas janelas, no fim do inverno e no verão. Os times reservas jogam nas divisões de baixo: nunca passam do time principal e descem junto com ele. Na copa eles jogam, como o Klubi 04 do HJK.",
+  "en": "The rules of Finnish football in 2026. The season fits in the year, from April to the beginning of November, with no matches on midsummer weekend. There are four national divisions and one cup. Clubs sign players in two windows, at the end of the winter and in the summer. The reserve teams play in the lower divisions: they never pass the first team and they go down with it. They do play the cup, as HJK's Klubi 04.",
   "regulation": "2026",
   "not_as_real": [
-   {
-    "pt": "A janela de verão não foi achada: aqui ela é a da Suécia, de 8 de julho a 31 de agosto. A de inverno, de 5 de fevereiro a 1º de abril, é a de 2026.",
-    "en": "The summer window was not found: here it is Sweden's, from 8 July to 31 August. The winter one, from 5 February to 1 April, is that of 2026."
-   },
    {
     "pt": "Nenhum limite de estrangeiros foi achado para hoje: aqui não há nenhum. O jogo também não tem a cota de jogadores formados no país.",
     "en": "No limit on foreign players was found for today: here there is none. The game also does not have the quota of home-grown players."
@@ -51,7 +47,7 @@
   ],
   "never_above": "first_team",
   "falls_with_first_team": true,
-  "in_cups": false
+  "in_cups": true
  },
  "season": {
   "start": "04/04",
@@ -77,8 +73,8 @@
  },
  "transfers": {
   "windows": [
-   {"open": "05/02", "open_moves_to": null, "close": "01/04", "close_moves_to": null},
-   {"open": "08/07", "open_moves_to": null, "close": "31/08", "close_moves_to": null}
+   {"open": "04/02", "close": "31/03", "open_moves_to": null, "close_moves_to": null},
+   {"open": "30/06", "close": "24/08", "open_moves_to": null, "close_moves_to": null}
   ],
   "loans": {"mode": "finland", "window_only": true, "ai_days": [35, 300]},
   "loan_end": {"mode": "not_between", "from": "01/09", "to": "15/11"},

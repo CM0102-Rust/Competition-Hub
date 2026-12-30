@@ -22,6 +22,8 @@ const HEAD: f32 = 30.0;
 /// The notes under the heading of a column.
 const NOTES: usize = 3;
 const BETWEEN: f32 = 14.0;
+/// How much of the height is seen at once.
+const SEEN: f32 = 620.0;
 
 /// What the mouse is dragging.
 #[derive(Clone, PartialEq)]
@@ -74,7 +76,7 @@ fn draw(ui: &mut Ui, b: &Bracket, lang: Lang) -> Option<Asked> {
     let top = 36.0 + 15.0 * b.columns.iter().map(|c| c.notes.len().min(NOTES)).max().unwrap_or(0) as f32;
     let size = Vec2::new(b.columns.len() as f32 * (WIDE + APART) - APART + 8.0, top + tallest + ending + 6.0);
     let mut asked = None;
-    egui::ScrollArea::both().id_salt("diagram").max_height(620.0).auto_shrink([false, true]).drag_to_scroll(false).show(ui, |ui| {
+    egui::ScrollArea::both().id_salt("diagram").max_height(SEEN).auto_shrink([false, true]).drag_to_scroll(false).show(ui, |ui| {
         let (area, r) = ui.allocate_exact_size(size.max(Vec2::new(ui.available_width(), 0.0)), Sense::click_and_drag());
         let p = ui.painter_at(area);
         let o = area.min + Vec2::new(4.0, 0.0);
@@ -82,14 +84,14 @@ fn draw(ui: &mut Ui, b: &Bracket, lang: Lang) -> Option<Asked> {
         let mut boxes = vec![Rect::NOTHING; b.items.len()];
         for (k, column) in b.columns.iter().enumerate() {
             let x = column_x(k);
-            let title = cut(ui, &column.title, 15.0, paint.text, WIDE);
+            let title = cut(ui, &column.title, 15.0, paint.text, WIDE + APART - 8.0);
             p.galley(Pos2::new(x + (WIDE - title.size().x) / 2.0, o.y + 4.0), title, paint.text);
             for (j, note) in column.notes.iter().take(NOTES).enumerate() {
                 let note = cut(ui, note, 11.5, c.grey, WIDE + APART - 8.0);
                 p.galley(Pos2::new(x + (WIDE - note.size().x) / 2.0, o.y + 25.0 + j as f32 * 15.0), note, c.grey);
             }
-            // each column is centred on the tallest one
-            let mut y = o.y + top + (tallest - of_column(k)) / 2.0;
+            // each column is centred on the tallest one, while all of that is in sight
+            let mut y = o.y + top + if top + tallest > SEEN { 0.0 } else { (tallest - of_column(k)) / 2.0 };
             for &i in &column.items {
                 boxes[i] = Rect::from_min_size(Pos2::new(x, y), Vec2::new(WIDE, height(i)));
                 y += height(i) + BETWEEN;
@@ -118,7 +120,13 @@ fn draw(ui: &mut Ui, b: &Bracket, lang: Lang) -> Option<Asked> {
         }
         for (i, item) in b.items.iter().enumerate() {
             let (fill, edge) = if item.shape == Shape::Tie { paint.tie } else { paint.group };
-            p.rect(boxes[i], 6.0, fill, Stroke::new(1.0_f32, edge), StrokeKind::Inside);
+            if item.if_level {
+                p.rect_filled(boxes[i], 6.0, fill.gamma_multiply(0.5));
+                let r = boxes[i].shrink(0.5);
+                p.extend(egui::Shape::dashed_line(&[r.left_top(), r.right_top(), r.right_bottom(), r.left_bottom(), r.left_top()], Stroke::new(1.0_f32, edge), 5.0, 4.0));
+            } else {
+                p.rect(boxes[i], 6.0, fill, Stroke::new(1.0_f32, edge), StrokeKind::Inside);
+            }
             if !bare[i] {
                 let title = cut(ui, &item.title, 14.0, paint.text, WIDE - 16.0);
                 p.galley(Pos2::new(boxes[i].center().x - title.size().x / 2.0, boxes[i].top() + 6.0), title, paint.text);

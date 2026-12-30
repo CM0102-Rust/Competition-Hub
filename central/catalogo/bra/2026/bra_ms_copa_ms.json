@@ -29,7 +29,7 @@
   ]
  },
  "engine": "data",
- "identity": {"db": "Copa MS", "db_aliases": ["Copa MS de Futebol"], "nation": "bra", "roles": []},
+ "identity": {"db": "Copa MS", "db_aliases": ["Copa MS de Futebol", "Brazilian Copa MS"], "nation": "bra", "roles": []},
  "new_competition": {"name": "Copa MS", "short_name": "Copa MS", "abbreviation": "CMS", "reputation": 4},
  "class": {"type": "group_cup"},
  "optional": true,

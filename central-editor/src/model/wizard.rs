@@ -55,7 +55,7 @@ fn rules_of(file: &Json) -> Json {
 /// other body may.
 pub fn rules_for_another(nation: &Json) -> Json {
     let mut out = rules_of(nation);
-    for k in ["identity", "roles", "squad.subs_source", "squad.not_foreign", "squad.clubs_sign_only", "calendar_roles.partner_calendar", "calendar_roles.all_stars_break"] {
+    for k in ["identity", "roles", "menu", "awards", "b_teams", "lower_divisions_name", "squad.subs_source", "squad.not_foreign", "squad.clubs_sign_only", "calendar_roles.partner_calendar", "calendar_roles.all_stars_break"] {
         out.remove(k);
     }
     if out.has("discipline") {
@@ -556,7 +556,7 @@ fn cup_rounds(teams: i64, like: &Json) -> Vec<Json> {
     let last = sizes.len();
     sizes.iter().enumerate().map(|(i, &(n, new, first))| {
         let mut r = like.clone();
-        r.remove("match_days");
+        ["match_days", "regions"].iter().for_each(|k| { r.remove(k); });
         let name = match last - i {
             1 => 150,
             2 => 130,
@@ -567,6 +567,54 @@ fn cup_rounds(teams: i64, like: &Json) -> Vec<Json> {
         r.set("teams", [n, n / 2, new, first].iter().map(|&x| Json::from(x)).collect::<Vec<_>>());
         r
     }).collect()
+}
+
+/// Whether the calendar of a league has a round for each it plays.
+pub(super) fn has_its_rounds(f: &Json, nation: &Json, year: i32) -> bool {
+    let rounds = f.at("calendar.rounds").arr().len() + f.at("calendar.after_christmas").arr().len();
+    Request::read(&[f], nation, year, Lang::En).is_ok_and(|r| rounds >= r.rounds)
+}
+
+/// The rounds of a league without stages in the season of the one above it, where the ones it was copied with are too few or take less than half of
+/// that season. As they were when there is no room for them.
+pub(super) fn whole_season(f: &mut Json, above: &Json, nation: &Json, year: i32) {
+    if !f.get("stages").arr().is_empty() {
+        return;
+    }
+    // (one of the original game says no dates: its rounds do)
+    let rounds = above.at("calendar.rounds").arr();
+    let day = |said: &str, round: Option<&Json>, season: &str| [above.at(said).clone(), round.map_or(Json::Null, |r| r.get("date").clone()), nation.at(season).clone()].into_iter().find(|d| !d.is_null()).unwrap_or(Json::Null);
+    let last = above.at("calendar.after_christmas").arr().last().or(rounds.last());
+    let (start, end) = (day("dates.start", rounds.first(), "season.start"), day("dates.end", last, "season.end"));
+    let mut long = f.clone();
+    let close = above.at("dates.close").clone();
+    long.set("dates", object([("start", start), ("end", end)]));
+    if !close.is_null() {
+        long.set("dates.close", close);
+    }
+    let Ok(asked) = Request::read(&[&long], nation, year, Lang::En) else { return };
+    let days = days_of(f, year);
+    let played = days.iter().max().zip(days.iter().min()).map_or(0, |(a, b)| *a - *b);
+    if has_its_rounds(f, nation, year) && 2 * played >= asked.end - asked.start {
+        return;
+    }
+    if let Ok(rounds) = generate(&asked) {
+        long.set("calendar", object([("rounds", to_json(&rounds))]));
+        *f = long;
+    }
+}
+
+/// The one stage of the cup of a country made here, for so many teams: its rounds as `like`, on days away from the ones of the leagues.
+pub(super) fn knockout(f: &mut Json, teams: i64, like: &Json, nation: &Json, leagues: &[&Json], year: i32, lang: Lang) -> Result<(), String> {
+    f.set("table.clubs", teams);
+    let rounds = cup_rounds(teams, like);
+    let mut request = Request::read(&[&*f], nation, year, lang)?;
+    // at least on other days
+    request.taken = leagues.iter().flat_map(|league| days_of(league, year)).collect();
+    let near = Request { rest: 0, ..request.clone() };
+    let rounds = cup(&request, &rounds).or_else(|_| cup(&near, &rounds))?;
+    f.set("stages", vec![object([("type", "knockout".into()), ("stage", (-1i64).into()), ("rounds", rounds)])]);
+    Ok(())
 }
 
 /// The day of the week most of the rounds of a calendar are on.
@@ -691,7 +739,7 @@ pub fn nation(p: &Project, n: &NewNation, year: i32, lang: Lang) -> Result<Vec<(
         f.set("rules.bits", marks);
         // a season of its own size: the other's league may play once and go on in its stages
         f.set("rules.legs", if d.clubs.len() > 10 { 2i64 } else { 4 });
-        for k in ["rules.round_count", "rules.games_per_club", "rules.league_below_if", "table.zones", "table.lines", "table.show", "table.surplus_to", "table.fill_from", "table.clubs_allowed"] {
+        for k in ["rules.round_count", "rules.games_per_club", "rules.league_below_if", "table.opponents", "table.clubs_per", "table.section", "table.b_teams", "table.zones", "table.lines", "table.show", "table.surplus_to", "table.fill_from", "table.clubs_allowed"] {
             f.remove(k);
         }
         f.set("table.clubs", d.clubs.len() as i64);
@@ -704,7 +752,14 @@ pub fn nation(p: &Project, n: &NewNation, year: i32, lang: Lang) -> Result<Vec<(
         let weekday = usual_weekday(like.get("calendar")).unwrap_or("sat");
         let slot = rounds.first().map_or("afternoon".into(), |r| r.get("slot").clone());
         f.set("generator", object([("weekdays", vec![Json::from(weekday)].into()), ("midweek", vec![Json::from("wed")].into()), ("slot", slot), ("legs", f.at("rules.legs").clone()), ("min_rest_days", 2i64.into())]));
-        let request = Request::read(&[&f], &nation, year, lang)?;
+        let mut request = Request::read(&[&f], &nation, year, lang)?;
+        // the other's league may be one half of the season: this one goes to the end of it
+        let mut long = f.clone();
+        long.set("dates.end", season.get("end").clone());
+        let to_the_end = Request::read(&[&long], &nation, year, lang)?;
+        if 2 * (request.end - request.start) < to_the_end.end - to_the_end.start {
+            (f, request) = (long, to_the_end);
+        }
         f.set("calendar", object([("rounds", to_json(&generate(&request)?))]));
         let clubs: Vec<Json> = d.clubs.iter().filter_map(|id| db.club(*id)).map(|c| object([("id", (c.id as i64).into()), ("name", c.name.as_str().into())])).collect();
         f.set("entrants", vec![object([("clubs", clubs.into())])]);
@@ -726,19 +781,12 @@ pub fn nation(p: &Project, n: &NewNation, year: i32, lang: Lang) -> Result<Vec<(
         f.set("identity", identity(d));
         f.set("identity.roles", vec![Json::from("nation.main_cup")]);
         let teams: usize = n.divisions.iter().map(|d| d.clubs.len()).sum();
-        f.set("table.clubs", teams as i64);
         let old = like.get("stages").arr().iter().rev().find_map(|s| s.get("rounds").arr().first());
-        let rounds = cup_rounds(teams as i64, old.ok_or_else(|| say("the cup chosen for the rules has no rounds", "a copa escolhida para as regras não tem rodadas"))?);
+        let old = old.ok_or_else(|| say("the cup chosen for the rules has no rounds", "a copa escolhida para as regras não tem rodadas"))?;
         let league = &out[1].1;
-        f.set("dates", league.get("dates").clone());
-        f.set("dates.setup", season.get("start").clone());
+        f.set("dates", league.get("dates").clone()); // (no day of its own: the turnover of the nation makes it)
         f.set("generator", object([("weekdays", vec![Json::from("wed")].into()), ("midweek", vec![Json::from("tue")].into()), ("slot", "evening".into()), ("min_rest_days", 2i64.into())]));
-        let mut request = Request::read(&[&f], &nation, year, lang)?;
-        // away from the rounds of the leagues, at least on other days
-        request.taken = out.iter().flat_map(|(_, league)| days_of(league, year)).collect();
-        let near = Request { rest: 0, ..request.clone() };
-        let rounds = cup(&request, &rounds).or_else(|_| cup(&near, &rounds))?;
-        f.set("stages", vec![object([("type", "knockout".into()), ("stage", (-1i64).into()), ("rounds", rounds)])]);
+        knockout(&mut f, teams as i64, old, &nation, &out.iter().map(|x| &x.1).collect::<Vec<_>>(), year, lang)?;
         // the lowest division first: the first ones on the list play the round before
         f.set("entrants", ids.iter().rev().map(|i| object([("from", i.as_str().into()), ("positions", "all".into())])).collect::<Vec<_>>());
         f.set("constructor.stages", 0i64);

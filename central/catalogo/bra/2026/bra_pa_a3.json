@@ -32,7 +32,7 @@
  "engine": "data",
  "identity": {
   "db": "Brazilian Pará Série A3",
-  "db_aliases": ["Campeonato Paraense Série A3", "Campeonato Paraense Terceira Divisão", "Parazão Série A3"],
+  "db_aliases": ["Campeonato Paraense Série A3", "Campeonato Paraense Terceira Divisão", "Parazão Série A3", "Brazilian Campeonato Paraense Série A3"],
   "nation": "bra",
   "roles": ["nation.state_league"]
  },

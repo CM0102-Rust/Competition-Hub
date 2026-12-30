@@ -14,8 +14,8 @@
   },
   "not_as_real": [
    {
-    "pt": "O campeonato não existe: valem os de bra_ac_acreano, bra_ap_amapaense, bra_am_amazonense, bra_ma_maranhense, bra_pa_paraense, bra_pi_piauiense, bra_ro_rondoniense e bra_rr_roraimense.",
-    "en": "The championship does not exist: those of bra_ac_acreano, bra_ap_amapaense, bra_am_amazonense, bra_ma_maranhense, bra_pa_paraense, bra_pi_piauiense, bra_ro_rondoniense and bra_rr_roraimense apply instead."
+    "pt": "O campeonato não existe: no lugar dele há os estaduais do Acre, do Amapá, do Amazonas, do Maranhão, do Pará, do Piauí, de Rondônia e de Roraima.",
+    "en": "The championship does not exist: in its place are the state championships of Acre, Amapá, Amazonas, Maranhão, Pará, Piauí, Rondônia and Roraima."
    },
    {
     "pt": "As listas de clubes desses estados tiram os clubes dele na base do jogo original: para jogá-lo, é preciso desligar os estaduais.",

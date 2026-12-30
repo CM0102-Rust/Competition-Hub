@@ -12,12 +12,12 @@
   "regulation": "2026/27",
   "not_as_real": [
    {
-    "pt": "As janelas de transferências são as usuais da confederação: as do país não foram procuradas.",
-    "en": "The transfer windows are the usual ones of the confederation: those of the country were not looked up."
+    "pt": "A janela de inverno, de 1º de janeiro a 9 de fevereiro, é a de 2026/27; a de verão é a usual da confederação: a do país não foi procurada.",
+    "en": "The winter window, from 1 January to 9 February, is that of 2026/27; the summer one is the usual one of the confederation: that of the country was not looked up."
    },
    {
-    "pt": "Cartões e empréstimos são como na Argentina do jogo original, o país mais parecido na temporada.",
-    "en": "Cards and loans are as in Argentina in the original game, the most similar country in the season."
+    "pt": "Os cartões são como na Argentina do jogo original, o país mais parecido na temporada.",
+    "en": "Cards are as in Argentina in the original game, the most similar country in the season."
    },
    {
     "pt": "Banco de nove e cinco substituições em tudo: não foram conferidos.",
@@ -27,7 +27,10 @@
     "pt": "As divisões pedem 52 clubes: numa base com menos clubes do país, as de baixo jogam com os que sobram, ou descansam.",
     "en": "The divisions need 52 clubs: in a database with fewer clubs from the country, the lower ones play with those left over, or rest."
    },
-   {"pt": "O limite de estrangeiros não foi achado: aqui não há nenhum.", "en": "The limit on foreign players was not found: here there is none."}
+   {
+    "pt": "O limite de estrangeiros é o de 2025/26, nove no elenco e sete por jogo: o texto de 2026/27 não foi lido. Na regra os sete são os que estão em campo; aqui contam também os do banco.",
+    "en": "The limit on foreign players is that of 2025/26, nine in the squad and seven per match: the 2026/27 text was not read. In the rule the seven are those on the pitch; here those on the bench count too."
+   }
   ]
  },
  "roles": {"top_league": "mex_first", "main_cup": null, "league_cup": null, "super_cup": "mex_super"},
@@ -36,7 +39,7 @@
  "transfers": {
   "windows": [
    {"open": "01/07", "open_moves_to": null, "close": "07/09", "close_moves_to": null},
-   {"open": "01/01", "open_moves_to": null, "close": "31/01", "close_moves_to": null}
+   {"open": "01/01", "open_moves_to": null, "close": "09/02", "close_moves_to": null}
   ],
   "loans": {"mode": "window_only"},
   "loan_end": "any_time",
@@ -48,9 +51,9 @@
  "squad": {
   "subs_named": 9,
   "subs_used": 5,
-  "foreigners_squad": null,
+  "foreigners_squad": 9,
   "non_eu_squad": null,
-  "foreigners_named": null,
+  "foreigners_named": 7,
   "non_eu_named": null,
   "age_rule": null,
   "cup_tied": {"mode": "none"},

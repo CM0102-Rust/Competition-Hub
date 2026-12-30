@@ -22,7 +22,7 @@
   ]
  },
  "engine": "data",
- "identity": {"db": "Copa Santa Catarina", "db_aliases": ["Copa Santa Catarina de Futebol"], "nation": "bra", "roles": []},
+ "identity": {"db": "Copa Santa Catarina", "db_aliases": ["Copa Santa Catarina de Futebol", "Brazilian Copa Santa Catarina"], "nation": "bra", "roles": []},
  "new_competition": {"name": "Copa Santa Catarina", "short_name": "Copa Santa Catarina", "abbreviation": "CSC", "reputation": 6},
  "class": {"type": "group_cup"},
  "optional": true,

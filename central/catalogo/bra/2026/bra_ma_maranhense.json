@@ -31,7 +31,7 @@
  "engine": "data",
  "identity": {
   "db": "Brazilian Maranhão State Championship",
-  "db_aliases": ["Campeonato Maranhense", "Campeonato Maranhense Série A"],
+  "db_aliases": ["Campeonato Maranhense", "Campeonato Maranhense Série A", "Brazilian Campeonato Maranhense"],
   "nation": "bra",
   "roles": ["nation.state_league"]
  },

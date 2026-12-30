@@ -35,7 +35,7 @@
  "engine": "data",
  "identity": {
   "db": "Brazilian Amazonas Série B",
-  "db_aliases": ["Campeonato Amazonense Série B", "Campeonato Amazonense Segunda Divisão"],
+  "db_aliases": ["Campeonato Amazonense Série B", "Campeonato Amazonense Segunda Divisão", "Brazilian Campeonato Amazonense Série B"],
   "nation": "bra",
   "roles": ["nation.state_league"]
  },

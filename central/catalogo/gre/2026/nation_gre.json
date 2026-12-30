@@ -5,8 +5,8 @@
  "id": "gre",
  "label": "Grécia",
  "about": {
-  "pt": "As duas divisões nacionais da Grécia, a Copa e a Supercopa. A temporada vai de meados de agosto ao fim de maio, com uma pausa curta no fim do ano. Há duas janelas de transferência: de 1º de julho a 1º de setembro e todo o mês de janeiro. Um clube tem no máximo seis jogadores de fora da União Europeia; relaciona cinco deles num jogo, e três na segunda divisão. Os times B não jogam a Copa e nunca ficam na divisão do time principal.",
-  "en": "The two national divisions of Greece, the Cup and the Super Cup. The season goes from the middle of August to the end of May, with a short break at the end of the year. There are two transfer windows: from the 1st of July to the 1st of September and the whole of January. A club has at most six players from outside the European Union; it names five of them for a match, and three in the second division. The B teams do not play the Cup and are never in the division of their first team.",
+  "pt": "As duas divisões nacionais da Grécia, a Copa e a Supercopa. A temporada vai de meados de agosto ao fim de maio, com uma pausa curta no fim do ano. Há duas janelas de transferência: de 1º de julho a 15 de setembro e de 2 de janeiro a 5 de fevereiro. Um clube tem no máximo seis jogadores de fora da União Europeia; relaciona cinco deles num jogo, e três na segunda divisão. Os times B não jogam a Copa e nunca ficam na divisão do time principal.",
+  "en": "The two national divisions of Greece, the Cup and the Super Cup. The season goes from the middle of August to the end of May, with a short break at the end of the year. There are two transfer windows: from the 1st of July to the 15th of September and from the 2nd of January to the 5th of February. A club has at most six players from outside the European Union; it names five of them for a match, and three in the second division. The B teams do not play the Cup and are never in the division of their first team.",
   "regulation": "2026/27",
   "not_as_real": [
    {
@@ -14,7 +14,6 @@
     "en": "Orthodox Easter changes day every year; here the weekend of the 2027 one is always kept free, from 30 April to 3 May."
    },
    {"pt": "Os cartões e as suspensões são os do jogo original.", "en": "Cards and suspensions are those of the original game."},
-   {"pt": "Os empréstimos seguem a regra do jogo original: o ano todo.", "en": "Loans follow the original game's rule: the whole year."},
    {
     "pt": "Em 2026/27 os times B da segunda divisão são os do PAOK, do Asteras e do Olympiacos; o do AEK está no par para quando subir.",
     "en": "In 2026/27 the B teams in the second division are those of PAOK, Asteras and Olympiacos; AEK's is in the pairing for when it is promoted."
@@ -49,10 +48,10 @@
  },
  "transfers": {
   "windows": [
-   {"open": "01/07", "open_moves_to": null, "close": "01/09", "close_moves_to": null},
-   {"open": "01/01", "open_moves_to": null, "close": "01/02", "close_moves_to": null}
+   {"open": "01/07", "close": "15/09", "open_moves_to": null, "close_moves_to": null},
+   {"open": "02/01", "close": "05/02", "open_moves_to": null, "close_moves_to": null}
   ],
-  "loans": {"mode": "always"},
+  "loans": {"mode": "window_only"},
   "loan_end": "any_time",
   "loan_period": "season_end_month",
   "free_transfer": true,

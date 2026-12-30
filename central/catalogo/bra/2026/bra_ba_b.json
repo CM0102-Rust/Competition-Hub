@@ -28,7 +28,7 @@
  "engine": "data",
  "identity": {
   "db": "Brazilian Bahia Série B",
-  "db_aliases": ["Campeonato Baiano Série B", "Campeonato Baiano Segunda Divisão"],
+  "db_aliases": ["Campeonato Baiano Série B", "Campeonato Baiano Segunda Divisão", "Brazilian Campeonato Baiano Série B"],
   "nation": "bra",
   "roles": ["nation.state_league"]
  },

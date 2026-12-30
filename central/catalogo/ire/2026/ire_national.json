@@ -41,7 +41,7 @@
   ]
  },
  "engine": "data",
- "identity": {"db": "FAI National League", "nation": "ire", "tier": 3, "roles": []},
+ "identity": {"db": "FAI National League", "db_aliases": ["Irish National League"], "nation": "ire", "tier": 3, "roles": []},
  "new_competition": {"name": "FAI National League", "short_name": "National League", "abbreviation": "NAT", "reputation": 1},
  "class": {"type": "league", "modes": {}},
  "constructor": {"discipline": 16, "importance": 20, "stages": 4, "year": "game"},

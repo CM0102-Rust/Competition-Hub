@@ -7,6 +7,7 @@ use cm0102_central::rounds::Day;
 
 pub(crate) static OPTIONS: &[GameOption] = &[
     GameOption { key: "national_team_friendlies", label: "Friendlies of your nation", choices: OFF_ON },
+    GameOption { key: "continental_cups_always", label: "Every continent's club cups", choices: OFF_ON },
     GameOption { key: "friendly_rank_window", label: "Friendlies: who accepts", choices: &["10/30", "5/15", "20/50", "Any"] },
 ];
 

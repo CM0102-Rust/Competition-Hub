@@ -33,7 +33,7 @@
  "engine": "data",
  "identity": {
   "db": "Copa FMF",
-  "db_aliases": ["Copa Federação Mato-Grossense de Futebol", "Copa Mato Grosso", "Copa Governador de Mato Grosso"],
+  "db_aliases": ["Copa Federação Mato-Grossense de Futebol", "Copa Mato Grosso", "Copa Governador de Mato Grosso", "Brazilian Copa FMF"],
   "nation": "bra",
   "roles": []
  },

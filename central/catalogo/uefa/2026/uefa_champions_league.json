@@ -23,8 +23,8 @@
     "en": "The pots of the league phase, the seeds of the qualifying rounds and the last tie-break go by UEFA's club coefficient of 2026/27, of the 155 clubs of the list the original database has. The others come after them, by reputation; in the regulations each one has at least a part of the coefficient of its country. As the years go, each season of the career takes the place of one of the list's, with two points for a win and one for a draw from the league phase on, without UEFA's bonuses. The champion is not the first of pot 1."
    },
    {
-    "pt": "As duas vagas extras vão ao 5º colocado dos dois primeiros países do ranking de cinco anos; na realidade são dos dois países com mais pontos na última temporada.",
-    "en": "The two extra places go to the 5th-placed club of the top two countries in the five-year ranking; in reality they go to the two countries with the most points in the last season."
+    "pt": "Em 2026/27 as duas vagas extras vão ao 5º colocado do 1º e do 3º país do ranking de cinco anos, a Inglaterra e a Espanha, como na realidade; depois, ao dos dois primeiros países, e não ao dos dois países com mais pontos na última temporada.",
+    "en": "In 2026/27 the two extra places go to the 5th-placed club of the 1st and the 3rd country of the five-year ranking, England and Spain, as in reality; after that, to that of the top two countries, and not of the two countries with the most points in the last season."
    },
    {
     "pt": "Quando o campeão da Liga Europa já está na fase de liga pelo campeonato dele, a vaga vai ao vice do 7º país; na realidade vai ao clube de melhor coeficiente do caminho da liga. A do campeão da Liga dos Campeões vai, como no regulamento, ao campeão nacional de melhor coeficiente das prévias.",
@@ -706,12 +706,16 @@
   {"if_same_club": {"from": {"rank": [11, 55], "of": "uefa"}, "positions": [1], "order": "ranking", "count": 1, "in_front": true}},
   {"from": "uefa_cup", "winner": true, "in_front": true},
   {"if_same_club": {"from": {"rank": [7, 7], "of": "uefa"}, "positions": [2], "in_front": true}},
-  {"from": {"rank": [1, 2], "of": "uefa"}, "positions": [5], "repeat": "next_in_table", "in_front": true},
+  {"from": {"rank": [1, 1], "of": "uefa"}, "positions": [5], "repeat": "next_in_table", "in_front": true},
+  {"from": {"rank": [3, 3], "of": "uefa"}, "positions": [5], "repeat": "next_in_table", "in_front": true, "from_year": 2026, "until": 2026},
+  {"from": {"rank": [2, 2], "of": "uefa"}, "positions": [5], "repeat": "next_in_table", "in_front": true, "from_year": 2027},
   {"from": {"rank": [11, 15], "of": "uefa"}, "positions": [1], "count": 4, "in_front": true},
   {"from": {"rank": [5, 5], "of": "uefa"}, "positions": [4], "repeat": "next_in_table", "in_front": true},
   {"from": {"rank": [6, 6], "of": "uefa"}, "positions": [3], "repeat": "next_in_table", "in_front": true},
-  {"from": {"rank": [7, 11], "of": "uefa"}, "positions": [2], "count": 4, "in_front": true},
-  {"from": {"rank": [15, 25], "of": "uefa"}, "positions": [1], "count": 10, "in_front": true},
+  {"from": {"rank": [7, 9], "of": "uefa"}, "positions": [2], "in_front": true},
+  {"from": {"rank": [10, 15], "of": "uefa"}, "positions": [2], "order": "ranking", "fill_to": 39, "in_front": true},
+  {"from": {"rank": [15, 22], "of": "uefa"}, "positions": [1], "in_front": true},
+  {"from": {"rank": [23, 55], "of": "uefa"}, "positions": [1], "order": "ranking", "fill_to": 49, "exclude": {"nations": ["Liechtenstein"]}, "in_front": true},
   {"from": {"rank": [10, 15], "of": "uefa"}, "positions": [2], "count": 4, "in_front": true},
   {"from": {"rank": [25, 55], "of": "uefa"}, "positions": [1], "count": 14, "exclude": {"nations": ["Liechtenstein"]}, "in_front": true},
   {"from": {"rank": [25, 55], "of": "uefa"}, "positions": [1], "count": 14, "exclude": {"nations": ["Liechtenstein"]}, "in_front": true},

@@ -165,8 +165,18 @@ pub(crate) unsafe extern "thiscall" fn all_stages_complete(this: u32) -> u8 {
     if completa(this.addr()) == 0 {
         return 0;
     }
-    let mut i = this.lower_division_id() as i32;
+    let (mut i, mut steps) = (this.lower_division_id() as i32, 0);
     while i >= 0 {
+        // ours: a chain that comes back to itself (a file that names a league as its own league below; the validator refuses it now) would
+        // never end, and the game would wait at the turnover with no word. No real chain has so many leagues; it counts as complete
+        steps += 1;
+        if steps > 512 {
+            static SAID: AtomicBool = AtomicBool::new(false);
+            if !SAID.swap(true, Relaxed) {
+                linha(&format!("comp: the leagues below competition {} come back to themselves: taken as complete", i));
+            }
+            return 1;
+        }
         let c = read_usize(read_usize(G_COMP_OBJECT_TABLE) + i as u32 * 4);
         // fix (DEFEITOS_DO_ORIGINAL 0x48ce46, community Teebo78_ProtectionPatch): the original calls the method of a
         // null entry (a competition not loaded); as the patch does, the chain counts as complete

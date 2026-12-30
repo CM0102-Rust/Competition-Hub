@@ -654,6 +654,8 @@ impl<'a> Checker<'a> {
             self.the_group_of_the_title();
             self.two_divisions();
             self.places_by_nation();
+            self.made_on_one_day();
+            self.ladder_goes_round();
         } else {
             self.windows();
             self.discipline();
@@ -2084,6 +2086,48 @@ impl<'a> Checker<'a> {
         }
     }
 
+    /// A league that is its own "league below", or two that name each other, make a ladder that never ends, and the game would wait for ever
+    /// at the turnover with no word (29/12/2026: the form offered the open league itself). (A league of another country is no error: the
+    /// original's French CFA has a Spanish league above it.)
+    fn ladder_goes_round(&mut self) {
+        let (doc, lang) = (self.doc, self.lang);
+        if self.was == Some(doc) {
+            return;
+        }
+        for path in ["rules.league_below", "rules.league_above"] {
+            let (mut seen, mut at) = (vec![self.key.to_string()], doc.at(path).str().map(str::to_string));
+            while let Some(id) = at.take() {
+                let Some(other) = self.by_key.get(&id).copied() else { break };
+                if seen.contains(&id) {
+                    let other = self.title(&id);
+                    self.add(Level::Error, path, say!(lang, "the leagues above and below one another come back to {other}: a ladder cannot go round.",
+                        "as ligas de cima e de baixo voltam a {other}: uma escada não pode dar a volta.", other = other));
+                    break;
+                }
+                seen.push(id);
+                at = other.at(path).str().map(str::to_string);
+            }
+        }
+    }
+
+    /// The cups of a confederation that take their clubs out of one another's (`mark`) are made in the order of their days, and the one made
+    /// first chooses first: two with one day leave the order unsaid.
+    fn made_on_one_day(&mut self) {
+        let (doc, lang) = (self.doc, self.lang);
+        let marks = |f: &Json| !matches!(f.get("mark"), Json::Null | Json::Bool(false));
+        let (Some(day), Some(of)) = (doc.at("dates.setup").str(), doc.at("identity.confederation").str()) else { return };
+        if !marks(doc) || self.was == Some(doc) {
+            return;
+        }
+        let other = self.files.iter().find(|(key, f)| !std::ptr::eq(*f, doc) && self.in_force(f) && !self.off.contains(key) && marks(f)
+            && f.at("identity.confederation").str() == Some(of) && f.at("dates.setup").str() == Some(day));
+        if let Some((key, _)) = other {
+            let other = self.title(key);
+            self.add(Level::Warning, "dates.setup", say!(lang, "{other} is made on the same day, and the two take their clubs out of one another's: the one made first chooses first. Give the main one the earlier day.",
+                "{other} é montada no mesmo dia, e as duas disputam os mesmos clubes: a que é montada antes escolhe antes. Dê à principal o dia mais cedo.", other = other));
+        }
+    }
+
     /// A club in the lists of two divisions plays in the last one.
     fn two_divisions(&mut self) {
         // a state league has clubs that are of a division too
@@ -3476,6 +3520,7 @@ mod tests {
             ("eng_prm", &[("class.type", "null")], Error, "class.type", "The file has to say: Type and modes > Type."),
             // what one file cites of another
             ("eng_first", &[("rules.league_above", r#""eng_prn""#)], Error, "rules.league_above", "no file of the competition \"eng_prn\", cited in Rules > League above. Did you mean \"eng_prm\"?"),
+            ("eng_first", &[("rules.league_below", r#""eng_first""#)], Error, "rules.league_below", "a ladder cannot go round"),
             ("eng_first", &[("rules.league_above", r#""eng_*""#)], Error, "rules.league_above", "no file of the competition \"eng_*\", cited in Rules > League above."),
             ("nation:eng", &[("presets.0", r#"{"label": "x", "name": "x", "targets": ["eng_*", "!eng_conf"], "patch": {"rules": {"legs": 4}}}"#)], Warning, "presets.0", "With the option \"x\" the counts do not close: There are 46 rounds, and 24 clubs (legs: 4)"),
             ("eng_first", &[("identity.nation", r#""engl""#)], Error, "identity.nation", "no file of the nation \"engl\". Did you mean \"eng\"?"),

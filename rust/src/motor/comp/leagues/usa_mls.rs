@@ -578,8 +578,8 @@ pub(crate) unsafe extern "thiscall" fn usa_mls_add_result(this: u32, game: u32, 
 /// New England, MetroStars, Tampa Bay, D.C. United, Columbus and Miami (the keys 0x9d0390, 0x9d0394, 0x9d0388,
 /// 0x9d0384, 0x9d03a4, 0x9d0380), 0x414 (West) for Colorado, Dallas, Kansas City, Los Angeles, San Jose and Chicago
 /// (0x9d03a8, 0x9d03a0, 0x9d039c, 0x9d0398, 0x9d038c, 0x9d037c); 0 for a club whose league (`.division()`) is not the
-/// MLS (key `KEY_CLUB_COMP_AMERICAN_MAJOR_LEAGUE`); an MLS club outside the twelve: the error box (usa_mls.cpp,
-/// line 0x743) and 0.
+/// MLS (key `KEY_CLUB_COMP_AMERICAN_MAJOR_LEAGUE`); an MLS club outside the twelve: a conference by its row (the
+/// original: the error box of usa_mls.cpp, line 0x743, and 0).
 /// Original: `usa_mls_get_club_all_star_conference` (0x90a000, usa_mls.cpp, cdecl).
 pub(crate) unsafe extern "C" fn usa_mls_get_club_all_star_conference(club: u32) -> u16 {
     let club = Club(club);
@@ -597,8 +597,10 @@ pub(crate) unsafe extern "C" fn usa_mls_get_club_all_star_conference(club: u32) 
     if OESTE.iter().any(|&k| read_usize(k) == id) {
         return 0x414;
     }
-    show_error_at(0xaa1fb4, 0x743); // usa_mls.cpp
-    0
+    // An MLS of other clubs (another database, or a competition file that fills it). The original shows its error box here
+    // (usa_mls.cpp, line 0x743) and gives 0, and the All-Star Game, which asks for each club, falls on its day: such a club
+    // is of a conference by its row.
+    if id % 2 == 0 { 0x413 } else { 0x414 }
 }
 
 /// MLS: 32 games per team (+0xa7; four round robins in +0x3c); win 3, draw 1; tie-break by goal difference, goals
@@ -921,8 +923,8 @@ pub(crate) const MLS_INLINE_RULES: [(u32, u8, u32); 18] = [
 
 /// The MLS division code of a club: 0 for a club whose league (`.division()`) is missing or is not the MLS
 /// (`KEY_CLUB_COMP_AMERICAN_MAJOR_LEAGUE`); for an MLS club, the code of the division whose keys hold its id
-/// (`MLS_DIVISION_KEYS`); an MLS club outside the twelve: the "Error" box (usa_mls.cpp, line 0x71b) and 0. Only the
-/// word is the result.
+/// (`MLS_DIVISION_KEYS`); an MLS club outside the twelve: a division by its row (the original: the "Error" box of
+/// usa_mls.cpp, line 0x71b, and 0). Only the word is the result.
 ///
 /// Called by the MLS table and stages (`create_table`, `create_division_stage`), the All-Star draw and two screens.
 /// Original: `usa_mls_get_club_division` (0x909ec0, usa_mls.cpp, cdecl).
@@ -938,8 +940,9 @@ pub(crate) unsafe extern "C" fn usa_mls_get_club_division(club: u32) -> u16 {
             return code;
         }
     }
-    show_error_at(0xaa1fb4, 0x71b); // "...\comp\leagues\usa_mls.cpp"
-    0
+    // An MLS of other clubs: the original shows its error box (usa_mls.cpp, line 0x71b) and gives 0, once for each such club
+    // when the All-Star Game is made. Such a club is of a division by its row.
+    MLS_DIVISION_KEYS[(id % 3) as usize].0
 }
 
 /// qsort order of the six-byte play-off entries (club, then the points as a signed word at +4): the most points first

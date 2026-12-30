@@ -24,7 +24,7 @@
  "engine": "data",
  "identity": {
   "db": "Brazilian Rio de Janeiro Série B1",
-  "db_aliases": ["Campeonato Carioca Série B1", "Carioca Série B1", "Campeonato Carioca da Série B1"],
+  "db_aliases": ["Campeonato Carioca Série B1", "Carioca Série B1", "Campeonato Carioca da Série B1", "Brazilian Campeonato Carioca Série B1"],
   "nation": "bra",
   "roles": ["nation.state_league"]
  },

@@ -7,17 +7,13 @@
  "like": "cro",
  "identity": {"db": "Romania", "continent": "europe"},
  "about": {
-  "pt": "Temporada de julho a maio. Três divisões, de 16, 22 e 96 clubes. Também estão aqui: Copa da Romênia e Supercopa da Romênia.",
-  "en": "The season goes from July to May. Three divisions, of 16, 22 and 96 clubs. Also here: Romanian Cup and Romanian Super Cup.",
+  "pt": "Temporada de julho a maio. Três divisões, de 16, 22 e 96 clubes. Também estão aqui: Copa da Romênia e Supercopa da Romênia. Janelas de transferências: de 16 de junho a 7 de setembro e de 12 de janeiro a 8 de fevereiro.",
+  "en": "The season goes from July to May. Three divisions, of 16, 22 and 96 clubs. Also here: Romanian Cup and Romanian Super Cup. Transfer windows: from 16 June to 7 September and from 12 January to 8 February.",
   "regulation": "2026/27",
   "not_as_real": [
    {
-    "pt": "As janelas de transferências são as usuais da confederação: as do país não foram procuradas.",
-    "en": "The transfer windows are the usual ones of the confederation: those of the country were not looked up."
-   },
-   {
-    "pt": "Cartões e empréstimos são como na Croácia do jogo original, o país mais parecido na temporada.",
-    "en": "Cards and loans are as in Croatia in the original game, the most similar country in the season."
+    "pt": "Os cartões são como na Croácia do jogo original, o país mais parecido na temporada.",
+    "en": "Cards are as in Croatia in the original game, the most similar country in the season."
    },
    {
     "pt": "Banco de nove e cinco substituições em tudo: não foram conferidos.",
@@ -35,8 +31,8 @@
  "season": {"start": "04/07", "start_weekday": null, "end": "19/06", "end_weekday": null, "end_day": "20/06", "calendar_year": false},
  "transfers": {
   "windows": [
-   {"open": "01/07", "open_moves_to": null, "close": "01/09", "close_moves_to": null},
-   {"open": "18/01", "open_moves_to": null, "close": "15/02", "close_moves_to": null}
+   {"open": "16/06", "close": "07/09", "open_moves_to": null, "close_moves_to": null},
+   {"open": "12/01", "close": "08/02", "open_moves_to": null, "close_moves_to": null}
   ],
   "loans": {"mode": "window_only"},
   "loan_end": "any_time",

@@ -17,7 +17,7 @@
  "engine": "data",
  "identity": {
   "db": "Brazilian Paraná Terceira Divisão",
-  "db_aliases": ["Campeonato Paranaense Terceira Divisão", "Paranaense Terceira Divisão"],
+  "db_aliases": ["Campeonato Paranaense Terceira Divisão", "Paranaense Terceira Divisão", "Brazilian Campeonato Paranaense Terceira Divisão"],
   "nation": "bra",
   "roles": ["nation.state_league"]
  },

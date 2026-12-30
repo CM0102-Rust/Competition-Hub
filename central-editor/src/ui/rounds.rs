@@ -4,7 +4,7 @@ use super::form::{add_button, At, Form};
 use super::theme::{self, colors, small};
 use crate::hub::calendar::{problems, rounds_of, Day, Request, WEEKDAYS};
 use crate::hub::json::{object, Json};
-use crate::hub::lang::Lang;
+use crate::hub::lang::{pick, Lang};
 use crate::hub::schema::{self, competition as lines, words, Kind};
 use crate::model::bracket::counted;
 use crate::model::dates::{by_stages, day_of, played, stage_dates, table_dates};
@@ -60,7 +60,7 @@ fn rows<'a>(form: &mut Form<'a>, ui: &mut Ui, at: &At<'a>) {
             form.mark(ui, &one.of(k).path, r);
         };
         let r = ui.push_id(i, |ui| ui.horizontal(|ui| {
-            let color = if one.changed() { colors(ui).yellow } else { colors(ui).grey };
+            let color = if one.changed() { colors(ui).edited } else { colors(ui).grey };
             ui.add_sized([widths[0], 28.0], egui::Label::new(RichText::new((i + 1).to_string()).size(13.0).color(color)));
             for (k, w) in [("date", widths[1]), ("year", widths[2]), ("weekday", widths[3])] {
                 cell(form, ui, k, w);
@@ -68,7 +68,7 @@ fn rows<'a>(form: &mut Form<'a>, ui: &mut Ui, at: &At<'a>) {
             let day = day_of(one.v, form.year);
             let text = day.map_or("–".to_string(), |d| real(d, lang));
             let weekend = day.is_some_and(|d| d.weekday() >= 5);
-            ui.add_sized([widths[4], 28.0], egui::Label::new(RichText::new(text).size(13.0).color(if weekend { colors(ui).green } else { colors(ui).yellow })));
+            ui.add_sized([widths[4], 28.0], egui::Label::new(RichText::new(text).size(13.0).color(if weekend { colors(ui).green } else { colors(ui).blue })));
             cell(form, ui, "slot", widths[5]);
             let moved = one.v.get("tv").arr().len();
             let tv = if moved > 0 { moved.to_string() } else { "–".to_string() };
@@ -117,8 +117,8 @@ fn week_after(round: &Json, year: i32) -> Json {
     v
 }
 
-/// The days of a season, a month on each line. Weekend days are green and the others yellow; the days without matches
-/// are dark, and a day with something wrong is red.
+/// The days of a season, a month on each line. Weekend days are green and the others blue; the days without matches
+/// are dark, and a day with something wrong is red. What the colours are is said below.
 fn year_of_days(ui: &mut Ui, days: &BTreeMap<Day, (String, bool)>, closed: &[(Day, Day)], lang: Lang) {
     let (Some(first), Some(last)) = (days.keys().next(), days.keys().last()) else { return };
     let ((_, m, y), (_, m2, y2)) = (first.date(), last.date());
@@ -146,7 +146,7 @@ fn year_of_days(ui: &mut Ui, days: &BTreeMap<Day, (String, bool)>, closed: &[(Da
             let (fill, edge) = match days.get(&day) {
                 Some((_, true)) => (c.red, c.red),
                 Some(_) if day.weekday() >= 5 => (c.green, c.green),
-                Some(_) => (c.yellow, c.yellow),
+                Some(_) => (c.blue, c.blue),
                 None if off => (c.back, c.grey.gamma_multiply(0.5)),
                 None if day.weekday() >= 5 => (c.inner, c.grey.gamma_multiply(0.45)),
                 None => (c.inner, c.line),
@@ -158,6 +158,23 @@ fn year_of_days(ui: &mut Ui, days: &BTreeMap<Day, (String, bool)>, closed: &[(Da
             }
         }
     }
+    ui.horizontal_wrapped(|ui| {
+        ui.spacing_mut().item_spacing = Vec2::new(4.0, 0.0);
+        let mut mark = |fill, edge, text: &str| {
+            let (rect, _) = ui.allocate_exact_size(Vec2::splat(18.0), Sense::hover());
+            ui.painter().rect(Rect::from_center_size(rect.center(), Vec2::splat(11.0)), 3.0, fill, Stroke::new(1.0_f32, edge), egui::StrokeKind::Inside);
+            ui.label(small(ui, text));
+            ui.add_space(8.0);
+        };
+        mark(c.green, c.green, pick(lang, "weekend", "fim de semana"));
+        mark(c.blue, c.blue, pick(lang, "midweek", "meio da semana"));
+        if !closed.is_empty() {
+            mark(c.back, c.grey.gamma_multiply(0.5), pick(lang, "no matches allowed", "dia sem jogos"));
+        }
+        if days.values().any(|d| d.1) {
+            mark(c.red, c.red, pick(lang, "clash", "choque"));
+        }
+    });
 }
 
 /// What the generator would make, kept while nothing changes.
@@ -233,7 +250,9 @@ pub fn page(form: &mut Form, ui: &mut Ui, year: &mut i32) {
     let now = in_year(form.file, form.year);
     let request = Request::read(&[&now], nation, form.year, lang);
     let main = rounds_of(now.get("calendar"), form.year);
-    let wrong = request.as_ref().map(|r| problems(&main, r)).unwrap_or_default();
+    // the original's own calendar is not the player's to answer for
+    let as_it_was = form.p.entry(form.key).is_some_and(|e| !e.is_mine());
+    let wrong = request.as_ref().map(|r| problems(&main, r)).ok().filter(|_| !as_it_was).unwrap_or_default();
     let days = days_in_words(form, &now, &wrong);
     // the calendars the file has for different years, and the one of this season
     let all = places(form.file, "calendar", form.year);

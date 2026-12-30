@@ -24,7 +24,7 @@
  "engine": "data",
  "identity": {
   "db": "Brazilian Espírito Santo Série B",
-  "db_aliases": ["Campeonato Capixaba Série B", "Capixaba Série B", "Capixabão Série B"],
+  "db_aliases": ["Campeonato Capixaba Série B", "Capixaba Série B", "Capixabão Série B", "Brazilian Campeonato Capixaba Série B"],
   "nation": "bra",
   "roles": ["nation.state_league"]
  },

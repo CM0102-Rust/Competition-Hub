@@ -49,6 +49,7 @@
    ]
   }
  ],
+ "dates": {"setup": "08/06"},
  "entrants": [
   {"from": "gua_first", "winner": true},
   {"from": "gua_first", "places": ["gua_first:stage:0:1"], "order": "reputation", "count": 1},

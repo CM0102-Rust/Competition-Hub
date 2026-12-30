@@ -29,7 +29,7 @@
   ]
  },
  "engine": "data",
- "identity": {"db": "Copa Paulista", "db_aliases": ["Copa Paulista de Futebol", "Copa FPF", "Copa Estado de São Paulo"], "nation": "bra", "roles": []},
+ "identity": {"db": "Copa Paulista", "db_aliases": ["Copa Paulista de Futebol", "Copa FPF", "Copa Estado de São Paulo", "Brazilian Copa Paulista"], "nation": "bra", "roles": []},
  "new_competition": {"name": "Copa Paulista", "short_name": "Copa Paulista", "abbreviation": "CPA", "reputation": 8},
  "class": {"type": "group_cup"},
  "optional": true,

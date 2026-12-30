@@ -80,6 +80,7 @@ fn judge(mut files: Vec<(String, Json)>, whose: &Owners, db: Option<&Database>, 
             match absent(f, &files, &|file, id, names| db.is_none_or(|db| held(db, &files, file, id, names))) {
                 None => refused.push((f.file.clone(), line(f))),
                 Some(club) => match lacks.iter_mut().find(|(k, _)| *k == f.file) {
+                    Some((_, clubs)) if clubs.contains(&club) => {} // (a club that two lists of the file name is one club)
                     Some((_, clubs)) => clubs.push(club),
                     None => lacks.push((f.file.clone(), vec![club])),
                 },
@@ -140,10 +141,10 @@ pub(crate) unsafe fn fit_to(mut db: Database, lang: Lang) -> Option<String> {
         central_store::fit(&made.pack);
         // (the numbers are the editor's to say: its page has every link)
         let what = match (lang, made.proposed.is_empty()) {
-            (Lang::En, false) => "The game recognised the competitions of this database, and plays its leagues with the clubs they have. The hub's editor shows each link.",
-            (Lang::Pt, false) => "O jogo reconheceu as competições desta base e joga as ligas com os clubes que elas têm. O editor da Central mostra cada ligação.",
-            (Lang::En, true) => "The leagues of this database are played with the clubs they have. The hub's editor shows each one.",
-            (Lang::Pt, true) => "As ligas desta base são jogadas com os clubes que elas têm. O editor da Central mostra cada uma.",
+            (Lang::En, false) => "The competitions of this database were recognised, and its leagues are played with the clubs it has. There is nothing you need to do.",
+            (Lang::Pt, false) => "As competições desta base foram reconhecidas, e as ligas são jogadas com os clubes que ela tem. Você não precisa fazer nada.",
+            (Lang::En, true) => "The leagues of this database are played with the clubs it has. There is nothing you need to do.",
+            (Lang::Pt, true) => "As ligas desta base são jogadas com os clubes que ela tem. Você não precisa fazer nada.",
         }.to_string();
         central::announce(format!("central: {} ({} found by their place, {} ms)", what, made.proposed.len(), start.elapsed().as_millis()));
         told = Some(what);
@@ -167,7 +168,7 @@ pub(crate) unsafe fn check() {
     }
     let (lang, start) = (language(), std::time::Instant::now());
     let (changed, unknown) = told_of_asked(&central_store::asks(), lang); // (a pack may have options alone)
-    *ASKED.lock().unwrap_or_else(|e| e.into_inner()) = Some(format!("{}: {}.", pick(lang, "The options these files ask for", "As opções que estes arquivos pedem"), changed.join(", "))).filter(|_| !changed.is_empty() && !opt_legends::alone());
+    *ASKED.lock().unwrap_or_else(|e| e.into_inner()) = Some(format!("{}: {}.", pick(lang, "These competitions ask for", "As competições deste jogo pedem"), changed.join(", "))).filter(|_| !changed.is_empty() && !opt_legends::alone());
     for one in unknown {
         central_data::refuse(format!("{}: {}", pick(lang, "an option this version of the game does not have", "uma opção que esta versão do jogo não tem"), one));
     }
@@ -179,21 +180,72 @@ pub(crate) unsafe fn check() {
     if let Some(db) = &mut db {
         db.learn(files.iter().map(|f| &f.1));
     }
+    let shown: Vec<(String, String)> = files.iter().map(|(k, f)| (k.clone(), shown_name(k, f, db.as_ref()))).collect();
+    let name = |key: &str| shown.iter().find(|(k, _)| k == key).map_or(key, |(_, n)| n.as_str()).to_string();
     let whose = Owners { edited: &central::edited, players: &central_store::of_the_player, instead: &central_store::instead };
     let Judged { out, absent, warnings } = judge(files, &whose, db.as_ref(), lang);
     warnings.into_iter().for_each(|w| central::announce(format!("central: warning: {}", w)));
     if !out.is_empty() {
         central_store::leave_out(&out.iter().map(|(k, _)| k.clone()).collect::<Vec<_>>());
     }
+    // (the log has the file and what is wrong in it; the box, the name the player knows and what he can do)
     for (key, why) in &out {
-        central_data::refuse(format!("{} {}: {}", key, pick(lang, "left out", "ficou de fora"), why));
+        central::announce(format!("central: {} {}: {}", key, pick(lang, "left out", "ficou de fora"), why));
+        central_data::tell(told_of(&Told::Out(name(key)), lang));
     }
     for (key, clubs) in &absent {
         let what = pick(lang, "clubs that are not in this database", "clubes que não estão nesta base");
-        central_data::refuse(format!("{}: {} {}: {}", key, clubs.len(), what, clubs.join(", ")));
+        central::announce(format!("central: {}: {} {}: {}", key, clubs.len(), what, clubs.join(", ")));
+        if absent.len() <= FEW {
+            central_data::tell(told_of(&Told::Lacks(name(key), clubs.len()), lang));
+        }
+    }
+    if absent.len() > FEW {
+        central_data::tell(told_of(&Told::Many(absent.len()), lang));
     }
     central_store::with_the_hub();
+    if central_rows::fresh() {
+        central_foreign::play_every_cup();
+    }
     central::announce(format!("central: the files judged in {} ms", start.elapsed().as_millis()));
+}
+
+/// The most competitions whose missing clubs the box tells one by one: more of them are one line, and the list is the log's.
+const FEW: usize = 3;
+
+/// What the box says of the player's files.
+enum Told {
+    /// The file of this competition was left out.
+    Out(String),
+    /// This competition names so many clubs the database does not have.
+    Lacks(String, usize),
+    /// So many competitions do.
+    Many(usize),
+}
+
+/// In the words of who plays: no key of a file, no member of the format.
+fn told_of(what: &Told, lang: Lang) -> String {
+    match (what, lang) {
+        (Told::Out(name), Lang::En) => format!("{name}: its file has an error and was left out. Open cm0102-hub-editor.exe to see what it is."),
+        (Told::Out(name), Lang::Pt) => format!("{name}: o arquivo tem um erro e ficou de fora. Abra o cm0102-hub-editor.exe para ver o que é."),
+        (Told::Lacks(name, 1), Lang::En) => format!("{name}: 1 club is not in your database. The competition is played without it."),
+        (Told::Lacks(name, 1), Lang::Pt) => format!("{name}: 1 clube não está na sua base. A competição é jogada sem ele."),
+        (Told::Lacks(name, n), Lang::En) => format!("{name}: {n} clubs are not in your database. The competition is played without them."),
+        (Told::Lacks(name, n), Lang::Pt) => format!("{name}: {n} clubes não estão na sua base. A competição é jogada sem eles."),
+        (Told::Many(n), Lang::En) => format!("In {n} competitions your database lacks clubs, and they are played without them. The list is in ddraw.log. A newer database lacks fewer."),
+        (Told::Many(n), Lang::Pt) => format!("Em {n} competições faltam clubes na sua base, e elas são jogadas sem eles. A lista está no ddraw.log. Numa base mais nova faltam menos."),
+    }
+}
+
+/// The name the player knows a file by: its own label, the database's name for it, the first one the file gives, its key.
+fn shown_name(key: &str, file: &Json, db: Option<&Database>) -> String {
+    let file = whole(file);
+    if let Some(label) = file.get("label").str().or(file.at("new_competition.name").str()).filter(|l| !l.is_empty()) {
+        return label.to_string();
+    }
+    let names = central_names::names_of(file.get("identity"));
+    let known = db.and_then(|db| db.comp(names.iter().copied())).map(|c| c.name.clone());
+    known.or_else(|| names.first().map(|n| n.to_string())).unwrap_or_else(|| key.to_string())
 }
 
 /// The lines of the box: the first ones, each cut where it would take the place of the others, and how many more.

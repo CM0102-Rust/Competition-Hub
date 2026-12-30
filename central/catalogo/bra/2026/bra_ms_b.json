@@ -24,7 +24,7 @@
  "engine": "data",
  "identity": {
   "db": "Brazilian Mato Grosso do Sul Série B",
-  "db_aliases": ["Campeonato Sul-Mato-Grossense Série B", "Sul-Mato-Grossense Série B"],
+  "db_aliases": ["Campeonato Sul-Mato-Grossense Série B", "Sul-Mato-Grossense Série B", "Brazilian Campeonato Sul-Mato-Grossense Série B"],
   "nation": "bra",
   "roles": ["nation.state_league"]
  },

@@ -6,8 +6,8 @@
  "label": "Portugal",
  "source": "2026/27",
  "about": {
-  "pt": "As regras de Portugal na temporada 2026/27: quatro divisões, a Taça de Portugal, a Taça da Liga e a Supertaça. As contratações e os empréstimos são feitos de 1º de julho a 1º de setembro e durante o mês de janeiro. Não há limite de estrangeiros. Quem fica dez anos no mesmo clube ganha a nacionalidade portuguesa; para brasileiros, africanos de língua portuguesa e europeus da União bastam sete anos.",
-  "en": "The rules of Portugal in the 2026/27 season: four divisions, the Taça de Portugal, the Taça da Liga and the Supertaça. Players are signed and lent from 1 July to 1 September and through January. There is no limit on foreigners. A player who stays ten years at the same club becomes a Portuguese citizen; for Brazilians, Portuguese-speaking Africans and citizens of the European Union seven years are enough.",
+  "pt": "As regras de Portugal na temporada 2026/27: quatro divisões, a Taça de Portugal, a Taça da Liga e a Supertaça. As contratações e os empréstimos são feitos de 1º de julho a 15 de setembro e de 4 de janeiro a 6 de fevereiro. Não há limite de estrangeiros. Quem fica dez anos no mesmo clube ganha a nacionalidade portuguesa; para brasileiros, africanos de língua portuguesa e europeus da União bastam sete anos.",
+  "en": "The rules of Portugal in the 2026/27 season: four divisions, the Taça de Portugal, the Taça da Liga and the Supertaça. Players are signed and lent from 1 July to 15 September and from 4 January to 6 February. There is no limit on foreigners. A player who stays ten years at the same club becomes a Portuguese citizen; for Brazilians, Portuguese-speaking Africans and citizens of the European Union seven years are enough.",
   "regulation": {"pt": "FPF e Liga Portugal, temporada 2026/27", "en": "FPF and Liga Portugal, 2026/27 season"},
   "not_as_real": [
    {
@@ -59,8 +59,8 @@
  },
  "transfers": {
   "windows": [
-   {"open": "01/07", "open_moves_to": null, "close": "01/09", "close_moves_to": null},
-   {"open": "01/01", "open_moves_to": null, "close": "01/02", "close_moves_to": null}
+   {"open": "01/07", "close": "15/09", "open_moves_to": null, "close_moves_to": null},
+   {"open": "04/01", "close": "06/02", "open_moves_to": null, "close_moves_to": null}
   ],
   "loans": {"mode": "window_only", "window_only": true},
   "loan_end": "any_time",

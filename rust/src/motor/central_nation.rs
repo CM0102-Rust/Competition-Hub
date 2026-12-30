@@ -285,8 +285,8 @@ pub(crate) fn forget() {
 }
 
 /// Before the `*.tmp` files are packed: the years of the seasons of the nations of ours, in `our_nations.tmp`; a career
-/// without them has no such file.
-pub(crate) unsafe fn to_save(temporary: *const u8) {
+/// without them has no such file. False when it could not be written.
+pub(crate) unsafe fn to_save(temporary: *const u8) -> bool {
     let years = |k: u32| {
         let entry = key_row((ORIGINAL_ROWS + k) as i32);
         Json::from(vec![(read_u16(entry + KEY_NATION_RECORD_START_YEAR) as i64).into(), (read_u16(entry + KEY_NATION_RECORD_END_YEAR) as i64).into()])
@@ -295,8 +295,10 @@ pub(crate) unsafe fn to_save(temporary: *const u8) {
     let file = save_file(temporary, c"our_nations.tmp");
     let _ = std::fs::remove_file(&file); // another save's
     if !seasons.is_empty() && std::fs::write(file, Json::from(seasons).text()).is_err() {
-        linha("central: our_nations.tmp could not be written: the saved game starts the seasons of its new nations again");
+        linha("central: our_nations.tmp could not be written: the career is not saved");
+        return false;
     }
+    true
 }
 
 /// After the `*.tmp` files are unpacked.

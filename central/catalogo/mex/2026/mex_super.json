@@ -44,6 +44,7 @@
    ]
   }
  ],
+ "dates": {"setup": "08/06"},
  "entrants": [
   {"from": "mex_first", "winner": true},
   {"from": "mex_first", "places": ["mex_first:stage:0:1"], "order": "reputation", "count": 1},

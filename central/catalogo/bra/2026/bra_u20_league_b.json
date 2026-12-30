@@ -4,6 +4,7 @@
  "kind": "competition",
  "id": "bra_u20_league_b",
  "label": "Campeonato Brasileiro Sub-20 Série B",
+ "needs": ["bra_u20_league"],
  "about": {
   "pt": "Dezesseis times sub-20 em dois grupos de oito, em turno único, de abril a maio. Os quatro primeiros de cada grupo vão ao mata-mata em jogo único: quartas e semifinais em junho e a final em julho. O empate vai aos pênaltis. Sobem três à Série A da categoria: os dois finalistas e o melhor dos que perdem a semifinal.",
   "en": "Sixteen under-20 teams in two groups of eight, each meeting the others once, in April and May. The first four of each group go to the knockout of single matches: quarter-finals and semi-finals in June and the final in July. A draw goes to penalties. Three go up to the Série A of the category: the two finalists and the better of the two losers of the semi-finals.",
@@ -143,7 +144,16 @@
    "places": {"direct": 1, "playoff_up": 0, "playoff_down": 0, "relegated": 0}
   }
  ],
- "entrants": [],
+ "entrants": [
+  {
+   "clubs": [
+    "Ceará Sporting Club U21", "Associação Chapecoense de Futebol U21", "Goiás Esporte Clube U21", "Mirassol Futebol Clube (SP) U21",
+    "Grêmio Novorizontino (SP) U21", "Coritiba Foot Ball Club U21", "Sport Club do Recife U21", "Vila Nova Futebol Clube (GO) U21", "Clube do Remo (PA) U21",
+    "Associação Atlética Ponte Preta U21", "Esporte Clube  XV de Novembro de Piracicaba U21", "Dourados Atlético Clube U21", "Londrina Esporte Clube (PR) U21",
+    "São Bernardo FC U21", "Clube Náutico Capibaribe U21", "Paraná Clube U21"
+   ]
+  }
+ ],
  "optional": true,
  "new_competition": {
   "name": "Brazilian Under 20 Second Division",

@@ -83,6 +83,13 @@ pub(crate) unsafe fn usa_mls_all_stars_club_by_index(i: u32) -> u32 {
     read_usize(G_CLUB_TABLE).wrapping_add(i.wrapping_mul(club::SIZE))
 }
 
+/// Whether a club of the table is one of the two teams the All-Star Game makes up. They have no players of their own and get the
+/// United States for a country from the game (`set_up_all_star_teams`): a league or a cup that looks for the best clubs of the
+/// country in no league must not take one of them for a club.
+pub(crate) unsafe fn is_all_star_team(club: Club) -> bool {
+    [G_KEY_CLUB_MLS_ALL_STARS_EAST, G_KEY_CLUB_MLS_ALL_STARS_WEST].iter().any(|key| read_i32(*key) >= 0 && club.addr() == usa_mls_all_stars_club_by_index(read_usize(*key)))
+}
+
 /// `UsaMlsAllStars::set_up_teams()` (`set_up_teams`, thiscall, ret 0, usa_mls_all_stars.cpp): the two teams of the All-Star
 /// Game; returns 1.
 ///
@@ -341,19 +348,67 @@ pub(crate) const MLS_ALL_STAR_GAME_CTOR_FIELDS: [(u32, u8, u32); 7] = [(cup::STA
 pub(crate) unsafe extern "thiscall" fn usa_mls_all_stars_select_squads(this: u32) {
     let cup = Cup(this);
     let mls = League(read_usize(read_usize(G_COMP_OBJECT_TABLE) + read_usize(KEY_CLUB_COMP_AMERICAN_MAJOR_LEAGUE) * 4));
-    let first_stage = League(read_usize(mls.stages()));
-    let second_stage = League(read_usize(mls.stages() + 4));
+    // (the stages an MLS of another format lacks are none: see below)
+    let stage = |k: u32| if mls.is_null() || mls.stages() == 0 || mls.stage_count() <= k { League(0) } else { League(read_usize(mls.stages() + 4 * k)) };
+    let (first_stage, second_stage) = (stage(0), stage(1));
     let round = cup.round_table();
     let mut date = [0u16; 4];
     exe::new_date(date.as_mut_ptr() as u32, read_u16(round + cup_round::DAY) as u32,
         (read_u8(round + cup_round::YEAR_OFFSET) as i8 as i16).wrapping_add(cup.year()) as u16 as u32);
     covered!("cx03_20 all-star squads");
+    // An MLS that is not the original's (other clubs, or stages of another format: a competition file, another database) has no
+    // conference tables in its stages 0 and 1, and the original reads them all the same: the game closed on this day. Each selection
+    // is then called up from every MLS club of its conference.
+    let is_table = |stage: League| !stage.is_null() && stage.comp_type() == comp_type::LEAGUE;
+    let other = mls.is_null() || !is_table(first_stage) || !is_table(second_stage) || !mls_of_the_twelve();
     let mut east = [0u32; 400];
-    let n = collect_all_star_candidates(&mut east, mls, first_stage, 0x413, &date);
+    let n = if other { collect_all_star_conference(&mut east, 0x413, &date) } else { collect_all_star_candidates(&mut east, mls, first_stage, 0x413, &date) };
     fill_all_star_squad(&mut east, n, G_KEY_CLUB_MLS_ALL_STARS_EAST, 0x1dc);
     let mut west = [0u32; 400];
-    let n = collect_all_star_candidates(&mut west, second_stage, first_stage, 0x414, &date);
+    let n = if other { collect_all_star_conference(&mut west, 0x414, &date) } else { collect_all_star_candidates(&mut west, second_stage, first_stage, 0x414, &date) };
     fill_all_star_squad(&mut west, n, G_KEY_CLUB_MLS_ALL_STARS_WEST, 0x221);
+}
+
+/// Whether every club of the MLS is one of the twelve the original knows by its keys.
+unsafe fn mls_of_the_twelve() -> bool {
+    let mls = read_usize(KEY_CLUB_COMP_AMERICAN_MAJOR_LEAGUE);
+    let in_it = |c: &Club| !c.division().is_null() && read_usize(c.division().addr()) == mls;
+    let known = |c: &Club| MLS_DIVISION_KEYS.iter().any(|(_, keys)| keys.iter().any(|k| read_usize(*k) == read_usize(c.addr())));
+    (0..read_i32(G_CLUB_COUNT).max(0) as u32).map(|i| Club(usa_mls_all_stars_club_by_index(i))).filter(in_it).all(|c| known(&c))
+}
+
+/// The players a selection can call up in an MLS that is not the original's: the ones of every MLS club of its conference
+/// (`usa_mls_get_club_all_star_conference`), by the same rule for each player (`add_all_star_candidates`).
+unsafe fn collect_all_star_conference(list: &mut [u32], conference: u16, date: &[u16; 4]) -> i16 {
+    let mut n: i16 = 0;
+    for i in 0..read_i32(G_CLUB_COUNT).max(0) as u32 {
+        let club = usa_mls_all_stars_club_by_index(i);
+        if usa_mls_get_club_all_star_conference(club) == conference {
+            add_all_star_candidates(list, &mut n, club, date);
+        }
+    }
+    n
+}
+
+/// The players of a club that a selection can call up join `list`, while it has room: each one of the squad (`club.squad`, 50 slots)
+/// with a player record, not out injured, free of international duty on `date` and still at that club.
+unsafe fn add_all_star_candidates(list: &mut [u32], n: &mut i16, club: u32, date: &[u16; 4]) {
+    for slot in 0..50u32 {
+        let person = Staff(Club(club).squad(slot));
+        if person.is_null() || person.player().is_null() {
+            continue;
+        }
+        if exe::injury_get_player_injury_status(read_usize(G_INJURY), person) == 2 {
+            continue;
+        }
+        if exe::nationalteams_get_international_duty_club(read_usize(G_NATIONAL_TEAMS), person, date.as_ptr() as u32, 0u32, 0, 0) != 0 {
+            continue;
+        }
+        if person.club_job().addr() == club && (*n as u32 as usize) < list.len() {
+            list[*n as u32 as usize] = person.addr();
+            *n = n.wrapping_add(1);
+        }
+    }
 }
 
 /// Comparer for `usa_mls_all_stars_select_squads`: side by side over the two All-Star clubs' squads (the 50 slots each);
@@ -382,22 +437,7 @@ pub(crate) unsafe fn collect_all_star_candidates(list: &mut [u32], first: League
             if pass == 1 && usa_mls_get_club_all_star_conference(club) != conference {
                 continue;
             }
-            for slot in 0..50u32 {
-                let person = Staff(Club(club).squad(slot));
-                if person.is_null() || person.player().is_null() {
-                    continue;
-                }
-                if exe::injury_get_player_injury_status(read_usize(G_INJURY), person) == 2 {
-                    continue;
-                }
-                if exe::nationalteams_get_international_duty_club(read_usize(G_NATIONAL_TEAMS), person, date.as_ptr() as u32, 0u32, 0, 0) != 0 {
-                    continue;
-                }
-                if person.club_job().addr() == club {
-                    list[n as u32 as usize] = person.addr();
-                    n = n.wrapping_add(1);
-                }
-            }
+            add_all_star_candidates(list, &mut n, club, date);
         }
     }
     n

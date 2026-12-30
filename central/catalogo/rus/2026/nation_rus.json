@@ -5,18 +5,26 @@
  "id": "rus",
  "label": "Rússia",
  "about": {
-  "pt": "As três divisões nacionais da Rússia, a Copa e a Supercopa. A temporada vai de julho ao começo de junho, com uma pausa de quase três meses no inverno; no jogo original ela era a do ano civil. Há duas janelas de transferência, de 9 de junho a 1º de setembro e de 27 de janeiro a 26 de fevereiro, e os empréstimos só acontecem com elas abertas. Um clube relaciona no máximo oito estrangeiros na Premier League e na Copa e quatro na Primeira Liga; na Segunda Liga, nenhum.",
-  "en": "The three national divisions of Russia, the Cup and the Super Cup. The season goes from July to the beginning of June, with a winter break of almost three months; in the original game it was the one of the calendar year. There are two transfer windows, from the 9th of June to the 1st of September and from the 27th of January to the 26th of February, and loans are made only while they are open. A club names at most eight foreigners in the Premier League and in the Cup and four in the First League; in the Second League, none.",
+  "pt": "As três divisões nacionais da Rússia, a Copa e a Supercopa. A temporada vai de julho ao começo de junho, com uma pausa de quase três meses no inverno; no jogo original ela era a do ano civil. Há duas janelas de transferência, de 19 de junho a 10 de setembro e de 22 de janeiro a 18 de fevereiro, e os empréstimos só acontecem com elas abertas. Um clube da Premier League tem no máximo doze estrangeiros. Num jogo, um clube relaciona no máximo sete na Premier League e na Copa e quatro na Primeira Liga; na Segunda Liga, nenhum. Os da Armênia, da Bielorrússia, do Cazaquistão e do Quirguistão não contam como estrangeiros.",
+  "en": "The three national divisions of Russia, the Cup and the Super Cup. The season goes from July to the beginning of June, with a winter break of almost three months; in the original game it was the one of the calendar year. There are two transfer windows, from the 19th of June to the 10th of September and from the 22nd of January to the 18th of February, and loans are made only while they are open. A club of the Premier League has at most twelve foreigners. For a match, a club names at most seven in the Premier League and in the Cup and four in the First League; in the Second League, none. Those from Armenia, Belarus, Kazakhstan and Kyrgyzstan do not count as foreigners.",
   "regulation": "2026/27",
   "not_as_real": [
    {
-    "pt": "Os clubes e a seleção da Rússia estão suspensos das competições da UEFA desde 2022: isso é do arquivo do mundo (suspended_nations), e não deste.",
-    "en": "Russian clubs and the national team have been suspended from UEFA competitions since 2022: that is in the world file (suspended_nations), not in this one."
+    "pt": "Os clubes e a seleção da Rússia estão suspensos pela UEFA desde 2022. Isso fica nas Regras gerais, e não aqui.",
+    "en": "Russia's clubs and national team have been suspended by UEFA since 2022. That is in General rules, not here."
    },
    {"pt": "Os cartões e as suspensões são os do jogo original.", "en": "Cards and suspensions are those of the original game."},
    {
     "pt": "Dos segundos times, só os de clubes com times nas três divisões em 2026/27 e os da base original estão nos pares.",
     "en": "Of the second teams, only those of clubs with teams in all three divisions in 2026/27 and those of the original database are in the pairs."
+   },
+   {
+    "pt": "Na regra os sete são os que estão em campo; o jogo conta os relacionados, titulares e reservas.",
+    "en": "In the rule the seven are those on the pitch; the game counts those named, starters and substitutes."
+   },
+   {
+    "pt": "Não se achou se a Copa segue o limite de sete estrangeiros da Premier League, nem se a Primeira Liga mantém os quatro em 2026/27.",
+    "en": "It was not found whether the Cup follows the limit of seven foreigners of the Premier League, nor whether the First League keeps its four in 2026/27."
    }
   ]
  },
@@ -48,8 +56,8 @@
  },
  "transfers": {
   "windows": [
-   {"open": "09/06", "open_moves_to": null, "close": "01/09", "close_moves_to": null},
-   {"open": "27/01", "open_moves_to": null, "close": "26/02", "close_moves_to": null}
+   {"open": "19/06", "close": "10/09", "open_moves_to": null, "close_moves_to": null},
+   {"open": "22/01", "close": "18/02", "open_moves_to": null, "close_moves_to": null}
   ],
   "loans": {"mode": "window_only", "refusal": 9},
   "loan_end": "any_time",
@@ -59,15 +67,15 @@
   "signing_limits": null
  },
  "squad": {
-  "foreigners_squad": null,
+  "foreigners_squad": {"rus_prm": 12, "default": null},
   "non_eu_squad": null,
-  "foreigners_named": {"rus_prm": 8, "rus_cup": 8, "rus_first": 4, "rus_second_a": 0, "default": null},
+  "foreigners_named": {"rus_prm": 7, "rus_cup": 7, "rus_first": 4, "default": null, "rus_second_a": 0},
   "non_eu_named": null,
   "age_rule": null,
   "cup_tied": {"mode": "none"},
   "late_signing": null,
   "contract_type_5_plays": false,
-  "not_foreign": null,
+  "not_foreign": ["Armenia", "Belarus", "Kazakhstan", "Kyrgyzstan"],
   "naturalisation": {"years": 5}
  },
  "discipline": [
@@ -104,7 +112,11 @@
    ],
    [{"name": "Dinamo Moscow", "aliases": ["Dynamo Moscow"]}, {"name": "Dinamo-2 Moscow", "aliases": ["Dynamo-2 Moscow", "Dynamo-2"]}],
    [{"name": "Rodina Moscow", "aliases": ["Rodina"]}, {"name": "Rodina-2 Moscow", "aliases": ["Rodina-2"]}],
-   [{"name": "Arsenal Tula"}, {"name": "Arsenal-2 Tula", "aliases": ["Arsenal-2"]}]
+   [{"name": "Arsenal Tula"}, {"name": "Arsenal-2 Tula", "aliases": ["Arsenal-2"]}],
+   [
+    {"name": "Lokomotiv Moscow", "aliases": ["Lokomotiv Moskva"]},
+    {"name": "Lokomotiv-Kazanka Moskow", "aliases": ["Lokomotiv-Kazanka Moscow", "Lokomotiv-2", "Kazanka Moscow"]}
+   ]
   ],
   "never_above": "first_team",
   "falls_with_first_team": true,

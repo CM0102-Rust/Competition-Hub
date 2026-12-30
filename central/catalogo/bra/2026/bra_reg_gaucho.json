@@ -27,7 +27,7 @@
  "engine": "data",
  "identity": {
   "db": "Brazilian Gaúcho State Championship",
-  "db_aliases": ["Campeonato Gaúcho", "Campeonato Gaúcho Série A", "Gauchão"],
+  "db_aliases": ["Campeonato Gaúcho", "Campeonato Gaúcho Série A", "Gauchão", "Brazilian Campeonato Gaúcho"],
   "nation": "bra",
   "roles": ["nation.state_league"]
  },

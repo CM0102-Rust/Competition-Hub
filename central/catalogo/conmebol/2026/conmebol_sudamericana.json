@@ -401,7 +401,7 @@
   },
   {
    "from": 2027,
-   "dates": {"start": "23/02"},
+   "dates": {"start": "02/03"},
    "entrants": [
     {
      "from": {"rank": [1, 2], "of": "conmebol", "without": ["Bolivia", "Chile", "Colombia", "Ecuador", "Paraguay", "Peru", "Uruguay", "Venezuela"]},
@@ -633,8 +633,8 @@
     "0": {
      "rounds": [
       {
-       "draw": {"date": "16/01", "year": 0, "weekday": "fri"},
-       "match": {"date": "24/02", "year": 0, "weekday": "wed", "slot": "evening"},
+       "draw": {"date": "15/01", "year": 0, "weekday": "fri"},
+       "match": {"date": "03/03", "year": 0, "weekday": "wed", "slot": "evening"},
        "home": 0,
        "name": 10,
        "bits": [8, 512, 5],

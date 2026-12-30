@@ -27,7 +27,7 @@
   ]
  },
  "engine": "data",
- "identity": {"db": "Copa Paraná", "db_aliases": ["Copa Paraná de Futebol", "Taça FPF"], "nation": "bra", "roles": []},
+ "identity": {"db": "Copa Paraná", "db_aliases": ["Copa Paraná de Futebol", "Taça FPF", "Brazilian Copa Parana"], "nation": "bra", "roles": []},
  "new_competition": {"name": "Copa Paraná", "short_name": "Copa Paraná", "abbreviation": "CPR", "reputation": 6},
  "class": {"type": "group_cup"},
  "optional": true,

@@ -23,6 +23,12 @@ impl Item {
         let (name, note) = (name.into(), note.into());
         Item { value: value.into(), folded: fold(&format!("{name} {note}")), name, note }
     }
+
+    /// Found by these words too.
+    pub fn also(mut self, words: &str) -> Item {
+        self.folded = format!("{} {}", self.folded, fold(words));
+        self
+    }
 }
 
 pub fn words(words: &[Word], lang: Lang) -> Rc<Vec<Item>> {
@@ -59,12 +65,16 @@ impl Lists {
         };
         let (nations, comps): (Vec<_>, Vec<_>) = p.files().filter(|(k, _)| *k != WORLD).partition(|(k, _)| k.starts_with("nation:"));
         out.comps = by_name(comps.into_iter().map(|(k, f)| Item::new(k.as_str(), p.name(k), nation_of(f))).collect());
-        out.nations = by_name(nations.into_iter().map(|(k, _)| Item::new(k.trim_start_matches("nation:"), p.name(k), "")).collect());
+        out.nations = by_name(nations.into_iter().map(|(k, _)| {
+            let name = p.name(k);
+            let words = p.nation_words(&name);
+            Item::new(k.trim_start_matches("nation:"), name, "").also(&words)
+        }).collect());
         if let Some(db) = p.db.as_ref().filter(|_| !same_database) {
             let nation = |id: i32| db.nations.iter().find(|n| n.id == id).map(|n| n.name.as_str()).unwrap_or("");
             let nations: std::collections::HashMap<i32, (&str, i32)> = db.nations.iter().map(|n| (n.id, (n.name.as_str(), n.continent))).collect();
             out.comp_names = by_name(db.comps.iter().filter(|c| !c.name.is_empty()).map(|c| Item::new(c.name.as_str(), c.name.as_str(), nation(c.nation))).collect());
-            out.nation_names = by_name(db.nations.iter().filter(|n| !n.name.is_empty()).map(|n| Item::new(n.name.as_str(), n.name.as_str(), "")).collect());
+            out.nation_names = by_name(db.nations.iter().filter(|n| !n.name.is_empty()).map(|n| Item::new(n.name.as_str(), n.name.as_str(), "").also(&p.nation_words(&n.name))).collect());
             let mut all: Vec<(Item, (i32, i32))> = clubs(db).map(|c| {
                 let (name, continent) = nations.get(&c.nation).copied().unwrap_or(("", -1));
                 (Item::new(c.id.to_string(), c.name.as_str(), name), (c.nation, continent))

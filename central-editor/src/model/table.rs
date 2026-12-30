@@ -416,6 +416,7 @@ pub static READY: &[Ready] = &[
     ready("next", "Next stage", "Próxima fase", ("Q", "Q"), "green").by(0),
     ready("up", "Promoted", "Acesso", ("P", "A"), "green").by(0),
     ready("play_off_up", "Promotion play-off", "Play-off do acesso", ("PO", "PO"), "cyan").by(1),
+    ready("play_off", "Play-off", "Play-off", ("PO", "PO"), "cyan").by(1),
     ready("play_off_down", "Relegation play-off", "Play-off da permanência", ("PO", "PO"), "orange").by(2),
     ready("down", "Relegated", "Rebaixados", ("R", "R"), "red").by(3),
 ];
@@ -474,7 +475,7 @@ pub fn set(id: &str, table: &Table) -> Vec<Json> {
         "champion" => of(&[("champion", 1)]),
         // what the rules give or, of a file that says nothing, two up and two down
         _ if table.gives == [0; 4] => of(&[("up", 2), ("down", 2)]),
-        _ => [if table.up { "up" } else { "next" }, "play_off_up", "play_off_down", "down"].into_iter().enumerate().filter(|(k, _)| gives(*k)).map(|(_, id)| of_ready(id, 1, table)).collect(),
+        _ => [if table.up { "up" } else { "next" }, if table.up { "play_off_up" } else { "play_off" }, "play_off_down", "down"].into_iter().enumerate().filter(|(k, _)| gives(*k)).map(|(_, id)| of_ready(id, 1, table)).collect(),
     }
 }
 
@@ -493,7 +494,7 @@ pub fn lines(file: &Json, table: &Table) -> (Vec<Json>, bool) {
         out.push(object([("places", 1i64.into()), ("name", both(("Champions", "Campeão"))), ("mark", "C".into())]));
     }
     let first = if table.up { (("Promoted", "Acesso"), "P") } else { (("Go through", "Passam de fase"), "Q") };
-    for (k, (name, mark)) in [first, (("Promotion play-off", "Play-off do acesso"), "Pl"), (("Relegation play-off", "Play-off da permanência"), "Pl"), (("Relegated", "Rebaixados"), "R")].into_iter().enumerate() {
+    for (k, (name, mark)) in [first, (if table.up { ("Promotion play-off", "Play-off do acesso") } else { ("Play-off", "Play-off") }, "Pl"), (("Relegation play-off", "Play-off da permanência"), "Pl"), (("Relegated", "Rebaixados"), "R")].into_iter().enumerate() {
         let n = if alone && k == 1 { counts[k] - 1 } else { counts[k] };
         if n > 0 {
             let mut line = object([("places", if zones.is_null() && n == counts[k] { COUNTS[k].into() } else { n.into() }), ("name", both(name)), ("mark", mark.into())]);
@@ -713,7 +714,7 @@ pub fn by_rules(lines: &[Json], table: &Table) -> Vec<Json> {
     // each one changes what the next ones reach
     for _ in 0..COUNTS.len() {
         let Some(w) = wrong(&out, table).into_iter().next() else { break };
-        let ready = ["next", "play_off_up", "play_off_down", "down"][w.band];
+        let ready = ["next", if table.up { "play_off_up" } else { "play_off" }, "play_off_down", "down"][w.band];
         match w.line {
             Some((k, _)) if w.rules == 0 => _ = out.remove(k),
             Some((k, reached)) => {

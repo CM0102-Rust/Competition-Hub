@@ -6,7 +6,7 @@
  "engine": "data",
  "identity": {
   "db": "Ecuadorian Serie A",
-  "db_aliases": ["LigaPro Serie A", "Serie A de Ecuador", "Ecuadorian First Division"],
+  "db_aliases": ["LigaPro Serie A", "Serie A de Ecuador", "Ecuadorian First Division", "Ecuadorian LigaPro Serie A"],
   "nation": "ecu",
   "roles": ["nation.top_league"]
  },

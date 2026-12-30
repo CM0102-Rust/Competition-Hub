@@ -6,8 +6,8 @@
  "source": "CONCACAF, 2026",
  "engine": "data",
  "about": {
-  "pt": "A copa principal da América do Norte, Central e do Caribe é um mata-mata de 27 clubes, de fevereiro ao fim de maio. Vinte e dois jogam a primeira rodada; cinco esperam nas oitavas: os campeões da Copa Centro-Americana, da Copa do Caribe, da Leagues Cup, da MLS e do México. As vagas vêm das ligas do México, dos Estados Unidos e do Canadá e dessas três copas. Tudo é em ida e volta até as semifinais: no empate valem os gols fora, depois a prorrogação e os pênaltis. A final é um jogo só, na casa do finalista de melhor campanha.",
-  "en": "The main cup of North and Central America and the Caribbean is a knockout of 27 clubs, from February to the end of May. Twenty-two play round one; five wait in the round of 16: the winners of the Central American Cup, of the Caribbean Cup, of the Leagues Cup, of the MLS and of Mexico. The places come from the leagues of Mexico, the United States and Canada and from those three cups. Every tie is two legs up to the semi-finals: level, the away goals count, then extra time and penalties. The final is one match, at home of the finalist with the better record.",
+  "pt": "A copa principal da América do Norte, Central e do Caribe é um mata-mata de 27 clubes, de fevereiro ao fim de maio; em 2027 a final é em 5 de junho. Vinte e dois jogam a primeira rodada; cinco esperam nas oitavas: os campeões da Copa Centro-Americana, da Copa do Caribe, da Leagues Cup, da MLS e do México. As vagas vêm das ligas do México, dos Estados Unidos e do Canadá e dessas três copas. Tudo é em ida e volta até as semifinais: no empate valem os gols fora, depois a prorrogação e os pênaltis. A final é um jogo só, na casa do finalista de melhor campanha.",
+  "en": "The main cup of North and Central America and the Caribbean is a knockout of 27 clubs, from February to the end of May; in 2027 the final is on 5 June. Twenty-two play round one; five wait in the round of 16: the winners of the Central American Cup, of the Caribbean Cup, of the Leagues Cup, of the MLS and of Mexico. The places come from the leagues of Mexico, the United States and Canada and from those three cups. Every tie is two legs up to the semi-finals: level, the away goals count, then extra time and penalties. The final is one match, at home of the finalist with the better record.",
   "model": "continental_knockout",
   "regulation": "CONCACAF Champions Cup 2026",
   "prize_real": {
@@ -16,8 +16,8 @@
   },
   "not_as_real": [
    {
-    "pt": "A base original não tem clubes do Canadá: as três vagas dele vão aos Estados Unidos. O México, a América Central e o Caribe não têm liga no jogo: os clubes deles são sorteados entre os de maior reputação.",
-    "en": "The original database has no clubs from Canada: its three places go to the United States. Mexico, Central America and the Caribbean have no league in the game: their clubs are drawn from among those of highest reputation."
+    "pt": "A base original não tem clubes do Canadá: as três vagas dele vão aos Estados Unidos. Os clubes do México vão pela colocação da última temporada na liga, se a carreira a joga; os da América Central e do Caribe, pelas copas deles. Sem a liga ou a copa, são sorteados entre os de maior reputação.",
+    "en": "The original database has no clubs from Canada: its three places go to the United States. Mexico's clubs go by last season's places in the league, when the career plays it; the ones of Central America and the Caribbean by their cups. Without the league or the cup, they are drawn from among those of highest reputation."
    },
    {
     "pt": "Na primeira temporada, sem edição anterior das três copas, as vagas delas vão aos clubes mais conhecidos de cada região.",
@@ -74,14 +74,61 @@
    "class": 1
   },
   {"from": "concacaf_leagues_cup", "winner": true, "round": 2, "class": 1},
-  {"from": {"nation": "Mexico"}, "order": "reputation", "shuffle_best": true, "fill_to": 3, "round": 2, "class": 1},
+  {
+   "from": {"db": "Mexican First Division", "db_aliases": ["Liga MX"]},
+   "last_season": true,
+   "order": "position",
+   "fill_to": 3,
+   "round": 2,
+   "class": 1,
+   "if": {"plays": {"db": "Mexican First Division"}}
+  },
+  {
+   "from": {"nation": "Mexico", "divisions": [{"db": "Mexican First Division", "db_aliases": ["Liga MX"]}]},
+   "order": "reputation",
+   "shuffle_best": true,
+   "fill_to": 3,
+   "round": 2,
+   "class": 1
+  },
   {"from": "usa_mls", "winner": true, "repeat": ["runner_up", "next_in_table"], "round": 2, "class": 1},
-  {"from": {"nation": "Mexico"}, "order": "reputation", "shuffle_best": true, "fill_to": 5, "round": 2, "class": 1},
+  {
+   "from": {"db": "Mexican First Division", "db_aliases": ["Liga MX"]},
+   "last_season": true,
+   "order": "position",
+   "fill_to": 5,
+   "round": 2,
+   "class": 1,
+   "if": {"plays": {"db": "Mexican First Division"}}
+  },
+  {
+   "from": {"nation": "Mexico", "divisions": [{"db": "Mexican First Division", "db_aliases": ["Liga MX"]}]},
+   "order": "reputation",
+   "shuffle_best": true,
+   "fill_to": 5,
+   "round": 2,
+   "class": 1
+  },
   {"places": ["concacaf_leagues_cup:stage:5:2", "concacaf_leagues_cup:stage:4:1"], "class": 1},
   {"from": "usa_mls", "last_season": true, "positions": [1, 2, 3, 4], "repeat": "next_in_table", "count": 4, "class": 1},
-  {"from": {"nation": "Mexico"}, "order": "reputation", "shuffle_best": true, "fill_to": 16, "class": 1},
+  {
+   "from": {"db": "Mexican First Division", "db_aliases": ["Liga MX"]},
+   "last_season": true,
+   "order": "position",
+   "fill_to": 16,
+   "class": 1,
+   "if": {"plays": {"db": "Mexican First Division"}}
+  },
+  {
+   "from": {"nation": "Mexico", "divisions": [{"db": "Mexican First Division", "db_aliases": ["Liga MX"]}]},
+   "order": "reputation",
+   "shuffle_best": true,
+   "fill_to": 16,
+   "class": 1
+  },
   {"from": "usa_open_cup", "winner": true, "repeat": ["runner_up", "next_in_table"], "class": 2},
-  {"from": {"nation": "Canada"}, "order": "reputation", "count": 1, "class": 2},
+  {"from": {"db": "Canadian Premier League"}, "last_season": true, "order": "position", "class": 2, "max_per_nation": 1},
+  {"from": {"nation": "Canada"}, "order": "reputation", "class": 2, "max_per_nation": 1},
   {"from": {"nation": "Canada", "divisions": {"not": ["usa_mls"]}}, "order": "reputation", "shuffle_best": true, "count": 2, "class": 2},
   {"from": {"nation": "United States"}, "order": "reputation", "shuffle_best": true, "fill_to": 20, "class": 2},
   {
@@ -95,7 +142,7 @@
    "from": {"nation": ["Costa Rica", "Guatemala", "Honduras", "Panama", "El Salvador", "Nicaragua", "Belize"]},
    "order": "reputation",
    "shuffle_best": true,
-   "max_per_nation": 3,
+   "max_per_nation": 2,
    "fill_to": 25,
    "class": 2
   },
@@ -108,7 +155,8 @@
    "order": "reputation",
    "shuffle_best": true,
    "fill_to": 27,
-   "class": 2
+   "class": 2,
+   "max_per_nation": 2
   }
  ],
  "stages": [
@@ -217,5 +265,29 @@
    ]
   }
  ],
- "calendar": {}
+ "calendar": {},
+ "variants": [
+  {
+   "from": 2027,
+   "until": 2027,
+   "dates": {"end": "06/06"},
+   "stages": {
+    "4": {
+     "rounds": [
+      {
+       "draw": {"date": "08/05", "year": 0, "weekday": "sat"},
+       "match": {"date": "05/06", "year": 0, "weekday": "sat", "slot": "afternoon"},
+       "home": 0,
+       "name": 150,
+       "bits": [16, 515, 0],
+       "match_category": 8,
+       "teams": [2, 1, 2, 0],
+       "pairing": [0, 1, 0],
+       "prizes": [0, 2478313, 1486988]
+      }
+     ]
+    }
+   }
+  }
+ ]
 }

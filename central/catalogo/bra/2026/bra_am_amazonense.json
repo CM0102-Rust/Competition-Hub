@@ -35,7 +35,7 @@
  "engine": "data",
  "identity": {
   "db": "Brazilian Amazonas State Championship",
-  "db_aliases": ["Campeonato Amazonense", "Campeonato Amazonense Série A", "Barezão"],
+  "db_aliases": ["Campeonato Amazonense", "Campeonato Amazonense Série A", "Barezão", "Brazilian Campeonato Amazonense"],
   "nation": "bra",
   "roles": ["nation.state_league"]
  },

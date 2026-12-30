@@ -97,6 +97,37 @@ pub(crate) unsafe fn first_team(club: Club) -> Club {
     if is_first != 0 { Club(0) } else { other }
 }
 
+/// Whether a club is another's second team: by the pairs of the game and of the country's file, or by its name ("Ipswich Town U21", "Chicago Fire
+/// FC II"), of which a database has more than the files say.
+pub(crate) unsafe fn is_second(club: Club) -> bool {
+    by_name().get(read_u32(club.addr()) as usize).copied() == Some(true) || !first_team(club).is_null()
+}
+
+/// The second teams by their names, at their rows.
+unsafe fn by_name() -> std::sync::Arc<Vec<bool>> {
+    static NAMED: Mutex<Option<(u64, std::sync::Arc<Vec<bool>>)>> = Mutex::new(None);
+    let now = now();
+    let mut named = NAMED.lock().unwrap_or_else(|e| e.into_inner());
+    if let Some((_, known)) = named.as_ref().filter(|n| n.0 == now) {
+        return known.clone();
+    }
+    let count = (read_i32(G_CLUB_COUNT) - 2 * read_i32(G_NATION_COUNT)).max(0) as usize;
+    let mut nations: HashMap<u32, Vec<cm0102_central::teams::Named>> = HashMap::new();
+    for k in 0..count {
+        let club = club_at(k as i32);
+        nations.entry(club.nation().addr()).or_default().push((k, central_names::text(club.addr() + club::NAME), central_names::text(club.addr() + club::SHORT_NAME)));
+    }
+    let mut known = vec![false; count];
+    nations.values().flat_map(|clubs| cm0102_central::teams::second_teams(clubs)).for_each(|k| known[k] = true);
+    if central_check::on() {
+        let alone: Vec<String> = (0..count).filter(|k| known[*k] && first_team(club_at(*k as i32)).is_null()).map(|k| central_names::text(club_at(k as i32).addr() + club::NAME)).collect();
+        central::announce(format!("central second teams by their names alone ({}): {}", alone.len(), alone.join("; ")));
+    }
+    let known = std::sync::Arc::new(known);
+    *named = Some((now, known.clone()));
+    known
+}
+
 unsafe fn rule_of(club: Club) -> Option<Rule> {
     if club.nation().is_null() { None } else { known().rules.get(&read_u32(club.nation().addr())).copied() }
 }
@@ -106,10 +137,11 @@ pub(crate) unsafe fn ruled(nation: u32) -> bool {
     nation != 0 && known().rules.get(&read_u32(nation)).is_some_and(|r| r.never_above)
 }
 
-/// Whether the cup of a country leaves its second teams out.
+/// Whether the cup of a country leaves its second teams out: by its file, and where the file of a country of the hub does not speak of them.
 pub(crate) unsafe fn stay_out(play: &Play) -> bool {
     let nation = play.value("identity.nation").str().and_then(central::nation_row);
-    nation.is_some_and(|n| known().rules.get(&n).is_some_and(|r| r.out_of_cups))
+    let silent = || play.value("identity.nation").str().is_some_and(|n| central::edited(&format!("nation:{n}")));
+    nation.is_some_and(|n| known().rules.get(&n).map_or_else(silent, |r| r.out_of_cups))
 }
 
 /// The countries, by the ids of their files, whose cups leave the second teams out: the hub plays those cups.

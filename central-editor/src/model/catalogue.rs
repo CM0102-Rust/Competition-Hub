@@ -173,6 +173,36 @@ pub struct Plan {
     pub off: Vec<String>,
 }
 
+/// Files the project has from a set as the catalogue had it before.
+#[derive(Clone, PartialEq, Debug)]
+pub struct Older {
+    pub set: usize,
+    pub keys: Vec<String>,
+    /// Whether they are as they came. The ones of an editor that did not write that down may have changes of the player's.
+    pub sure: bool,
+}
+
+/// What a file of the catalogue was when it went into the project (`about.as_used`): what is played, whatever the order of the
+/// members. Another number later says that the player changed it.
+fn mark(file: &Json) -> String {
+    fn walk(v: &Json, path: &str, out: &mut u64) {
+        match v {
+            Json::Null => {}
+            Json::Obj(m) => m.iter().for_each(|(k, x)| walk(x, &format!("{path}.{k}"), out)),
+            Json::Arr(a) => a.iter().enumerate().for_each(|(i, x)| walk(x, &format!("{path}.{i}"), out)),
+            _ => *out = out.wrapping_add(format!("{path}={}", v.text()).bytes().fold(0xcbf2_9ce4_8422_2325, |h, b| (h ^ b as u64).wrapping_mul(0x100_0000_01b3))),
+        }
+    }
+    let mut out = 0;
+    file.members().iter().filter(|m| !["format", "version", "kind", "source"].contains(&m.0.as_str()) && !NOT_PLAYED.contains(&m.0.as_str())).for_each(|m| walk(&m.1, &m.0, &mut out));
+    format!("{out:016x}")
+}
+
+/// Whether a file is as the catalogue had it when it was used; `None` for one that does not say.
+fn untouched(file: &Json) -> Option<bool> {
+    file.at("about.as_used").str().filter(|m| !m.is_empty()).map(|m| m == mark(file))
+}
+
 /// A stage of a season, or the ones side by side: its name and each day it plays, once.
 pub struct Phase {
     pub name: String,
@@ -401,8 +431,7 @@ impl Catalogue {
         if self.is_of(now, open.set, &both(file.get("about"))) {
             let ours = if key.starts_with("nation:") { open.pruned(file, &[], &|k| p.file(k).is_none()) } else { file.clone() };
             let ours = exchange::placed(p, key, &open.with_ids(p, ours)).0;
-            // the names it goes by are the database's, and what it says of itself and the options it offers are not played
-            let of_no_one = |path: &String| ["identity", "new_competition", "about", "presets"].iter().any(|k| path.starts_with(k));
+            let of_no_one = |path: &String| NOT_PLAYED.iter().any(|k| path.starts_with(k));
             return There::This { changed: !differences(&ours, now).iter().all(of_no_one) };
         }
         let era = match key.starts_with("nation:") {
@@ -414,6 +443,53 @@ impl Catalogue {
             None if entry.status() == Status::Original => There::Original,
             None => There::Mine,
         }
+    }
+
+    /// The files of the player's that came from a set the catalogue has otherwise now. One he changed since is his.
+    pub fn older(&mut self, p: &Project) -> Vec<Older> {
+        let mut out: Vec<Older> = Vec::new();
+        for (key, f) in p.files().filter(|(k, _)| p.entry(k).is_some_and(|e| e.is_mine())) {
+            let Some(set) = f.at("about.set").str().and_then(|s| self.sets.iter().position(|x| x.id == s)) else { continue };
+            let sure = match untouched(f) {
+                Some(false) => continue,
+                None if p.in_a_pack(key) => continue,
+                known => known.is_some(),
+            };
+            match out.iter_mut().find(|o| (o.set, o.sure) == (set, sure)) {
+                Some(o) => o.keys.push(key.clone()),
+                None => out.push(Older { set, keys: vec![key.clone()], sure }),
+            }
+        }
+        for o in &mut out {
+            let open = self.open(o.set);
+            o.keys.retain(|k| self.there(p, &open, k) == There::This { changed: true });
+        }
+        out.retain(|o| !o.keys.is_empty());
+        out
+    }
+
+    /// Puts the files as the catalogue has them now in the place of older ones, in one step of undo. How many they are.
+    pub fn renew(&mut self, p: &mut Project, older: &Older, lang: Lang) -> Result<usize, String> {
+        let open = self.open(older.set);
+        let why = |k: &String| if is_comp(k) { Why::Asked } else { Why::Nation };
+        let plan = Plan { goes: older.keys.iter().map(|k| (k.clone(), why(k))).collect(), ..Plan::default() };
+        let mut import = self.import(p, &open, &plan, lang)?;
+        import.on = false; // one that is off stays so
+        Ok(import.put(p).len())
+    }
+
+    /// The name of each country in the two languages, by the names it goes by and by its id.
+    pub fn nation_names(&self) -> BTreeMap<String, Said> {
+        let mut out = BTreeMap::new();
+        for x in self.places.iter().filter(|x| x.country && x.name.iter().all(|n| !n.is_empty())) {
+            let id = x.sets.first().and_then(|s| self.sets[*s].id.split('/').next()).unwrap_or("");
+            for name in x.name.iter().chain(x.nation.iter().flatten()).map(String::as_str).chain([id]) {
+                // (one set is of the clubs of two countries)
+                let alone = || [" and Liechtenstein", " e Liechtenstein"].into_iter().zip(&x.name).map(|(other, n)| n.trim_end_matches(other).to_string()).collect::<Vec<_>>();
+                out.entry(fold(name)).or_insert_with(|| alone().try_into().unwrap_or_default());
+            }
+        }
+        out
     }
 
     /// What comes of using a competition of a set, or all of it.
@@ -553,7 +629,16 @@ impl Catalogue {
         let mut files: Vec<Json> = goes.iter().filter_map(|(k, why)| {
             let file = open.files.get(*k)?;
             let mut file = match why {
-                Why::Listed => return Some(open.with_ids(p, self.nation(p, open, k, &goes, &plan.leaves)?)),
+                Why::Listed => {
+                    let mut n = open.with_ids(p, self.nation(p, open, k, &goes, &plan.leaves)?);
+                    // as it came, with the new ones in its list, it still is
+                    match p.file(k).and_then(untouched) {
+                        Some(true) => _ = n.remove("about.as_used"),
+                        None if n.at("about.set").str().is_some() => _ = n.set("about.as_used", ""),
+                        _ => {}
+                    }
+                    return Some(n);
+                }
                 Why::Nation => open.pruned(file, &[], &|k| gone(p, &goes, &plan.leaves, k)),
                 _ => file.clone(),
             };
@@ -569,14 +654,19 @@ impl Catalogue {
             ("era", set.era.as_str().into()), ("files", files.into()), ("inactive", list(&plan.off).into())]);
         // a pack without files is refused, and here it may only take some out
         let mut out = if goes.is_empty() { Import { off: plan.off.clone(), turn_off: true, ..Import::default() } } else { exchange::of(p, pack, lang)? };
+        for (k, f) in out.files.iter_mut().filter(|(_, f)| f.at("about.set").str() == Some(&set.id) && f.at("about.as_used").is_null()) {
+            let as_used = mark(&p.as_kept(k, f.clone()));
+            f.set("about.as_used", as_used);
+        }
         (out.gone, out.on) = (plan.leaves.clone(), true);
         Ok(out)
     }
 
-    /// Takes out of the project what it has of a set: the original's comes back in its place, or nothing. How many files it was.
+    /// Takes out of the project what it has of a set: the original's, or the one of a pack, comes back in its place, or nothing. How
+    /// many files it was.
     pub fn take_out(&self, p: &mut Project, open: &Open) -> usize {
-        let used = open.files.keys().filter(|k| matches!(self.there(p, open, k), There::This { .. }));
-        let files: Vec<(String, Option<Json>)> = used.map(|k| (k.clone(), p.entry(k).and_then(|e| e.original.clone()))).collect();
+        let used = open.files.keys().filter(|k| p.entry(k).is_some_and(|e| e.is_mine()) && matches!(self.there(p, open, k), There::This { .. }));
+        let files: Vec<(String, Option<Json>)> = used.map(|k| (k.clone(), p.entry(k).and_then(|e| e.base().cloned()))).collect();
         let off = p.off().iter().filter(|k| !self.sets[open.set].off.contains(k)).cloned().collect();
         let count = files.len();
         p.change(files, Some(off), "");
@@ -631,6 +721,9 @@ impl Comp {
 
 /// The cups the hub plays together when one of them is played from its file (FORMATO §3.5), besides the ones of national teams.
 const TOGETHER: [&[&str]; 1] = [&["uefa_champions_league", "uefa_cup", "uefa_intertoto_cup"]];
+
+/// The names a file goes by are the database's, and what it says of itself and the options it offers are not played.
+const NOT_PLAYED: [&str; 4] = ["identity", "new_competition", "about", "presets"];
 
 /// The members of a competition that cite no other one by its id, or only in words.
 const OWN: [&str; 9] = ["id", "about", "identity", "label", "source", "notes", "presets", "exe", "new_competition"];
@@ -826,6 +919,8 @@ pub struct Here {
     pub sizes: Vec<(String, i64, i64)>,
     /// The clubs it does not have.
     pub clubs: Vec<String>,
+    /// How many clubs the leagues of the country ask for and how many there are, when those are fewer.
+    pub short: Option<(i64, i64)>,
 }
 
 pub fn in_the_database(p: &Project, import: &Import, year: i32) -> Here {
@@ -842,7 +937,9 @@ pub fn in_the_database(p: &Project, import: &Import, year: i32) -> Here {
     let mut clubs: Vec<String> = import.missing.iter().filter(|m| m.0.path.starts_with("entrants")).map(|m| m.0.name.clone()).collect();
     clubs.sort();
     clubs.dedup();
-    Here { no_country, sizes, clubs }
+    let nation = import.files.iter().find(|(k, _)| !is_comp(k)).and_then(|(_, f)| names(f).find_map(|n| db.nation(n))).map(|n| n.id);
+    let short = nation.and_then(|n| super::country::short(p, n, import.files.iter().filter(|(k, _)| is_comp(k)).map(|x| &x.1), year));
+    Here { no_country, sizes, clubs, short }
 }
 
 #[cfg(test)]
@@ -997,6 +1094,54 @@ pub mod tests {
         assert_eq!((rules.get("bench").int(), rules.get("subs") == crate::hub::pack::original("eng_charity").unwrap().at("rules.subs")), (Some(9), true));
     }
 
+    /// A set used, and then changed in the catalogue: the files as they came are told of and brought up to date in one step, and one
+    /// the player changed is left alone. The ones of an editor that wrote nothing down may be older.
+    #[test]
+    fn a_newer_catalogue() {
+        let f = Folder::new("catalogue_newer");
+        let p = with_database(&f);
+        let folder = f.0.join("other").join(FOLDER);
+        invented(&folder, &p);
+        let mut c = Catalogue::read(&folder);
+        let set = c.sets.iter().position(|s| s.id == "aut/2026").unwrap();
+        let put = |p: &mut Project, c: &mut Catalogue, asked: Option<&str>| {
+            let open = c.open(set);
+            let plan = c.plan(p, &open, asked, Take::default());
+            c.import(p, &open, &plan, Lang::En).unwrap().put(p);
+        };
+        // one competition and then the others, for the country to be the one with a new list
+        let mut p = p;
+        put(&mut p, &mut c, Some("aut_second"));
+        put(&mut p, &mut c, None);
+        p.save(Lang::En).unwrap();
+        let mut p = Project::open(&f.0);
+        assert!(p.files().filter(|(_, f)| f.at("about.set").str().is_some()).count() == 4 && p.files().all(|(_, f)| untouched(f) != Some(false)));
+        assert_eq!(c.older(&p), []);
+        // two of the files change in the catalogue
+        for name in ["aut_first", "aut_cup"] {
+            let at = folder.join(format!("aut/2026/{name}.json"));
+            let mut file = read_file(&at).unwrap();
+            file.set("rules.bench", 9i64);
+            write_file(&at, &file.text()).unwrap();
+        }
+        p.edit("aut_cup", &[set_bench(7)]);
+        let older = c.older(&p);
+        assert_eq!(older, [Older { set, keys: vec!["aut_first".to_string()], sure: true }]);
+        assert_eq!(c.renew(&mut p, &older[0], Lang::En), Ok(1));
+        assert_eq!((p.file("aut_first").unwrap().at("rules.bench").int(), c.older(&p)), (Some(9), vec![]));
+        p.undo();
+        assert_eq!((c.older(&p).len(), p.file("aut_first").unwrap().at("rules.bench").int()), (1, None));
+        // as an older editor saved them
+        let mut old = p.file("aut_first").unwrap().clone();
+        old.remove("about.as_used");
+        p.change(vec![("aut_first".to_string(), Some(old))], None, "");
+        assert_eq!(c.older(&p), [Older { set, keys: vec!["aut_first".to_string()], sure: false }]);
+    }
+
+    fn set_bench(n: i64) -> super::super::project::Edit {
+        set("rules.bench", n)
+    }
+
     /// Every set of a real catalogue saved in a folder, with a copy of the `Data` of `HUB_GAME` when there is one, and read again: it
     /// is all in use, as it is in the catalogue. What is not goes to the file `HUB_OUT`.
     #[test]
@@ -1025,10 +1170,11 @@ pub mod tests {
             let again = Project::open(&f.0);
             for (key, file) in &open.files {
                 let there = c.there(&again, &open, key);
-                if there != (There::This { changed: false }) {
+                let touched = again.file(key).and_then(untouched) != Some(true);
+                if there != (There::This { changed: false }) || touched {
                     bad += 1;
                     let ours = exchange::placed(&again, key, &open.with_ids(&again, if is_comp(key) { file.clone() } else { open.pruned(file, &[], &|k| again.file(k).is_none()) })).0;
-                    writeln!(log, "{} {key}: {there:?} {:?}", c.sets[s].id, differences(&ours, again.file(key).unwrap_or(&Json::Null)).iter().take(6).collect::<Vec<_>>()).unwrap();
+                    writeln!(log, "{} {key}: {there:?} {} {:?}", c.sets[s].id, if touched { "(not as it came)" } else { "" }, differences(&ours, again.file(key).unwrap_or(&Json::Null)).iter().take(6).collect::<Vec<_>>()).unwrap();
                 }
             }
         }
@@ -1068,7 +1214,7 @@ pub mod tests {
             let read = t.elapsed();
             let whole = c.plan(&p, &open, None, Take::default());
             let import = c.import(&p, &open, &whole, Lang::En).unwrap();
-            let Here { no_country, sizes, clubs } = in_the_database(&p, &import, 2001);
+            let Here { no_country, sizes, clubs, .. } = in_the_database(&p, &import, 2001);
             if no_country {
                 continue; // the page does not let it be used
             }

@@ -12,8 +12,8 @@
   "regulation": "Copa Centroamericana de la CONCACAF 2026",
   "not_as_real": [
    {
-    "pt": "As ligas da América Central não existem no jogo: os clubes de cada país são sorteados entre os de maior reputação, e não os campeões do Apertura e do Clausura.",
-    "en": "The Central American leagues do not exist in the game: the clubs of each country are drawn from among those of highest reputation, and not the Apertura and Clausura champions."
+    "pt": "Os clubes de cada país vão pela colocação da última temporada na liga dele. Se a carreira não joga essa liga, são sorteados entre os de maior reputação.",
+    "en": "The clubs of each country go by last season's places in its league. When the career does not play that league, they are drawn from among those of highest reputation."
    },
    {
     "pt": "Os potes vão pela reputação, e dois clubes do mesmo país não caem juntos; o regulamento usa o ranking da CONCACAF e aceita até dois por grupo.",
@@ -34,19 +34,21 @@
  "table": {"clubs": 20, "prize_fund": 0},
  "dates": {"setup": "01/07", "start": "28/07", "end": "06/12"},
  "entrants": [
-  {"from": {"nation": "Costa Rica"}, "order": "reputation", "shuffle_best": 2, "count": 4},
-  {"from": {"nation": "Guatemala"}, "order": "reputation", "shuffle_best": 2, "count": 4},
-  {"from": {"nation": "El Salvador"}, "order": "reputation", "shuffle_best": 2, "count": 3},
-  {"from": {"nation": "Honduras"}, "order": "reputation", "shuffle_best": 2, "count": 3},
-  {"from": {"nation": "Panama"}, "order": "reputation", "shuffle_best": 2, "count": 3},
-  {"from": {"nation": "Nicaragua"}, "order": "reputation", "shuffle_best": 1, "count": 2},
-  {"from": {"nation": "Belize"}, "order": "reputation", "shuffle_best": 1, "count": 1},
-  {
-   "from": {"nation": ["Costa Rica", "Guatemala", "Honduras", "Panama", "El Salvador", "Nicaragua", "Belize"]},
-   "order": "reputation",
-   "max_per_nation": 5,
-   "fill_to": 20
-  }
+  {"from": {"db": "Costa Rican First Division", "db_aliases": ["Costa Rican Primera Division"]}, "last_season": true, "order": "position", "max_per_nation": 4},
+  {"from": {"nation": "Costa Rica"}, "order": "reputation", "shuffle_best": 2, "max_per_nation": 4},
+  {"from": {"db": "Guatemalan First Division", "db_aliases": ["Guatemalan Liga Nacional"]}, "last_season": true, "order": "position", "max_per_nation": 4},
+  {"from": {"nation": "Guatemala"}, "order": "reputation", "shuffle_best": 2, "max_per_nation": 4},
+  {"from": {"db": "Salvadoran First Division", "db_aliases": ["Salvadoran Primera Division"]}, "last_season": true, "order": "position", "max_per_nation": 3},
+  {"from": {"nation": "El Salvador"}, "order": "reputation", "shuffle_best": 2, "max_per_nation": 3},
+  {"from": {"db": "Honduran First Division", "db_aliases": ["Honduran Liga Nacional"]}, "last_season": true, "order": "position", "max_per_nation": 3},
+  {"from": {"nation": "Honduras"}, "order": "reputation", "shuffle_best": 2, "max_per_nation": 3},
+  {"from": {"db": "Panamanian First Division"}, "last_season": true, "order": "position", "max_per_nation": 3},
+  {"from": {"nation": "Panama"}, "order": "reputation", "shuffle_best": 2, "max_per_nation": 3},
+  {"from": {"db": "Nicaraguan First Division", "db_aliases": ["Nicaraguan Liga Primera"]}, "last_season": true, "order": "position", "max_per_nation": 2},
+  {"from": {"nation": "Nicaragua"}, "order": "reputation", "shuffle_best": 1, "max_per_nation": 2},
+  {"from": {"db": "Belizean First Division"}, "last_season": true, "order": "position", "max_per_nation": 1},
+  {"from": {"nation": "Belize"}, "order": "reputation", "shuffle_best": 1, "max_per_nation": 1},
+  {"from": {"nation": ["Costa Rica", "Guatemala", "Honduras", "Panama", "El Salvador", "Nicaragua", "Belize"]}, "order": "reputation", "max_per_nation": 5, "fill_to": 20}
  ],
  "deal": [{"sort": "reputation"}, {"shuffle_each": 4}, {"pots": 4, "apart": ["nation"]}],
  "stages": [

@@ -23,7 +23,7 @@
  },
  "identity": {
   "db": "Paraguayan Primera División",
-  "db_aliases": ["Paraguayan First Division", "Primera División de Paraguay", "División de Honor"],
+  "db_aliases": ["Paraguayan First Division", "Primera División de Paraguay", "División de Honor", "Paraguayan Primera División Apertura"],
   "nation": "par",
   "roles": ["nation.top_league"],
   "tier": 1

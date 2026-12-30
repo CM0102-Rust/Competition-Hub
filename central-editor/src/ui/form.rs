@@ -52,9 +52,11 @@ pub struct Form<'a> {
     /// A place of this file to go to.
     pub show: Option<String>,
     pub message: Option<String>,
+    /// The game's folder is to be opened.
+    pub folder: bool,
 }
 
-/// A value with its place in the file and what the original has there.
+/// A value with its place in the file and what the original, or the pack, has there.
 #[derive(Clone)]
 pub struct At<'a> {
     pub path: String,
@@ -194,8 +196,11 @@ impl<'a> Form<'a> {
         pick(self.lang, en, pt)
     }
 
-    /// What takes a value or the file back: to the original's, or to what the game makes for this database.
+    /// What takes a value or the file back: to the pack's, to the original's, or to what the game makes for this database.
     pub fn back(&self) -> &'static str {
+        if self.p.in_a_pack(self.key) {
+            return self.t("Back to the pack's", "Voltar ao do pacote");
+        }
         if self.p.is_fitted(self.key) { self.t("Back to this database's", "Voltar ao desta base") } else { self.t("Back to the original", "Voltar ao original") }
     }
 
@@ -205,7 +210,7 @@ impl<'a> Form<'a> {
 
     /// The place of a member of the file.
     pub fn at(&self, path: &str) -> At<'a> {
-        let original = self.p.entry(self.key).and_then(|e| e.original.as_ref());
+        let original = self.p.entry(self.key).and_then(|e| e.base());
         path.split('.').fold(At { path: String::new(), v: self.file, o: original }, |at, k| match at.v {
             Json::Arr(a) if k.parse::<usize>().is_ok_and(|i| i < a.len()) => at.item(k.parse().unwrap_or(0)),
             _ => at.of(k),
@@ -245,7 +250,7 @@ impl<'a> Form<'a> {
             }
             // nothing was found in a page that is a single member: it only opens
             if rect.height() > 0.0 {
-                ui.painter().rect_stroke(rect.expand(5.0), 8.0, Stroke::new(2.0_f32, colors(ui).yellow), egui::StrokeKind::Outside);
+                ui.painter().rect_stroke(rect.expand(5.0), 8.0, Stroke::new(2.0_f32, colors(ui).blue), egui::StrokeKind::Outside);
             }
         }
     }
@@ -271,7 +276,7 @@ impl<'a> Form<'a> {
     /// What was found there, in words under the value.
     pub fn notes(&self, ui: &mut Ui, path: &str, inside: bool) {
         for f in self.found(path, inside) {
-            let color = if f.level == Level::Error { colors(ui).red } else { colors(ui).yellow };
+            let color = if f.level == Level::Error { colors(ui).red } else { colors(ui).yellow }; // with its ⚠
             ui.label(RichText::new(format!("⚠ {}", f.message)).size(12.5).color(color));
         }
     }
@@ -283,6 +288,7 @@ impl<'a> Form<'a> {
             return;
         }
         let now = written_at(self.file, path, self.year);
+        let mut found: Vec<(String, String, String)> = Vec::new();
         for (at, year) in places(self.file, path, self.year) {
             let Some((i, _)) = at.strip_prefix("variants.").and_then(|r| r.split_once('.')).filter(|_| at == now || year > self.year) else { continue };
             let mut when = self.say().when(self.file.at(&format!("variants.{i}")));
@@ -294,11 +300,27 @@ impl<'a> Form<'a> {
                 Kind::List(_) | Kind::Patch(_) => String::new(),
                 _ => format!(": {}", self.say().member(f, self.file.at(&at))),
             };
-            let text = RichText::new(format!("↗ {when}{value}")).size(12.5).color(colors(ui).blue);
-            let tip = self.t("A change by year gives it another value. A click goes to it", "Uma mudança por ano dá outro valor. Um clique vai até ela");
+            found.push((at, when, value));
+        }
+        let tip = self.t("A change by year gives it another value. A click goes to it", "Uma mudança por ano dá outro valor. Um clique vai até ela");
+        let mut link = |ui: &mut Ui, text: String, at: String| {
+            let text = RichText::new(text).size(12.5).color(colors(ui).blue);
             if ui.add(egui::Button::new(text).frame(false)).on_hover_text(tip).on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
                 self.show = Some(at);
             }
+        };
+        if found.is_empty() {
+        } else if found.iter().all(|x| x.2.is_empty()) {
+            // a year alone says nothing: what happens in it comes first
+            ui.horizontal_wrapped(|ui| {
+                ui.spacing_mut().item_spacing.x = 6.0;
+                ui.label(small(ui, pick(self.lang, "Changes by year:", "Muda por ano:")));
+                for (at, when, _) in found {
+                    link(ui, format!("↗ {}", when.to_lowercase()), at);
+                }
+            });
+        } else {
+            found.into_iter().for_each(|(at, when, value)| link(ui, format!("↗ {when}{value}"), at));
         }
     }
 
@@ -323,7 +345,7 @@ impl<'a> Form<'a> {
         if changed {
             let was = f.null.filter(|_| at.o.is_some_and(Json::is_null)).map(|n| self.t(n.0, n.1).to_string());
             let was = was.unwrap_or_else(|| at.o.map_or(String::new(), |o| self.say().value(f.kind, o)));
-            if theme::mini(ui, "⟲", &format!("{}: {was}", self.back()), size, Some(colors(ui).yellow)).clicked() {
+            if theme::mini(ui, "⟲", &format!("{}: {was}", self.back()), size, Some(colors(ui).edited)).clicked() {
                 self.resets.push(at.path.clone());
             }
         }
@@ -428,7 +450,7 @@ impl<'a> Form<'a> {
             theme::column(ui, width, |ui| {
                 ui.spacing_mut().item_spacing.y = 2.0;
                 if named {
-                    let color = if at.changed() { colors(ui).yellow } else { colors(ui).grey };
+                    let color = if at.changed() { colors(ui).edited } else { colors(ui).grey };
                     ui.add(egui::Label::new(RichText::new(f.label(self.lang)).size(12.5).color(color)).truncate().sense(egui::Sense::hover())).on_hover_text(f.help(self.lang));
                 }
                 self.control(ui, f.kind, at, f.null, width);
@@ -482,7 +504,7 @@ impl<'a> Form<'a> {
                 ui.spacing_mut().item_spacing.x = GAP;
                 theme::column(ui, left, |ui| {
                     ui.add_space(20.0);
-                    let color = if at.changed() { colors(ui).yellow } else { colors(ui).text };
+                    let color = if at.changed() { colors(ui).edited } else { colors(ui).text };
                     ui.add(egui::Label::new(RichText::new(f.label(self.lang)).size(14.0).color(color)).wrap().sense(egui::Sense::hover())).on_hover_text(f.help(self.lang));
                 });
                 let right = full - left - 3.0 * GAP - 40.0;
@@ -717,7 +739,9 @@ impl<'a> Form<'a> {
                 let known = self.p.file(file).is_some();
                 ui.horizontal(|ui| {
                     ui.spacing_mut().item_spacing.x = 4.0;
-                    let comps = self.comps();
+                    // (a league is not above or below itself: the game would never get to the end of such a ladder)
+                    let ladder = at.path.ends_with("rules.league_above") || at.path.ends_with("rules.league_below");
+                    let comps = if ladder { Rc::new(self.comps().iter().filter(|i| i.value != self.key).cloned().collect()) } else { self.comps() };
                     if let Some(v) = self.pick(ui, at, null, shown, (width - 28.0).min(360.0), || comps) {
                         self.put(&at.path, v);
                     }
@@ -1092,24 +1116,39 @@ impl<'a> Form<'a> {
         let n = at.v.arr().len();
         for i in 0..n {
             let one = at.item(i);
-            let r = ui.push_id(i, |ui| ui.horizontal(|ui| {
-                ui.spacing_mut().item_spacing.x = 4.0;
-                ui.add_sized([22.0, 28.0], egui::Label::new(small(ui, format!("{}.", i + 1))));
+            // a list deep inside others has no room for the names and the buttons side by side
+            let narrow = width < 330.0;
+            let room = width - if narrow { 30.0 } else { 140.0 };
+            let number = |ui: &mut Ui, text: String| _ = ui.add_sized([22.0, 28.0], egui::Label::new(small(ui, text)));
+            let value = |form: &mut Self, ui: &mut Ui| {
+                number(ui, format!("{}.", i + 1));
                 match single_now(item, one.v) {
-                    true => self.control(ui, item, &one, None, width - 140.0),
-                    false => theme::column(ui, width - 140.0, |ui| self.control(ui, item, &one, None, width - 140.0)),
+                    true => form.control(ui, item, &one, None, room),
+                    false => theme::column(ui, room, |ui| form.control(ui, item, &one, None, room)),
                 }
-                if n > 1 {
-                    if theme::mini(ui, "⬆", self.t("Move up", "Subir"), 22.0, (i == 0).then_some(colors(ui).line)).clicked() && i > 0 {
-                        self.moved(at, i, i - 1);
+            };
+            let r = ui.push_id(i, |ui| ui.vertical(|ui| {
+                if narrow {
+                    ui.horizontal(|ui| {
+                        ui.spacing_mut().item_spacing.x = 4.0;
+                        value(self, ui);
+                    });
+                }
+                ui.horizontal(|ui| {
+                    ui.spacing_mut().item_spacing.x = 4.0;
+                    if narrow { number(ui, String::new()) } else { value(self, ui) }
+                    if n > 1 {
+                        if theme::mini(ui, "⬆", self.t("Move up", "Subir"), 22.0, (i == 0).then_some(colors(ui).line)).clicked() && i > 0 {
+                            self.moved(at, i, i - 1);
+                        }
+                        if theme::mini(ui, "⬇", self.t("Move down", "Descer"), 22.0, (i + 1 == n).then_some(colors(ui).line)).clicked() {
+                            self.moved(at, i, i + 1);
+                        }
                     }
-                    if theme::mini(ui, "⬇", self.t("Move down", "Descer"), 22.0, (i + 1 == n).then_some(colors(ui).line)).clicked() {
-                        self.moved(at, i, i + 1);
+                    if theme::mini(ui, "✖", self.t("Take out", "Tirar"), 22.0, None).clicked() {
+                        self.without(at, i);
                     }
-                }
-                if theme::mini(ui, "✖", self.t("Take out", "Tirar"), 22.0, None).clicked() {
-                    self.without(at, i);
-                }
+                });
             }).response.rect).inner;
             self.notes(ui, &one.path, true);
             self.mark(ui, &one.path, r);
@@ -1283,7 +1322,7 @@ impl<'a> Form<'a> {
                             ui.label(RichText::new("⚠").color(if l == Level::Error { colors(ui).red } else { colors(ui).yellow }));
                         }
                         let changed = at.changed();
-                        ui.add(egui::Label::new(RichText::new(text).color(if changed { colors(ui).yellow } else { colors(ui).text })).truncate());
+                        ui.add(egui::Label::new(RichText::new(text).color(if changed { colors(ui).edited } else { colors(ui).text })).truncate());
                     });
                 }).response.on_hover_cursor(egui::CursorIcon::PointingHand);
                 if head.clicked() {

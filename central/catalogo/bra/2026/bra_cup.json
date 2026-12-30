@@ -42,12 +42,16 @@
     "en": "From 2027 onwards the final is at any neutral ground in the country: the CBF chooses the stadium each year, and only the 2026 one, the Mané Garrincha, is known."
    },
    {
-    "pt": "De 2027 em diante a 5ª fase, as oitavas e as quartas são alguns dias depois das datas reais, para não caírem nas rodadas da Série A.",
-    "en": "From 2027 onwards the 5th stage, round of 16 and quarter-finals are a few days after the real dates, so as not to fall on Série A rounds."
-   },
-   {
     "pt": "O tamanho do banco e o número de substituições são os da Série A: o regulamento desta não os diz.",
     "en": "The size of the bench and the number of substitutions are those of the Série A: this competition's regulations do not state them."
+   },
+   {
+    "pt": "Para 2027 a CBF dá duas datas possíveis à 5ª fase e às oitavas; aqui valem as que não caem em jogo da Libertadores nem da Série A: 17/03 e 21/04, 12/05 e 02/06.",
+    "en": "For 2027 the CBF gives two possible sets of dates to the 5th stage and to the round of 16; here the ones that clash with no Libertadores or Série A match hold: 17/03 and 21/04, 12/05 and 02/06."
+   },
+   {
+    "pt": "De 2028 em diante as datas são as que tínhamos para 2027 antes de sair o calendário da CBF: o desses anos ainda não existe.",
+    "en": "From 2028 on the dates are the ones we had for 2027 before the CBF calendar came out: there is none for those years yet."
    }
   ]
  },
@@ -420,6 +424,120 @@
     {"from": "bra_sp_copa_paulista", "winner": true, "count": 1, "fallback": "bra_reg_sp"},
     {"from": "bra_rj_copa_rio", "winner": true, "count": 1, "fallback": "bra_reg_rio"}
    ]
+  },
+  {
+   "from": 2027,
+   "until": 2027,
+   "stages": {
+    "0": {
+     "rounds": [
+      {
+       "draw": {"date": "05/01", "year": 0, "weekday": "tue"},
+       "match": {"date": "06/01", "year": 0, "weekday": "wed", "slot": "evening"},
+       "home": 0,
+       "name": 10,
+       "bits": [0, 1, 0],
+       "match_category": 4,
+       "teams": [40, 20, 40, 0],
+       "pairing": [0, 1, 0],
+       "prizes": [0, -1, 0],
+       "regions": {"latitude": 4, "longitude": 2}
+      },
+      {
+       "draw": {"date": "12/01", "year": 0, "weekday": "tue"},
+       "match": {"date": "27/01", "year": 0, "weekday": "wed", "slot": "evening"},
+       "home": 0,
+       "name": 20,
+       "bits": [0, 1, 0],
+       "match_category": 4,
+       "teams": [80, 40, 60, 40],
+       "pairing": [0, 1, 0],
+       "prizes": [0, -1, 0],
+       "regions": {"latitude": 4, "longitude": 2}
+      },
+      {
+       "draw": {"date": "29/01", "year": 0, "weekday": "fri"},
+       "match": {"date": "03/02", "year": 0, "weekday": "wed", "slot": "evening"},
+       "home": 0,
+       "name": 30,
+       "bits": [0, 1, 0],
+       "match_category": 4,
+       "teams": [48, 24, 8, 100],
+       "pairing": [0, 1, 0],
+       "prizes": [0, -1, 0],
+       "regions": {"latitude": 4, "longitude": 2}
+      },
+      {
+       "draw": {"date": "05/02", "year": 0, "weekday": "fri"},
+       "match": {"date": "10/02", "year": 0, "weekday": "wed", "slot": "evening"},
+       "home": 0,
+       "name": 40,
+       "bits": [0, 1, 0],
+       "match_category": 4,
+       "teams": [24, 12, 0, 0],
+       "pairing": [0, 1, 0],
+       "prizes": [0, -1, 0],
+       "regions": {"latitude": 4}
+      },
+      {
+       "draw": {"date": "15/02", "year": 0, "weekday": "mon"},
+       "match": {"date": "17/03", "year": 0, "weekday": "wed", "slot": "evening"},
+       "home": 0,
+       "name": 50,
+       "bits": [0, 1024, 5],
+       "match_category": 6,
+       "teams": [32, 16, 20, 108],
+       "pairing": [0, 2, 35],
+       "prizes": [0, -1, 0]
+      },
+      {
+       "draw": {"date": "26/04", "year": 0, "weekday": "mon"},
+       "match": {"date": "12/05", "year": 0, "weekday": "wed", "slot": "evening"},
+       "home": 0,
+       "name": 60,
+       "bits": [0, 0, 5],
+       "match_category": 6,
+       "teams": [16, 8, 0, 0],
+       "pairing": [0, 2, 21],
+       "prizes": [0, -1, 0]
+      },
+      {
+       "draw": {"date": "07/06", "year": 0, "weekday": "mon"},
+       "match": {"date": "22/08", "year": 0, "weekday": "sun", "slot": "afternoon"},
+       "home": 0,
+       "name": 120,
+       "bits": [0, 0, 5],
+       "match_category": 6,
+       "teams": [8, 4, 0, 0],
+       "pairing": [0, 2, 7],
+       "prizes": [0, -1, 0]
+      },
+      {
+       "draw": {"date": "06/09", "year": 0, "weekday": "mon"},
+       "match": {"date": "31/10", "year": 0, "weekday": "sun", "slot": "afternoon"},
+       "home": 0,
+       "name": 130,
+       "bits": [0, 512, 5],
+       "match_category": 6,
+       "teams": [4, 2, 0, 0],
+       "pairing": [0, 2, 7],
+       "prizes": [0, -1, 0],
+       "wipe_bookings": true
+      },
+      {
+       "draw": {"date": "29/11", "year": 0, "weekday": "mon"},
+       "match": {"date": "05/12", "year": 0, "weekday": "sun", "slot": "afternoon"},
+       "home": 40,
+       "name": 150,
+       "bits": [0, 1, 0],
+       "match_category": 6,
+       "teams": [2, 1, 0, 0],
+       "pairing": [0, 1, 0],
+       "prizes": [0, 1000000, 800000]
+      }
+     ]
+    }
+   }
   }
  ],
  "presets": []

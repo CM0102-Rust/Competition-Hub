@@ -2,7 +2,7 @@
 //! and the closing of the season below.
 
 use super::say::{amount, sentence};
-use super::stages::{block_of, blocks, drawn, groups_of, played, side, ties, words, Block, Names, FIXED};
+use super::stages::{block_of, blocks, drawn, groups_of, ordinal, played, side, ties, words, Block, Names, FIXED};
 use super::tree::cited;
 use crate::hub::json::Json;
 use crate::hub::lang::{pick, Lang};
@@ -33,7 +33,12 @@ pub struct Item {
     pub from: Vec<usize>,
     /// The stage, by its place among the blocks; `None` for the main table and the play-off outside the stages.
     pub block: Option<usize>,
+    /// It is played only when clubs end level.
+    pub if_level: bool,
 }
+
+/// A box with more lines than this has the places that run on in one.
+const MANY_LINES: usize = 12;
 
 pub struct Column {
     pub title: String,
@@ -158,8 +163,38 @@ impl Maker<'_> {
     fn item(&mut self, title: String, lines: Vec<Line>, shape: Shape, mut from: Vec<usize>) -> usize {
         from.sort_unstable();
         from.dedup();
-        self.out.items.push(Item { title, lines, shape, from, block: self.block });
+        let if_level = self.block.is_some_and(|b| self.file.get("stages").arr()[self.blocks[b].at].has("tie_matches"));
+        let mut lines = if lines.len() > MANY_LINES { self.joined(lines) } else { lines };
+        if if_level {
+            lines.push(plain(self.t("only if clubs end level", "só se houver empate")));
+        }
+        self.out.items.push(Item { title, lines, shape, from, block: self.block, if_level });
         self.out.items.len() - 1
+    }
+
+    /// The lines with the places of a list that run on in one: "29th to 42nd of the entrants".
+    fn joined(&self, lines: Vec<Line>) -> Vec<Line> {
+        let of = |l: &Line| l.path.as_ref().and_then(|p| self.file.at(p).str()).and_then(side).map(|s| (s.of, s.list, s.nth as i64));
+        let mut out = Vec::new();
+        let mut i = 0;
+        while i < lines.len() {
+            let mut end = i;
+            if let Some((comp, list, first)) = of(&lines[i]) {
+                let step = lines.get(i + 1).and_then(of).map_or(0, |x| x.2 - first);
+                while step.abs() == 1 && lines.get(end + 1).and_then(of) == Some((comp, list, first + step * (end + 1 - i) as i64)) {
+                    end += 1;
+                }
+                let (a, b) = (first.min(first + step * (end - i) as i64), first.max(first + step * (end - i) as i64));
+                if let Some(rest) = lines[i].text.strip_prefix(&ordinal(first, self.lang)).filter(|_| end > i + 1) {
+                    out.push(plain(format!("{} {} {}{rest}", ordinal(a, self.lang), pick(self.lang, "to", "ao"), ordinal(b, self.lang))));
+                    i = end + 1;
+                    continue;
+                }
+            }
+            out.push(Line { text: lines[i].text.clone(), path: lines[i].path.clone() });
+            i += 1;
+        }
+        out
     }
 
     /// The group, the box or the column a stage's number is in.

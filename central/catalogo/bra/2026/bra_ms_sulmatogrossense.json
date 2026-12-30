@@ -26,7 +26,7 @@
  "engine": "data",
  "identity": {
   "db": "Brazilian Mato Grosso do Sul State Championship",
-  "db_aliases": ["Campeonato Sul-Mato-Grossense", "Campeonato Sul-Mato-Grossense Série A"],
+  "db_aliases": ["Campeonato Sul-Mato-Grossense", "Campeonato Sul-Mato-Grossense Série A", "Brazilian Campeonato Sul-Mato-Grossense"],
   "nation": "bra",
   "roles": ["nation.state_league"]
  },

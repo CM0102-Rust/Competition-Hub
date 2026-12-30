@@ -107,15 +107,16 @@
   }
  ],
  "entrants": [
-  {"from": "conmebol_libertadores", "winner": true},
-  {"from": {"confederation": "conmebol"}, "order": "reputation", "fill_to": 1},
-  {"from": "concacaf_champions_cup", "winner": true},
-  {"from": {"confederation": "concacaf"}, "order": "reputation", "fill_to": 2},
-  {"from": {"db": "FIFA African-Asian-Pacific Cup"}, "winner": true, "round": 2},
+  {"from": "conmebol_libertadores", "winner": true, "fill_to": 1},
+  {"from": {"confederation": "conmebol"}, "order": "reputation", "fill_to": 1, "shuffle_best": 8},
+  {"clubs": ["Deportivo Toluca"], "until": 2026, "if": {"not": {"plays": "concacaf_champions_cup"}}},
+  {"from": "concacaf_champions_cup", "winner": true, "fill_to": 2},
+  {"from": {"confederation": "concacaf"}, "order": "reputation", "fill_to": 2, "shuffle_best": 8},
+  {"from": {"db": "FIFA African-Asian-Pacific Cup"}, "winner": true, "round": 2, "fill_to": 3},
   {"from": "afc_champions_cup", "winner": true, "fill_to": 3, "round": 2},
-  {"from": {"confederation": "afc"}, "order": "reputation", "fill_to": 3, "round": 2},
-  {"from": "uefa_champions_league", "winner": true, "round": 2},
-  {"from": {"confederation": "uefa"}, "order": "reputation", "fill_to": 4, "round": 2}
+  {"from": {"confederation": "afc"}, "order": "reputation", "fill_to": 3, "round": 2, "shuffle_best": 8},
+  {"from": "uefa_champions_league", "winner": true, "round": 2, "fill_to": 4},
+  {"from": {"confederation": "uefa"}, "order": "reputation", "fill_to": 4, "round": 2, "shuffle_best": 8}
  ],
  "variants": [],
  "presets": [],

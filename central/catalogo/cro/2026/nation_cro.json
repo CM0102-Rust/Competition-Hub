@@ -5,15 +5,22 @@
  "id": "cro",
  "label": "Croácia",
  "about": {
-  "pt": "As três divisões nacionais da Croácia, a Copa e a Supercopa. A temporada vai do fim de julho ao começo de junho, com uma pausa no inverno. Há duas janelas de transferência: de 1º de julho a 1º de setembro e de 18 de janeiro a 15 de fevereiro. Um clube pode ter quantos estrangeiros quiser, mas relaciona no máximo seis de fora da União Europeia num jogo.",
-  "en": "The three national divisions of Croatia, the Cup and the Super Cup. The season goes from the end of July to the beginning of June, with a winter break. There are two transfer windows: from the 1st of July to the 1st of September and from the 18th of January to the 15th of February. A club may have as many foreigners as it likes, but names at most six players from outside the European Union for a match.",
+  "pt": "As três divisões nacionais da Croácia, a Copa e a Supercopa. A temporada vai do fim de julho ao começo de junho, com uma pausa no inverno. Há duas janelas de transferência: de 27 de junho a 7 de setembro e de 10 de janeiro a 17 de fevereiro. Um clube pode ter quantos estrangeiros quiser, mas relaciona no máximo seis de fora da União Europeia num jogo, e cinco na Copa.",
+  "en": "The three national divisions of Croatia, the Cup and the Super Cup. The season goes from the end of July to the beginning of June, with a winter break. There are two transfer windows: from the 27th of June to the 7th of September and from the 10th of January to the 17th of February. A club may have as many foreigners as it likes, but names at most six players from outside the European Union for a match, and five in the Cup.",
   "regulation": "2026/27",
   "not_as_real": [
    {
     "pt": "Os cartões e as suspensões são os do jogo original: um jogo fora a cada três amarelos.",
     "en": "The cards and suspensions are those of the original game: one match out for every three yellows."
    },
-   {"pt": "Os empréstimos seguem a regra do jogo original: o ano todo.", "en": "Loans follow the original game's rule: the whole year."}
+   {
+    "pt": "O limite de seis jogadores de fora da União Europeia na liga não foi achado num texto de 2026/27; o de cinco na Copa, sim.",
+    "en": "The limit of six players from outside the European Union in the league was not found in a 2026/27 text; the one of five in the Cup was."
+   },
+   {
+    "pt": "Na Copa a regra fala dos cinco que estão em campo; o jogo conta os relacionados, titulares e reservas.",
+    "en": "In the Cup the rule speaks of the five on the pitch; the game counts those named, starters and substitutes."
+   }
   ]
  },
  "identity": {"db": "Croatia", "continent": "europe"},
@@ -44,10 +51,10 @@
  },
  "transfers": {
   "windows": [
-   {"open": "01/07", "open_moves_to": null, "close": "01/09", "close_moves_to": null},
-   {"open": "18/01", "open_moves_to": null, "close": "15/02", "close_moves_to": null}
+   {"open": "27/06", "close": "07/09", "open_moves_to": null, "close_moves_to": null},
+   {"open": "10/01", "close": "17/02", "open_moves_to": null, "close_moves_to": null}
   ],
-  "loans": {"mode": "always"},
+  "loans": {"mode": "window_only"},
   "loan_end": "any_time",
   "loan_period": "season_end_month",
   "free_transfer": true,
@@ -58,7 +65,7 @@
   "foreigners_squad": null,
   "non_eu_squad": null,
   "foreigners_named": null,
-  "non_eu_named": 6,
+  "non_eu_named": {"cro_cup": 5, "default": 6},
   "age_rule": null,
   "cup_tied": {"mode": "none"},
   "late_signing": null,

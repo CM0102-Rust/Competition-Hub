@@ -24,7 +24,7 @@
  "engine": "data",
  "identity": {
   "db": "Brazilian Acre Série B",
-  "db_aliases": ["Campeonato Acreano Série B", "Campeonato Acreano Segunda Divisão"],
+  "db_aliases": ["Campeonato Acreano Série B", "Campeonato Acreano Segunda Divisão", "Brazilian Campeonato Acreano Série B"],
   "nation": "bra",
   "roles": ["nation.state_league"]
  },

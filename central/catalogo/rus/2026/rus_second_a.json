@@ -31,8 +31,8 @@
     "en": "Division B is not played: the four that come up from it, the group champions, come from four matches between eight clubs drawn from the 24 with the highest reputation."
    },
    {
-    "pt": "O fim da temporada e a pausa de inverno não foram achados: as datas são as da temporada anterior.",
-    "en": "The end of the season and the winter break were not found: the dates are those of the previous season."
+    "pt": "O fim da temporada e a pausa de inverno não foram achados: as datas são as da temporada anterior, com o fim uma semana antes, porque a temporada do jogo vira no dia 20 de junho.",
+    "en": "The end of the season and the winter break were not found: the dates are those of the previous season, with the end a week earlier, because the game's season rolls over on 20 June."
    },
    {
     "pt": "A regra dos segundos times não foi achada: aqui eles só sobem se ficarem abaixo do time principal.",
@@ -185,8 +185,8 @@
     {"date": "23/05", "year": 1, "weekday": "sun", "slot": "afternoon", "tv": []},
     {"date": "26/05", "year": 1, "weekday": "wed", "slot": "evening", "tv": []},
     {"date": "30/05", "year": 1, "weekday": "sun", "slot": "afternoon", "tv": []},
-    {"date": "06/06", "year": 1, "weekday": "sun", "slot": "afternoon", "tv": []},
-    {"date": "13/06", "year": 1, "weekday": "sun", "slot": "afternoon", "tv": []}
+    {"date": "02/06", "year": 1, "weekday": "wed", "slot": "evening", "tv": []},
+    {"date": "06/06", "year": 1, "weekday": "sun", "slot": "afternoon", "tv": []}
    ]
   },
   {
@@ -217,8 +217,8 @@
     {"date": "23/05", "year": 1, "weekday": "sun", "slot": "afternoon", "tv": []},
     {"date": "26/05", "year": 1, "weekday": "wed", "slot": "evening", "tv": []},
     {"date": "30/05", "year": 1, "weekday": "sun", "slot": "afternoon", "tv": []},
-    {"date": "06/06", "year": 1, "weekday": "sun", "slot": "afternoon", "tv": []},
-    {"date": "13/06", "year": 1, "weekday": "sun", "slot": "afternoon", "tv": []}
+    {"date": "02/06", "year": 1, "weekday": "wed", "slot": "evening", "tv": []},
+    {"date": "06/06", "year": 1, "weekday": "sun", "slot": "afternoon", "tv": []}
    ]
   },
   {
@@ -230,8 +230,8 @@
    "decides": "promotion",
    "rounds": [
     {
-     "draw": {"date": "14/06", "year": 1, "weekday": "mon"},
-     "match": {"date": "16/06", "year": 1, "weekday": "wed", "slot": "evening"},
+     "draw": {"date": "07/06", "year": 1, "weekday": "mon"},
+     "match": {"date": "09/06", "year": 1, "weekday": "wed", "slot": "evening"},
      "home": 0,
      "name": 160,
      "bits": [0, 4, 7],
@@ -243,6 +243,5 @@
    ]
   }
  ],
- "entrants": [],
- "variants": []
+ "entrants": []
 }

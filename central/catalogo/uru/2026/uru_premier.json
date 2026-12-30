@@ -6,7 +6,7 @@
  "engine": "data",
  "identity": {
   "db": "Uruguayan First Division",
-  "db_aliases": ["Liga AUF Uruguaya", "Primera División de Uruguay", "Campeonato Uruguayo", "Uruguayan Primera División"],
+  "db_aliases": ["Liga AUF Uruguaya", "Primera División de Uruguay", "Campeonato Uruguayo", "Uruguayan Primera División", "Uruguayan Premier Division"],
   "nation": "uru",
   "roles": ["nation.top_league"]
  },

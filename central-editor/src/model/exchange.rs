@@ -172,7 +172,7 @@ impl Import {
         let mut files: Vec<(String, Option<Json>)> = self.files.into_iter().filter(|f| !self.without.contains(&f.0)).map(|(k, f)| (k, Some(f))).collect();
         let keys: Vec<String> = files.iter().map(|f| f.0.clone()).collect();
         let off = p.off().iter().filter(|k| !self.on || !keys.contains(k)).cloned().chain(self.off.into_iter().filter(|_| self.turn_off)).collect();
-        files.extend(self.gone.into_iter().map(|k| (p.entry(&k).and_then(|e| e.original.clone()), k)).map(|(f, k)| (k, f)));
+        files.extend(self.gone.into_iter().map(|k| (p.entry(&k).and_then(|e| e.original.as_ref().or(e.base()).cloned()), k)).map(|(f, k)| (k, f)));
         p.change(files, Some(off), "");
         keys
     }

@@ -31,7 +31,7 @@
  },
  "identity": {
   "db": "Peruvian Liga 1",
-  "db_aliases": ["Peruvian Primera División", "Peruvian First Division", "Torneo Descentralizado"],
+  "db_aliases": ["Peruvian Primera División", "Peruvian First Division", "Torneo Descentralizado", "Peruvian Liga 1 Apertura"],
   "nation": "per",
   "roles": ["nation.top_league"],
   "tier": 1

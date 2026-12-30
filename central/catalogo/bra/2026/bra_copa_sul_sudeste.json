@@ -29,6 +29,10 @@
    {
     "pt": "Na edição de 2027 a vaga do Estadual do Rio é do campeão da Taça Rio de 2026 (ou do melhor colocado, se ele for um dos quatro grandes e já estiver numa copa da Conmebol); aqui é sempre do melhor colocado fora dessas copas.",
     "en": "In the 2027 edition the place of Rio's state championship goes to the winner of the 2026 Taça Rio (or to the best placed club, if the winner is one of the four big ones and already in a CONMEBOL cup); here it always goes to the best placed club outside those cups."
+   },
+   {
+    "pt": "As datas de 2027 são as do calendário da CBF; a fase de cada data segue a fórmula de 2026, que a imprensa diz mantida: o regulamento de 2027 ainda não saiu.",
+    "en": "The 2027 dates are those of the CBF calendar; which stage falls on which date follows the 2026 formula, which the press says is kept: the 2027 regulations are not out yet."
    }
   ]
  },
@@ -128,5 +132,54 @@
   {"from": "bra_reg_santa", "by": "reserve_division", "order": "position", "count": 2, "exclude": "european"}
  ],
  "deal": [{"shuffle_each": 2}, {"pots": 2}],
- "new_competition": {"name": "Copa Sul-Sudeste", "short_name": "Copa Sul-Sudeste", "abbreviation": "CSS", "reputation": 10}
+ "new_competition": {"name": "Copa Sul-Sudeste", "short_name": "Copa Sul-Sudeste", "abbreviation": "CSS", "reputation": 10},
+ "variants": [
+  {
+   "from": 2027,
+   "until": 2027,
+   "dates": {"end": "13/06"},
+   "stages": {
+    "0": {
+     "rounds": [
+      {"date": "24/03", "year": 0, "weekday": "wed", "slot": "evening", "tv": []},
+      {"date": "28/03", "year": 0, "weekday": "sun", "slot": "afternoon", "tv": []},
+      {"date": "07/04", "year": 0, "weekday": "wed", "slot": "evening", "tv": []},
+      {"date": "14/04", "year": 0, "weekday": "wed", "slot": "evening", "tv": []},
+      {"date": "28/04", "year": 0, "weekday": "wed", "slot": "evening", "tv": []},
+      {"date": "05/05", "year": 0, "weekday": "wed", "slot": "evening", "tv": []}
+     ]
+    },
+    "2": {
+     "rounds": [
+      {
+       "draw": {"date": "16/05", "year": 0, "weekday": "sun"},
+       "match": {"date": "19/05", "year": 0, "weekday": "wed", "slot": "evening"},
+       "home": 0,
+       "name": 130,
+       "bits": [0, 0, 5],
+       "match_category": 6,
+       "teams": [4, 2, 4, 0],
+       "pairing": [0, 2, 7],
+       "prizes": [0, 0, 0]
+      }
+     ]
+    },
+    "3": {
+     "rounds": [
+      {
+       "draw": {"date": "04/06", "year": 0, "weekday": "fri"},
+       "match": {"date": "09/06", "year": 0, "weekday": "wed", "slot": "evening"},
+       "home": 0,
+       "name": 150,
+       "bits": [8, 0, 5],
+       "match_category": 6,
+       "teams": [2, 1, 2, 0],
+       "pairing": [0, 2, 4],
+       "prizes": [0, 150000, 75000]
+      }
+     ]
+    }
+   }
+  }
+ ]
 }

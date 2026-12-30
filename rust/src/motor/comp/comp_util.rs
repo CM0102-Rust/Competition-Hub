@@ -542,6 +542,13 @@ pub(crate) unsafe extern "C" fn comp_util_get_latest_placed_club(comp: u32, plac
             return 0;
         }
     }
+    if central::any() {
+        // our version: a database made after the career's first year has the winners of that year already; the one the career crowned, the last
+        // row put there, holds
+        let end = t + 0x1a * read_i32(G_CLUB_COMP_HISTORY_COUNT) as u32;
+        let of_the_year = (0..).map(|k| p + 0x1a * k).take_while(|r| *r < end && read_usize(*r + 4) == comp && read_u16(*r + 8) == read_u16(p + 8));
+        p = of_the_year.filter(|r| read_usize(*r + 0xa) != 0).max_by_key(|r| read_i32(*r)).unwrap_or(p);
+    }
     read_usize(p + [0xa, 0xe, 0x12][place as u32 as usize]) // champion, runner-up, third
 }
 

@@ -20,7 +20,7 @@
  "engine": "data",
  "identity": {
   "db": "Brazilian Goiás Divisão de Acesso",
-  "db_aliases": ["Campeonato Goiano Divisão de Acesso", "Campeonato Goiano Segunda Divisão"],
+  "db_aliases": ["Campeonato Goiano Divisão de Acesso", "Campeonato Goiano Segunda Divisão", "Brazilian Campeonato Goiano Divisão de Acesso"],
   "nation": "bra",
   "roles": ["nation.state_league"]
  },

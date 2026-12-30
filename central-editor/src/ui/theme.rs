@@ -5,7 +5,10 @@ use std::sync::Arc;
 
 pub struct Colors {
     pub green: Color32,
+    /// A warning, always beside its sign.
     pub yellow: Color32,
+    /// What the player changed.
+    pub edited: Color32,
     pub red: Color32,
     pub blue: Color32,
     /// Helps and notes.
@@ -26,6 +29,7 @@ pub struct Colors {
 const DARK: Colors = Colors {
     green: Color32::from_rgb(0x4c, 0xc3, 0x6a),
     yellow: Color32::from_rgb(0xe8, 0xb9, 0x3c),
+    edited: Color32::from_rgb(0xc0, 0xa4, 0xf4),
     red: Color32::from_rgb(0xf0, 0x6e, 0x62),
     blue: Color32::from_rgb(0x6f, 0xb3, 0xe8),
     grey: Color32::from_rgb(0x98, 0xa4, 0x9d),
@@ -43,6 +47,7 @@ const DARK: Colors = Colors {
 const LIGHT: Colors = Colors {
     green: Color32::from_rgb(0x20, 0x77, 0x46),
     yellow: Color32::from_rgb(0x8a, 0x5a, 0x00),
+    edited: Color32::from_rgb(0x6b, 0x4b, 0xb5),
     red: Color32::from_rgb(0xb0, 0x30, 0x28),
     blue: Color32::from_rgb(0x1c, 0x66, 0xa3),
     grey: Color32::from_rgb(0x5a, 0x64, 0x5f),
@@ -182,8 +187,14 @@ pub fn mini(ui: &mut Ui, symbol: &str, tip: &str, size: f32, color: Option<Color
 pub fn primary(ui: &mut Ui, text: impl Into<String>, enabled: bool) -> Response {
     let c = colors(ui);
     let fill = if ui.visuals().dark_mode { Color32::from_rgb(0x2d, 0x8a, 0x4c) } else { Color32::from_rgb(0x24, 0x7d, 0x46) };
-    let (fill, text_color) = if enabled { (fill, Color32::WHITE) } else { (c.button, c.grey) };
-    ui.add_enabled(enabled, egui::Button::new(RichText::new(text.into()).color(text_color)).fill(fill).stroke(Stroke::NONE))
+    let text = text.into();
+    if enabled {
+        return ui.add(egui::Button::new(RichText::new(text).color(Color32::WHITE)).fill(fill).stroke(Stroke::NONE));
+    }
+    // (egui would fade the grey again, down to a stain)
+    let r = ui.add(egui::Button::new(RichText::new(text.as_str()).color(c.grey)).fill(c.button).stroke(Stroke::NONE).sense(Sense::hover()));
+    r.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, false, text.as_str()));
+    r
 }
 
 /// Green with the ball at the right: on.

@@ -32,7 +32,7 @@
  "engine": "data",
  "identity": {
   "db": "Brazilian Acre State Championship",
-  "db_aliases": ["Campeonato Acreano", "Campeonato Acreano Série A", "Campeonato Acriano"],
+  "db_aliases": ["Campeonato Acreano", "Campeonato Acreano Série A", "Campeonato Acriano", "Brazilian Campeonato Acreano"],
   "nation": "bra",
   "roles": ["nation.state_league"]
  },

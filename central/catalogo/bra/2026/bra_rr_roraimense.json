@@ -36,7 +36,7 @@
  "engine": "data",
  "identity": {
   "db": "Brazilian Roraima State Championship",
-  "db_aliases": ["Campeonato Roraimense", "Campeonato Roraimense Série A"],
+  "db_aliases": ["Campeonato Roraimense", "Campeonato Roraimense Série A", "Brazilian Campeonato Roraimense"],
   "nation": "bra",
   "roles": ["nation.state_league"]
  },

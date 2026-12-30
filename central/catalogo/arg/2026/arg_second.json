@@ -5,8 +5,8 @@
  "id": "arg_second",
  "engine": "data",
  "about": {
-  "pt": "Trinta e seis clubes em duas zonas de 18, em turno e returno. Os dois primeiros de zona fazem uma final única em campo neutro: quem vence é o campeão e sobe. O outro lugar é do Reducido. O 2º ao 8º de cada zona jogam uma partida em casa do mais bem colocado, a quem o empate basta; o perdedor da final entra na fase seguinte. Daí em diante é ida e volta, e na igualdade passa sempre o mais bem colocado, sem pênaltis. Caem os dois últimos de cada zona, com um jogo extra se o 16º e o 17º empatam em pontos, para a Primera B ou para o Federal A, conforme a região.",
-  "en": "Thirty-six clubs in two zones of 18, home and away. The two zone winners play one final on a neutral ground: the winner is the champion and goes up. The other place is for the Reducido. The 2nd to the 8th of each zone play one match at the better placed, who goes through with a draw; the loser of the final comes in in the next round. From there on it is two legs, and when level the better placed always goes through, with no penalties. The last two of each zone go down, with a deciding match if the 16th and the 17th are level on points, to the Primera B or to the Federal A by their region.",
+  "pt": "Trinta e seis clubes em duas zonas de 18, em turno e returno. Os dois primeiros de zona fazem uma final única em campo neutro: quem vence é o campeão e sobe. O outro lugar é do Reducido. O 2º ao 8º de cada zona jogam uma partida em casa do mais bem colocado, a quem o empate basta; o perdedor da final entra na fase seguinte. Daí em diante é ida e volta, e na igualdade passa o mais bem colocado, menos na final, que vai aos pênaltis. Caem os dois últimos de cada zona, com um jogo extra se o 16º e o 17º empatam em pontos, para a Primera B ou para o Federal A, conforme a região.",
+  "en": "Thirty-six clubs in two zones of 18, home and away. The two zone winners play one final on a neutral ground: the winner is the champion and goes up. The other place is for the Reducido. The 2nd to the 8th of each zone play one match at the better placed, who goes through with a draw; the loser of the final comes in in the next round. From there on it is two legs, and when level the better placed goes through, but for the final, which goes to penalties. The last two of each zone go down, with a deciding match if the 16th and the 17th are level on points, to the Primera B or to the Federal A by their region.",
   "model": "groups_and_finals",
   "regulation": "Primera Nacional 2026 (AFA)",
   "not_as_real": [
@@ -336,7 +336,7 @@
      "match": {"date": "13/12", "year": 0, "weekday": "sun", "slot": "afternoon"},
      "home": 0,
      "name": 150,
-     "bits": [8, 512, 2052],
+     "bits": [8, 512, 5],
      "match_category": 5,
      "teams": [2, 1, 0, 0],
      "pairing": [0, 2, 6],

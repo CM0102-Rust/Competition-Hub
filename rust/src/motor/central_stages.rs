@@ -448,7 +448,7 @@ impl Stage<'_> {
 
     /// How many go up from a stage that decides the title (`places.direct`): of a final 1, the champion, or 2, both; of a table
     /// its first ones.
-    fn goes_up(&self) -> u32 {
+    pub(crate) fn goes_up(&self) -> u32 {
         self.value("places").get("direct").int().unwrap_or(0).clamp(0, if self.knockout() { 2 } else { 127 }) as u32
     }
 
@@ -519,7 +519,7 @@ impl Stage<'_> {
             // (a section with no row in this database is nobody's: the group has the next clubs of the division, not all of them)
             let section = sides.get("section");
             if !section.is_null() && central::row_of_ref(section).is_none() {
-                return Ok(central_league::next_clubs(self.size()));
+                return Ok(central_league::next_table(self.size()));
             }
             return Ok(central_turnover::clubs_of(sides).into_iter().map(|c| c.addr()).collect());
         }
@@ -527,7 +527,7 @@ impl Stage<'_> {
             return Ok(ranked(league));
         }
         if sides.is_null() && self.is_group() {
-            return Ok(central_league::next_clubs(self.size()));
+            return Ok(central_league::next_table(self.size()));
         }
         if sides.has("drawn") {
             return self.drawn(league, sides.get("drawn").arr(), mend);
@@ -604,7 +604,26 @@ impl Stage<'_> {
     unsafe fn list_of(&self, league: League, name: &str, mend: bool) -> Option<(Vec<u32>, u32)> {
         let found = match Side::read(name)? {
             Side { list: List::Thirds, nth, .. } => Some((self.thirds(league), nth - 1)),
-            _ => place(league, name, self.best_by()).map(|x| (x.0, x.1 as usize)),
+            _ => place(league, name, self.best_by()).map(|(mut list, nth)| {
+                // a second team that may not go up has nothing to play a promotion knockout for
+                let to_go_up = self.knockout() && !matches!(self.value("decides").str(), Some("relegation" | "title"));
+                // (its own table is this play's: nothing of the game is asked for it). The lists of the tables a season starts in, the league's
+                // own and the groups beside it: Venezuela's second group named its places by the stage, and a barred team played on (29/12/2026)
+                let barred = |p: &Play, list: &List| p.value("table.b_teams").str() == Some("barred") && match list {
+                    List::Table | List::Group(_) | List::Best(..) => true,
+                    List::Stage(k) | List::StageGroup(k, _) => (0..p.stage_count()).filter_map(|at| p.stage(at)).any(|s| s.in_file as usize == *k && s.is_group()),
+                    _ => false,
+                };
+                let bars = match Side::read(name).filter(|_| to_go_up) {
+                    Some(Side { of: None, list, .. }) => barred(self.play, &list),
+                    Some(Side { of: Some(id), list, .. }) => league_of(id).and_then(|of| Play::at(of.addr())).is_some_and(|p| barred(&p, &list)),
+                    None => false,
+                };
+                if bars {
+                    list.retain(|club| *club == 0 || !central_b_teams::is_second(Club(*club)));
+                }
+                (list, nth as usize)
+            }),
         };
         (found.filter(|_| !mend || central_guard::broken("stage", self.play.id) != Some(self.k as i64))).map(|x| (x.0, x.1 as u32))
     }
@@ -670,10 +689,11 @@ impl Stage<'_> {
             if nth == (list.len() as u32) { out.extend(list.iter().rev()) } else { out.extend(&list[..nth as usize]) }
         }
         let of = match side.and_then(|s| s.of) { Some(id) => league_of(id), None => Some(league) };
+        let mut has_a_fate: Vec<u32> = Vec::new(); // the ones that go up, or down, already: the best of the country are not to bring them back
         if let Some(of) = of.filter(|l| l.comp_type() == comp_type::LEAGUE) {
-            let has_fate = |c: u32| tables(of).iter().find_map(|t| table_row_of_club(t.table(), t.club_count(), c)).is_some_and(|r| matches!(read_u8(r + league_table_row::STATUS), 0 | 3 | 5 | 0xfc));
+            has_a_fate = tables(of).iter().flat_map(|t| (0..t.club_count().max(0) as u32).map(|k| t.table() + k * league_table_row::SIZE).filter(|r| matches!(read_u8(r + league_table_row::STATUS), 0 | 3 | 5 | 0xfc)).map(|r| read_u32(r)).collect::<Vec<_>>()).collect();
             let mut rest = by_table(of, self.best_by());
-            rest.retain(|c| !has_fate(*c));
+            rest.retain(|c| !has_a_fate.contains(c));
             if side.is_some_and(|s| matches!(s.list, List::Band(2 | 3) | List::StageBand(_, 2 | 3))) {
                 rest.reverse(); // the ones who may go down
             }
@@ -683,11 +703,13 @@ impl Stage<'_> {
         let (record, own) = (league.competition().addr(), if self.play.by_state() { club::RESERVE_DIVISION } else { club::DIVISION });
         let (_, levels) = central_turnover::ladder_of(record, self.play);
         let above = &levels[..levels.iter().position(|l| l.has(record)).unwrap_or(0)];
-        out.extend(central_mend::best_of(self.play).into_iter().filter(|c| central_continental::free(self.play, *c) && !above.iter().any(|l| l.has(read_usize(c + own)))));
+        out.extend(central_mend::best_of(self.play).into_iter().filter(|c| central_continental::free(self.play, *c) && !has_a_fate.contains(c) && !above.iter().any(|l| l.has(read_usize(c + own)))));
         let beside = self.named_beside(league);
         if nations {
             // a team is in one of them, and one with a place in another competition already, as the winner of a group, plays for none
             out.retain(|c| !beside.contains(c) && !central_teams::has_a_place(league.addr(), self.play, *c));
+        } else if !self.knockout() {
+            out.retain(|c| !beside.contains(c)); // the two halves of a table that splits: with too few clubs the second is smaller
         }
         out.sort_by_key(|c| beside.contains(c)); // (as they are, the ones with a place already last)
         out
@@ -1174,7 +1196,7 @@ impl Stage<'_> {
             Json::Null => RULES.iter().find(|r| r.path == "rules.tiebreaks").and_then(|r| (r.raw)(self.play.value(r.path))).ok_or("its \"tiebreaks\"")?,
             v => RULES.iter().find(|r| r.path == "rules.tiebreaks").and_then(|r| (r.raw)(v)).ok_or("its \"tiebreaks\"")?,
         };
-        let places = self.bands(league);
+        let places = central_league::that_fit(self.bands(league), clubs.len());
         let shown = if self.shown_only() { self.shown(league).map(|t| t.games_per_club() as i64) } else { None };
         // one that sums the tables before it is over once the clubs have played what the one with the fewest has: a group of
         // another size plays another number, and the game would wait for the rest
@@ -1825,10 +1847,15 @@ pub(crate) unsafe fn won_promotions(league: League) -> u32 {
     (0..play.stage_count()).map(of).sum()
 }
 
-/// How many places the promotion groups of a league give, by its file: held or not, for a database with too few clubs for all of them.
-pub(crate) unsafe fn group_promotions(league: League) -> u32 {
+/// How many clubs go up from a league by its file, but for the play-offs: from its tables, its parallel groups, its last tables and its promotion
+/// groups, held or not, for a database with too few clubs for all of them.
+pub(crate) unsafe fn promised(league: League) -> u32 {
     let Some(play) = Play::at(league.addr()) else { return 0 };
-    (0..play.stage_count()).filter_map(|k| play.stage(k)).filter(|s| !s.knockout() && s.value("decides").str() == Some("promotion")).map(|s| s.goes_up()).sum()
+    let stages: Vec<Stage> = (0..play.stage_count()).filter_map(|k| play.stage(k)).filter(|s| !s.knockout()).collect();
+    // the places of a season that ends in later tables are theirs, not the ones of the table before
+    let own = if stages.iter().any(|s| s.settles() && !s.is_group()) { 0 } else { play.band_of(None, "direct") };
+    let of = |s: &Stage| if s.value("decides").str() == Some("promotion") { s.goes_up() as i64 } else if s.settles() { play.band_of(Some(s), "direct") } else { 0 };
+    (own + stages.iter().map(of).sum::<i64>()) as u32
 }
 
 /// The last table of the season a club played in, or the group it was in inside it, as a number; `u32::MAX` for none.
@@ -2826,6 +2853,13 @@ mod tests {
             let table = |names: &[&str]| final_.table_of(league, names).map(|t| t.addr());
             assert_eq!([table(&["stage:0:2"]), table(&["stage:0:1", "table:1"]), table(&["stage:0:1", "stage:1:1"]), table(&[])], [Some(stretch.addr()), None, None, None]);
         }
+    }
+
+    /// In a table with few clubs nobody both goes up and down.
+    #[test]
+    fn the_bands_of_a_short_table() {
+        let of = |bands, clubs| central_league::that_fit(bands, clubs);
+        assert_eq!((of([3, 0, 0, 4], 6), of([2, 1, 1, 3], 5), of([2, 2, 1, 3], 12), of([3, 0, 1, 2], 2)), ([3, 0, 0, 3], [2, 1, 0, 2], [2, 2, 1, 3], [3, 0, 0, 0]));
     }
 
     /// The campaign: the points of the season's table and of the stages after it, but for the ones it leaves out.

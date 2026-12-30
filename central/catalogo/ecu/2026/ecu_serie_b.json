@@ -4,7 +4,7 @@
  "kind": "competition",
  "id": "ecu_serie_b",
  "engine": "data",
- "identity": {"db": "Ecuadorian Serie B", "db_aliases": ["LigaPro Serie B", "Serie B de Ecuador", "Ecuadorian Second Division"], "nation": "ecu"},
+ "identity": {"db": "Ecuadorian Serie B", "db_aliases": ["LigaPro Serie B", "Serie B de Ecuador", "Ecuadorian Second Division", "Ecuadorian LigaPro Serie B"], "nation": "ecu"},
  "new_competition": {"name": "Ecuadorian Serie B", "short_name": "Ecuadorian B", "abbreviation": "ESB", "reputation": 6},
  "about": {
   "pt": "Os 12 clubes se enfrentam em turno e returno, em 22 rodadas, e a tabela se divide em duas metades, que levam os pontos e os gols. Os seis de cima jogam mais dez rodadas pelo acesso, e sobem os dois primeiros; o primeiro é o campeão. Os seis de baixo jogam outras dez para não cair, e os dois últimos vão para a terceira divisão. Time B não sobe: a vaga passa ao seguinte.",

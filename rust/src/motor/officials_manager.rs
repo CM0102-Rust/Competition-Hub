@@ -308,7 +308,21 @@ pub(crate) unsafe extern "C" fn officials_manager_compare_nation_then_quality_as
 
 /// The nation's officials block in the manager (0x102 bytes in [this+0xc]: counts, first index, league bands).
 pub(crate) unsafe fn nation_officials_block(this: u32, nation: i32) -> u32 {
-    read_usize(this + officials_manager_fields::NATION_BLOCKS).wrapping_add(nation.wrapping_mul(0x102) as u32)
+    let block = read_usize(this + officials_manager_fields::NATION_BLOCKS).wrapping_add(nation.wrapping_mul(0x102) as u32);
+    // fix (DEFEITOS_DO_ORIGINAL 0x79bf60): a nation of no continent gets no officials (`officials_manager_add_random_officials`) and its block
+    // says it has them, from 1,000,000 on: the game read past the table. It takes the first ones there are.
+    let (total, wanted) = (read_i32(G_OFFICIAL_COUNT), read_i32(block + officials_nation_block::REFEREE_COUNT));
+    if total > 0 && read_i32(block + officials_nation_block::FIRST_REFEREE) >= total {
+        fixed!("0x79bf60", "nation {} has no officials: it takes the first ones of the table", nation);
+        let count = wanted.clamp(1, total);
+        write_i32(block + officials_nation_block::FIRST_REFEREE, 0);
+        write_i32(block + officials_nation_block::REFEREE_COUNT, count);
+        for slot in (0..read_i16(block + officials_nation_block::COMP_COUNT).clamp(0, 0xf) as u32).map(|k| block + officials_nation_block::COMP_SLOTS + 0x10 * k) {
+            write_i32(slot, 0);
+            write_i32(slot + officials_comp_slot::SHARE, count);
+        }
+    }
+    block
 }
 
 /// Nation id of the club (+0x53), or None without nation.

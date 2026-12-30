@@ -136,7 +136,7 @@ fn does(p: &Project, key: &str, lang: Lang) -> Option<String> {
         said = t("with the clubs of today's leagues", "com os clubes das ligas de hoje").to_string();
     }
     if mine {
-        let with = t("with your changes", "com as suas mudanças");
+        let with = if p.entry(key).is_some_and(|e| e.is_mine()) { t("with your changes", "com as suas mudanças") } else { t("as the pack has it", "como está no pacote") };
         said = if said.is_empty() { with.to_string() } else { format!("{said}, {with}") };
     }
     Some(said).filter(|s| !s.is_empty())
@@ -233,7 +233,7 @@ pub fn summary(p: &Project, countries: &[Country], lang: Lang) -> String {
         did.push(t("had nothing to guess in this database", "não precisou adivinhar nada nesta base").to_string());
     }
     let said = format!("{} {}.", t("The game", "O jogo"), did.join(t(" and ", " e ")));
-    if lost > 0 { format!("{said} {} {lost}.", t("It did not find", "Não achou")) } else { said }
+    if lost > 0 { format!("{said} {lost} {}.", if lost == 1 { t("is not in this database", "não existe nesta base") } else { t("are not in this database", "não existem nesta base") }) } else { said }
 }
 
 /// The row a link may have: its name, how many clubs it has and which other competition of the game's it is now.
@@ -492,7 +492,7 @@ pub mod tests {
         std::fs::write(f.0.join("central/world.json"), r#"{"format": "cm0102-central", "version": 2, "kind": "world", "id": "world", "names": {"competitions": {"English FA Cup": ["Gone", "Isle Cup"], "English League Cup": "Gone"}}}"#).unwrap();
         let mut p = isle(&f);
         let told = summary(&p, &countries(&p, Lang::Pt), Lang::Pt);
-        assert!(told.starts_with("O jogo reconheceu 6 competições desta base pelo lugar delas e ajustou 2 ligas. Não achou "), "{told}");
+        assert!(told.starts_with("O jogo reconheceu 6 competições desta base pelo lugar delas e ajustou 2 ligas. ") && told.ends_with(" não existem nesta base."), "{told}");
         assert_eq!(summary(&p, &[], Lang::Pt), "O jogo não precisou adivinhar nada nesta base.");
         assert_eq!((found(&p, "English FA Cup"), found(&p, "English League Cup"), p.is_saved()), ((How::Chosen, row("Isle Cup")), (How::Place, row("Isle League Cup")), true));
         assert!(give(&mut p, "competitions", "English FA Cup", "Isle Super League").unwrap_err().contains("divisão") && p.is_saved());

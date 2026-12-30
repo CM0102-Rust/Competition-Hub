@@ -28,7 +28,7 @@
  "engine": "data",
  "identity": {
   "db": "Brazilian Pará Série A2",
-  "db_aliases": ["Campeonato Paraense Série A2", "Campeonato Paraense Segunda Divisão", "Parazão Série A2"],
+  "db_aliases": ["Campeonato Paraense Série A2", "Campeonato Paraense Segunda Divisão", "Parazão Série A2", "Brazilian Campeonato Paraense Série A2"],
   "nation": "bra",
   "roles": ["nation.state_league"]
  },

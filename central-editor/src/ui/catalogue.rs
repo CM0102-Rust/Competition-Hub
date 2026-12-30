@@ -466,6 +466,20 @@ fn tree(page: &mut CataloguePage, c: &Catalogue, ui: &mut Ui, lang: Lang, asked:
 }
 
 
+/// A name that does not fit is cut in the middle: many of a country begin with the same words, and end each in its own way.
+fn middle(ui: &Ui, text: &str, size: f32, color: Color32, width: f32) -> std::sync::Arc<egui::Galley> {
+    let letters: Vec<char> = text.chars().collect();
+    let mut keep = letters.len();
+    let mut out = cut(ui, text, size, color, f32::INFINITY);
+    while out.size().x > width && keep > 8 {
+        keep -= 1;
+        let end = (keep / 2).min(10);
+        let part = |of: &[char]| of.iter().collect::<String>().trim().to_string();
+        out = cut(ui, &format!("{}…{}", part(&letters[..keep - end]), part(&letters[letters.len() - end..])), size, color, f32::INFINITY);
+    }
+    if out.size().x > width { cut(ui, text, size, color, width) } else { out }
+}
+
 /// A line of the list; whether it was clicked, and if on its arrow.
 #[allow(clippy::too_many_arguments)]
 fn line(ui: &mut Ui, rect: Rect, at: usize, l: &Line, c: &Catalogue, used: &[bool], chosen: bool, lang: Lang) -> Option<bool> {
@@ -527,7 +541,7 @@ fn line(ui: &mut Ui, rect: Rect, at: usize, l: &Line, c: &Catalogue, used: &[boo
                 write("✔", 13.0, green, 20.0);
             }
             // the name first; the format in what is left
-            let left = rect.width() - *deep as f32 * LEVEL - 48.0 - cut(ui, title, 14.0, text, f32::INFINITY).size().x;
+            let left = rect.width() - *deep as f32 * LEVEL - 60.0 - cut(ui, title, 14.0, text, f32::INFINITY).size().x;
             if let Some(f) = x.format.filter(|_| left > 60.0) {
                 write(&c.formats[f].name[lang as usize], 12.0, grey, left);
             }
@@ -540,7 +554,7 @@ fn line(ui: &mut Ui, rect: Rect, at: usize, l: &Line, c: &Catalogue, used: &[boo
         paint.text(Pos2::new(x + 12.0, rect.center().y), Align2::CENTER_CENTER, if open { "▾" } else { "▸" }, FontId::proportional(14.0), grey);
     }
     let from = x + if arrow.is_some() { 24.0 } else { 18.0 };
-    let name = cut(ui, title, size, text, (right - from).max(20.0));
+    let name = middle(ui, title, size, text, (right - from).max(20.0));
     paint.galley(Pos2::new(from, rect.center().y - name.size().y / 2.0), name, text);
     let clicked = r.clicked().then(|| arrow.is_some() && r.interact_pointer_pos().is_some_and(|q| q.x < x + 22.0));
     if let Line::Comp(i, _) = l {
@@ -552,16 +566,19 @@ fn line(ui: &mut Ui, rect: Rect, at: usize, l: &Line, c: &Catalogue, used: &[boo
 
 // ------------------------------------------------------------------------------------------------------- the one chosen
 
-/// What the project has in the place of a competition, or of the rules of a country, in words, and its colour.
-fn in_words(there: &There, rules: bool, ui: &Ui, lang: Lang) -> (String, Color32) {
+/// What the project has in the place of a competition, or of the rules of a country, in words, and its colour; `pack` is the name of
+/// the one it is as in, which is not of the player's doing.
+fn in_words(there: &There, pack: Option<&str>, rules: bool, ui: &Ui, lang: Lang) -> (String, Color32) {
     let (one, many) = (|en, pt| pick(lang, en, pt), |en, pt| pick(lang, en, pt));
     let t = |x: [&'static str; 4]| if rules { many(x[2], x[3]) } else { one(x[0], x[1]) }.to_string();
     let c = colors(ui);
     match there {
+        There::Mine | There::Era(_) if pack.is_some() => (format!("{} {}", t(["your game has the one of the pack", "o seu jogo tem a do pacote", "your game has the ones of the pack", "o seu jogo tem as do pacote"]), pack.unwrap_or("")), c.grey),
+        There::This { changed: true } if pack.is_some() => (format!("{} {}", one("in use, in the version of the pack", "em uso, na versão do pacote"), pack.unwrap_or("")), c.green),
         There::Nothing => (one("not in your game", "não está no seu jogo").to_string(), c.grey),
         There::Original => (t(["your game has the original one", "o seu jogo tem a original", "your game has the original ones", "o seu jogo tem as originais"]), c.grey),
-        There::Era(era) => (format!("{} {era}", t(["your game has the one of", "o seu jogo tem a de", "your game has the ones of", "o seu jogo tem as de"])), c.yellow),
-        There::Mine => (t(["your game has one with your changes", "o seu jogo tem uma com mudanças suas", "your game has yours", "o seu jogo tem as suas"]), c.yellow),
+        There::Era(era) => (format!("{} {era}", t(["your game has the one of", "o seu jogo tem a de", "your game has the ones of", "o seu jogo tem as de"])), c.grey),
+        There::Mine => (t(["your game has one with your changes", "o seu jogo tem uma com mudanças suas", "your game has yours", "o seu jogo tem as suas"]), c.edited),
         There::This { changed: false } => (one("in use", "em uso").to_string(), c.green),
         There::This { changed: true } => (one("in use, with your changes", "em uso, com mudanças suas").to_string(), c.green),
     }
@@ -595,7 +612,7 @@ fn detail(page: &CataloguePage, app: &App, c: &Catalogue, ui: &mut Ui, asked: &m
             ui.set_width(ui.available_width() - 6.0);
             match chosen {
                 Chosen::Comp(i) => {
-                    competition(c, i, open, made, ui, lang, asked);
+                    competition(app, c, i, open, made, ui, asked);
                     goes(app, c, open, made, ui, asked);
                 }
                 Chosen::Set(s) => whole(app, c, s, open, made, there_all, ui, asked),
@@ -622,7 +639,12 @@ fn detail(page: &CataloguePage, app: &App, c: &Catalogue, ui: &mut Ui, asked: &m
                 }
             }
         }
-        if there_all > 0 && matches!(chosen, Chosen::Set(_)) && ui.button(t("Take it out", "Tirar")).on_hover_text(t("The original ones come back in their place", "As originais voltam no lugar")).clicked() {
+        // (what is as a pack has it has nowhere to go back to)
+        let comps = |i: usize| c.comps[i].id.as_str();
+        let mine = c.sets[set].comps.clone().any(|i| used.get(i) == Some(&true) && app.project.entry(comps(i)).is_some_and(|e| e.is_mine()));
+        let packed = c.sets[set].comps.clone().any(|i| app.project.in_a_pack(comps(i)));
+        let back = if packed { t("The ones of the pack come back in their place", "As do pacote voltam no lugar") } else { t("The original ones come back in their place", "As originais voltam no lugar") };
+        if mine && matches!(chosen, Chosen::Set(_)) && ui.button(t("Take it out", "Tirar")).on_hover_text(back).clicked() {
             *asked = Some(Asked::TakeOut(set));
         }
         if let Some(import) = &made.import {
@@ -680,7 +702,7 @@ fn formats(c: &Catalogue, ui: &mut Ui, lang: Lang, asked: &mut Option<Asked>) {
 fn unread(c: &Catalogue, place: &str, ui: &mut Ui, lang: Lang) {
     for (name, why) in c.unread.iter().filter(|u| u.0.starts_with(place)).take(8) {
         let text = format!("⚠ {} {name}: {}", pick(lang, "Could not be read:", "Não deu para ler:"), crate::model::say::unreadable(why, lang));
-        ui.add(egui::Label::new(RichText::new(text).size(12.5).color(colors(ui).yellow)).wrap());
+        ui.add(egui::Label::new(RichText::new(text).size(12.5).color(colors(ui).yellow)).wrap()); // with its ⚠
     }
 }
 
@@ -720,7 +742,8 @@ fn not_as_real(ui: &mut Ui, about: &Json, lang: Lang) {
     });
 }
 
-fn competition(c: &Catalogue, i: usize, open: &Open, made: &Made, ui: &mut Ui, lang: Lang, asked: &mut Option<Asked>) {
+fn competition(app: &App, c: &Catalogue, i: usize, open: &Open, made: &Made, ui: &mut Ui, asked: &mut Option<Asked>) {
+    let lang = app.lang;
     let t = |en, pt| pick(lang, en, pt);
     let (x, set) = (&c.comps[i], &c.sets[c.comps[i].set]);
     let file = open.files.get(&x.id).unwrap_or(&Json::Null);
@@ -733,7 +756,7 @@ fn competition(c: &Catalogue, i: usize, open: &Open, made: &Made, ui: &mut Ui, l
     ui.add_space(2.0);
     ui.horizontal_wrapped(|ui| {
         let there = made.plan.had.get(&x.id).unwrap_or(&There::Nothing);
-        let (text, color) = in_words(there, false, ui, lang);
+        let (text, color) = in_words(there, app.project.pack_of(&x.id).as_deref(), false, ui, lang);
         theme::pill(ui, &text, color);
         if *there != There::Nothing && link(ui, t("see the one of your game", "ver a do seu jogo")).clicked() {
             *asked = Some(Asked::File(x.id.clone()));
@@ -877,13 +900,18 @@ fn whole(app: &App, c: &Catalogue, s: usize, open: &Open, made: &Made, there: us
                 if r.hovered() || r.has_focus() {
                     ui.painter().rect_filled(rect.expand2(Vec2::new(4.0, 0.0)), 6.0, k.hover);
                 }
-                let format = cut(ui, x.format.map_or("", |f| c.formats[f].name[lang as usize].as_str()), 12.5, k.grey, rect.width() * 0.4);
+                // the format gives its place to a name that needs it
+                let whole = cut(ui, &x.name, 14.0, k.text, f32::INFINITY).size().x;
+                let side = if whole > rect.width() * 0.6 - 50.0 { 1.0 } else { 0.6 };
                 let n = cut(ui, &x.clubs.map_or(String::new(), |n| n.to_string()), 12.5, k.grey, 40.0);
-                let name = cut(ui, &x.name, 14.0, k.text, rect.width() * 0.6 - 50.0);
+                let name = middle(ui, &x.name, 14.0, k.text, rect.width() * side - 50.0);
                 let y = |g: &egui::Galley| rect.center().y - g.size().y / 2.0;
                 ui.painter().galley(Pos2::new(rect.left(), y(&name)), name, k.text);
-                ui.painter().galley(Pos2::new(rect.left() + rect.width() * 0.6 - 12.0 - n.size().x, y(&n)), n, k.grey);
-                ui.painter().galley(Pos2::new(rect.left() + rect.width() * 0.6, y(&format)), format, k.grey);
+                ui.painter().galley(Pos2::new(rect.left() + rect.width() * side - 12.0 - n.size().x, y(&n)), n, k.grey);
+                if side < 1.0 {
+                    let format = cut(ui, x.format.map_or("", |f| c.formats[f].name[lang as usize].as_str()), 12.5, k.grey, rect.width() * 0.4);
+                    ui.painter().galley(Pos2::new(rect.left() + rect.width() * 0.6, y(&format)), format, k.grey);
+                }
                 if r.on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
                     *asked = Some(Asked::Choose(Chosen::Comp(i)));
                 }
@@ -893,7 +921,7 @@ fn whole(app: &App, c: &Catalogue, s: usize, open: &Open, made: &Made, there: us
     if let Some((key, file)) = nation {
         theme::card(ui, |ui| {
             ui.label(theme::title(t("The rules of the country", "As regras do país"), 15.0));
-            let (text, color) = in_words(&made.plan.had[key], true, ui, lang);
+            let (text, color) = in_words(&made.plan.had[key], app.project.pack_of(key).as_deref(), true, ui, lang);
             theme::pill(ui, &text, color);
             ui.add(egui::Label::new(words(file.get("about"), lang)).wrap());
         });
@@ -927,11 +955,12 @@ fn goes(app: &App, c: &Catalogue, open: &Open, made: &Made, ui: &mut Ui, asked: 
         ui.label(theme::title(t("If you use it", "Se você usar"), 15.0));
         let part = |ui: &mut Ui, title: String, color: Color32, list: Vec<String>| {
             ui.add_space(4.0);
-            ui.add(egui::Label::new(RichText::new(title.as_str()).size(13.5).color(color)).wrap());
+            let sign = if color == colors(ui).yellow { "⚠ " } else { "" };
+            ui.add(egui::Label::new(RichText::new(format!("{sign}{title}")).size(13.5).color(color)).wrap());
             names(ui, (&set.id, &title), &list, lang);
         };
         let text = colors(ui).text;
-        let warn = colors(ui).yellow;
+        let warn = colors(ui).yellow; // with the ⚠
         if made.here.no_country {
             ui.add(egui::Label::new(RichText::new(t("⚠ Your database does not have this country, and the game cannot play it.", "⚠ A sua base não tem este país, e o jogo não pode jogá-lo.")).size(13.5).color(warn)).wrap());
         }
@@ -953,21 +982,24 @@ fn goes(app: &App, c: &Catalogue, open: &Open, made: &Made, ui: &mut Ui, asked: 
         let comps: Vec<&String> = plan.goes.iter().map(|g| &g.0).filter(|k| is_comp(k)).collect();
         if let [one] = comps[..] {
             let (what, color) = match &plan.had[one] {
+                There::Mine | There::Era(_) | There::This { .. } if p.pack_of(one).is_some() => (format!("{} {}.", t("It takes the place of the one of the pack", "Entra no lugar da do pacote"), p.pack_of(one).unwrap_or_default()), text),
                 There::Nothing => (t("It is new in your game.", "É nova no seu jogo.").to_string(), text),
                 There::Original => (t("It takes the place of the original one.", "Entra no lugar da original.").to_string(), text),
-                There::Era(era) => (format!("{} {era}.", t("It takes the place of the one of", "Entra no lugar da de")), warn),
-                There::Mine => (t("It takes the place of yours, with the changes you made.", "Entra no lugar da sua, com as mudanças que você fez.").to_string(), warn),
-                There::This { .. } => (t("It goes back to what it is here, without your changes.", "Volta a ser como está aqui, sem as suas mudanças.").to_string(), warn),
+                There::Era(era) => (format!("{} {era}.", t("It takes the place of the one of", "Entra no lugar da de")), text),
+                There::Mine => (t("⚠ It takes the place of yours, with the changes you made.", "⚠ Entra no lugar da sua, com as mudanças que você fez.").to_string(), warn),
+                There::This { .. } => (t("⚠ It goes back to what it is here, without your changes.", "⚠ Volta a ser como está aqui, sem as suas mudanças.").to_string(), warn),
             };
             ui.add(egui::Label::new(RichText::new(what).size(13.5).color(color)).wrap());
         } else {
             let mut by: BTreeMap<(u8, &str), Vec<String>> = BTreeMap::new();
+            let packs: BTreeMap<&String, String> = comps.iter().filter_map(|k| Some((*k, p.pack_of(k)?))).collect();
             for k in comps {
                 let place = match &plan.had[k] {
+                    There::Mine | There::Era(_) | There::This { .. } if packs.contains_key(k) => (1, packs[k].as_str()),
                     There::Original => (0, ""),
-                    There::Era(era) => (1, era.as_str()),
-                    There::Mine | There::This { .. } => (2, ""),
-                    There::Nothing => (3, ""),
+                    There::Era(era) => (2, era.as_str()),
+                    There::Mine | There::This { .. } => (3, ""),
+                    There::Nothing => (4, ""),
                 };
                 by.entry(place).or_default().push(name(k));
             }
@@ -975,8 +1007,9 @@ fn goes(app: &App, c: &Catalogue, open: &Open, made: &Made, ui: &mut Ui, asked: 
                 let n = list.len();
                 match kind {
                     0 => part(ui, format!("{} ({n}):", t("In the place of the original ones", "No lugar das originais")), text, list),
-                    1 => part(ui, format!("{} {era} ({n}):", t("In the place of the ones of", "No lugar das de")), warn, list),
-                    2 => part(ui, format!("{} ({n}):", t("In the place of the ones you changed", "No lugar das que você mudou")), warn, list),
+                    1 => part(ui, format!("{} {era} ({n}):", t("In the place of the ones of the pack", "No lugar das do pacote")), text, list),
+                    2 => part(ui, format!("{} {era} ({n}):", t("In the place of the ones of", "No lugar das de")), text, list),
+                    3 => part(ui, format!("{} ({n}):", t("In the place of the ones you changed", "No lugar das que você mudou")), warn, list),
                     _ => {
                         ui.add_space(4.0);
                         ui.label(RichText::new(format!("{}: {n}", t("New in your game", "Novas no seu jogo"))).size(13.5));
@@ -1000,7 +1033,8 @@ fn goes(app: &App, c: &Catalogue, open: &Open, made: &Made, ui: &mut Ui, asked: 
             if theme::check(ui, &mut on, false, RichText::new(label).size(14.0)).changed() {
                 take.nation = Some(on);
             }
-            let (now, color) = in_words(had.unwrap_or(&There::Nothing), true, ui, lang);
+            let pack = plan.had.keys().find(|k| !is_comp(k)).and_then(|k| p.pack_of(k));
+            let (now, color) = in_words(had.unwrap_or(&There::Nothing), pack.as_deref(), true, ui, lang);
             let mut job = egui::text::LayoutJob::default();
             for (part, color) in [(format!("{rules}; "), colors(ui).grey), (now, color)] {
                 job.append(&part, 0.0, egui::TextFormat::simple(FontId::proportional(12.5), color));
@@ -1026,6 +1060,13 @@ fn goes(app: &App, c: &Catalogue, open: &Open, made: &Made, ui: &mut Ui, asked: 
         }
         // the open database
         if p.db.is_some() && !plan.goes.is_empty() {
+            if let Some((asked, here)) = made.here.short {
+                let few = match lang {
+                    Lang::En => format!("⚠ The leagues of this country ask for {asked} clubs, and your database has {here} of it: the last divisions go short."),
+                    Lang::Pt => format!("⚠ As ligas deste país pedem {asked} clubes, e a sua base tem {here} dele: as últimas divisões ficam incompletas."),
+                };
+                ui.label(RichText::new(few).size(13.5).color(warn));
+            }
             if !made.here.sizes.is_empty() {
                 let list = made.here.sizes.iter().map(|(name, here, asked)| format!("{name} ({here} → {asked})")).collect();
                 part(ui, t("Your database has another number of clubs in these. The game sets it right when the career begins: the best come up from below, or the last ones go down:", "A sua base tem outro número de clubes nestas. O jogo acerta quando a carreira começa: sobem os melhores de baixo, ou descem os últimos:").to_string(), text, list);

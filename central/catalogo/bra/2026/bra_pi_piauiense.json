@@ -31,7 +31,7 @@
  "engine": "data",
  "identity": {
   "db": "Brazilian Piauí State Championship",
-  "db_aliases": ["Campeonato Piauiense", "Campeonato Piauiense Série A"],
+  "db_aliases": ["Campeonato Piauiense", "Campeonato Piauiense Série A", "Brazilian Campeonato Piauiense"],
   "nation": "bra",
   "roles": ["nation.state_league"]
  },

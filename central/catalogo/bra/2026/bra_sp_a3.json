@@ -23,7 +23,7 @@
  "engine": "data",
  "identity": {
   "db": "Brazilian São Paulo Série A3",
-  "db_aliases": ["Campeonato Paulista Série A3", "Paulista Série A3", "Paulistão A3"],
+  "db_aliases": ["Campeonato Paulista Série A3", "Paulista Série A3", "Paulistão A3", "Brazilian Campeonato Paulista Série A3"],
   "nation": "bra",
   "roles": ["nation.state_league"]
  },

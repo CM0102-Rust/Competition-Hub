@@ -19,7 +19,7 @@
   ]
  },
  "engine": "data",
- "identity": {"db": "Copa FGF", "db_aliases": ["Copa Federação Gaúcha de Futebol", "Copa Federação Gaúcha"], "nation": "bra", "roles": []},
+ "identity": {"db": "Copa FGF", "db_aliases": ["Copa Federação Gaúcha de Futebol", "Copa Federação Gaúcha", "Brazilian Copa FGF"], "nation": "bra", "roles": []},
  "new_competition": {"name": "Copa FGF", "short_name": "Copa FGF", "abbreviation": "CRS", "reputation": 5},
  "class": {"type": "group_cup"},
  "optional": true,

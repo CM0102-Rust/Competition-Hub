@@ -18,8 +18,8 @@
     "en": "Each country's places and the group pots are those of 2026/27 and do not change with the AFC ranking."
    },
    {
-    "pt": "Na Arábia Saudita, no Japão, na Coreia do Sul e na Austrália a vaga é do campeão da copa e, se ele já está na Elite, do vice ou do seguinte da liga; nos outros países, do clube de maior reputação ainda sem copa.",
-    "en": "In Saudi Arabia, Japan, South Korea and Australia the place goes to the cup winner and, if it is already in the Elite, to the league runner-up or the next one down; in the other countries, to the club with the highest reputation that has no cup place yet."
+    "pt": "Na Arábia Saudita, no Japão, na Coreia do Sul e na Austrália a vaga é do campeão da copa e, se ele já está na Elite, do vice ou do seguinte da liga; nos outros países, do mais bem colocado da liga ainda sem copa ou, se a carreira não a joga, do clube de maior reputação.",
+    "en": "In Saudi Arabia, Japan, South Korea and Australia the place goes to the cup winner and, if already in the Elite, to the runner-up or the next in the league; in the other countries, to the best placed of the league without a cup yet or, when the career does not play it, to the club of highest reputation."
    },
    {
     "pt": "Os confrontos da preliminar são os de 2026/27: Índia x Kuwait, Turcomenistão x Índia e Indonésia x Filipinas, com o mando do primeiro. O vice da Challenge League ocupa uma das vagas da região dele.",
@@ -250,159 +250,63 @@
  "entrants": [
   {"from": {"db": "Saudi King's Cup"}, "winner": true, "repeat": ["runner_up", "next_in_table"], "round": 2},
   {"from": {"nation": "Saudi Arabia"}, "order": "reputation", "fill_to": 1, "round": 2},
-  {"from": {"nation": "United Arab Emirates"}, "order": "reputation", "count": 1, "round": 2},
-  {"from": {"nation": "Qatar"}, "order": "reputation", "count": 1, "round": 2},
-  {"from": {"nation": "Iran"}, "order": "reputation", "count": 1, "round": 2},
-  {"from": {"nation": "Uzbekistan"}, "order": "reputation", "count": 1, "round": 2},
-  {"from": {"nation": "Iraq"}, "order": "reputation", "count": 1, "round": 2},
-  {"from": {"nation": "Jordan"}, "order": "reputation", "count": 1, "round": 2},
-  {"from": {"nation": "Bahrain"}, "order": "reputation", "count": 2, "round": 2},
-  {"from": {"nation": "Oman"}, "order": "reputation", "count": 2, "round": 2},
-  {
-   "from": "afc_challenge_league",
-   "winner": true,
-   "exclude": {
-    "nations": [
-     "Japan", "South Korea", "China PR", "China", "Thailand", "Australia", "Malaysia", "Vietnam", "Hong Kong", "Singapore", "The Philippines", "Indonesia",
-     "North Korea", "Cambodia", "Myanmar", "Chinese Taipei", "Mongolia", "Macau", "Laos", "Brunei Darussalam", "Guam", "Timor-Leste", "East Timor"
-    ]
-   },
-   "round": 2
-  },
+  {"from": {"db": "UAE Pro League", "db_aliases": ["UAE Premier League"]}, "last_season": true, "order": "position", "round": 2, "max_per_nation": 1},
+  {"from": {"nation": "United Arab Emirates"}, "order": "reputation", "round": 2, "max_per_nation": 1},
+  {"from": {"db": "Qatar Stars League", "db_aliases": ["Qatari Stars League"]}, "last_season": true, "order": "position", "round": 2, "max_per_nation": 1},
+  {"from": {"nation": "Qatar"}, "order": "reputation", "round": 2, "max_per_nation": 1},
+  {"from": {"db": "Iran Pro League", "db_aliases": ["Iranian Pro League"]}, "last_season": true, "order": "position", "round": 2, "max_per_nation": 1},
+  {"from": {"nation": "Iran"}, "order": "reputation", "round": 2, "max_per_nation": 1},
+  {"from": {"db": "Uzbekistan Super League"}, "last_season": true, "order": "position", "round": 2, "max_per_nation": 1},
+  {"from": {"nation": "Uzbekistan"}, "order": "reputation", "round": 2, "max_per_nation": 1},
+  {"from": {"db": "Iraq Stars League"}, "last_season": true, "order": "position", "round": 2, "max_per_nation": 1},
+  {"from": {"nation": "Iraq"}, "order": "reputation", "round": 2, "max_per_nation": 1},
+  {"from": {"db": "Jordan Pro League"}, "last_season": true, "order": "position", "round": 2, "max_per_nation": 1},
+  {"from": {"nation": "Jordan"}, "order": "reputation", "round": 2, "max_per_nation": 1},
+  {"from": {"db": "Bahrain Premier League"}, "last_season": true, "order": "position", "round": 2, "max_per_nation": 2},
+  {"from": {"nation": "Bahrain"}, "order": "reputation", "round": 2, "max_per_nation": 2},
+  {"from": {"db": "Oman Professional League"}, "last_season": true, "order": "position", "round": 2, "max_per_nation": 2},
+  {"from": {"nation": "Oman"}, "order": "reputation", "round": 2, "max_per_nation": 2},
+  {"from": "afc_challenge_league", "winner": true, "exclude": {"nations": ["Japan", "South Korea", "China PR", "China", "Thailand", "Australia", "Malaysia", "Vietnam", "Hong Kong", "Singapore", "The Philippines", "Indonesia", "North Korea", "Cambodia", "Myanmar", "Chinese Taipei", "Mongolia", "Macau", "Laos", "Brunei Darussalam", "Guam", "Timor-Leste", "East Timor"]}, "round": 2},
+  {"from": {"db": "Kuwait Premier League"}, "last_season": true, "order": "position", "fill_to": 12, "round": 2},
   {"from": {"nation": "Kuwait"}, "order": "reputation", "fill_to": 12, "round": 2},
-  {
-   "from": {
-    "nation": [
-     "Saudi Arabia", "United Arab Emirates", "Qatar", "Iran", "Uzbekistan", "Iraq", "Jordan", "Bahrain", "Oman", "Kuwait", "India", "Turkmenistan",
-     "Tajikistan", "Lebanon", "Kyrgyzstan", "Syria", "Bangladesh", "Maldives", "Palestine", "Nepal", "Sri Lanka", "Bhutan", "Afghanistan", "Pakistan", "Yemen"
-    ]
-   },
-   "order": "reputation",
-   "fill_to": 12,
-   "round": 2
-  },
+  {"from": {"nation": ["Saudi Arabia", "United Arab Emirates", "Qatar", "Iran", "Uzbekistan", "Iraq", "Jordan", "Bahrain", "Oman", "Kuwait", "India", "Turkmenistan", "Tajikistan", "Lebanon", "Kyrgyzstan", "Syria", "Bangladesh", "Maldives", "Palestine", "Nepal", "Sri Lanka", "Bhutan", "Afghanistan", "Pakistan", "Yemen"]}, "order": "reputation", "fill_to": 12, "round": 2},
   {"from": "jap_emp_cup", "winner": true, "repeat": ["runner_up", "next_in_table"], "round": 2},
   {"from": {"nation": "Japan"}, "order": "reputation", "fill_to": 13, "round": 2},
   {"from": "kor_fa_cup", "winner": true, "repeat": ["runner_up", "next_in_table"], "round": 2},
   {"from": {"nation": "South Korea"}, "order": "reputation", "fill_to": 14, "round": 2},
-  {"from": {"nation": "Thailand"}, "order": "reputation", "count": 1, "round": 2},
-  {"from": {"nation": ["China PR", "China"]}, "order": "reputation", "count": 1, "round": 2},
+  {"from": {"db": "Thai Premier League", "db_aliases": ["Thai First Division", "Thai League 1"]}, "last_season": true, "order": "position", "round": 2, "max_per_nation": 1},
+  {"from": {"nation": "Thailand"}, "order": "reputation", "round": 2, "max_per_nation": 1},
+  {"from": {"db": "Chinese First Division A", "db_aliases": ["Chinese First Division", "Chinese Super League"]}, "last_season": true, "order": "position", "round": 2, "max_per_nation": 1},
+  {"from": {"nation": ["China PR", "China"]}, "order": "reputation", "round": 2, "max_per_nation": 1},
   {"from": {"db": "Australia Cup"}, "winner": true, "repeat": ["runner_up", "next_in_table"], "round": 2},
   {"from": {"nation": "Australia"}, "order": "reputation", "fill_to": 17, "round": 2},
-  {"from": {"nation": "Malaysia"}, "order": "reputation", "count": 1, "round": 2},
-  {"from": {"nation": "Vietnam"}, "order": "reputation", "count": 1, "round": 2},
-  {"from": {"nation": "Singapore"}, "order": "reputation", "count": 2, "round": 2},
-  {"from": {"nation": "Hong Kong"}, "order": "reputation", "count": 2, "round": 2},
-  {
-   "from": "afc_challenge_league",
-   "winner": true,
-   "exclude": {
-    "nations": [
-     "Saudi Arabia", "United Arab Emirates", "Qatar", "Iran", "Uzbekistan", "Iraq", "Jordan", "Bahrain", "Oman", "Kuwait", "India", "Turkmenistan",
-     "Tajikistan", "Lebanon", "Kyrgyzstan", "Syria", "Bangladesh", "Maldives", "Palestine", "Nepal", "Sri Lanka", "Bhutan", "Afghanistan", "Pakistan", "Yemen"
-    ]
-   },
-   "round": 2
-  },
+  {"from": {"db": "Malaysian League Premier One", "db_aliases": ["Malaysian First Division"]}, "last_season": true, "order": "position", "round": 2, "max_per_nation": 1},
+  {"from": {"nation": "Malaysia"}, "order": "reputation", "round": 2, "max_per_nation": 1},
+  {"from": {"db": "Vietnamese First Division"}, "last_season": true, "order": "position", "round": 2, "max_per_nation": 1},
+  {"from": {"nation": "Vietnam"}, "order": "reputation", "round": 2, "max_per_nation": 1},
+  {"from": {"db": "Singaporean League", "db_aliases": ["Singapore First Division", "Singapore Premier League"]}, "last_season": true, "order": "position", "round": 2, "max_per_nation": 2},
+  {"from": {"nation": "Singapore"}, "order": "reputation", "round": 2, "max_per_nation": 2},
+  {"from": {"db": "Hong Kong First Division", "db_aliases": ["Hong Kong Premier League"]}, "last_season": true, "order": "position", "round": 2, "max_per_nation": 2},
+  {"from": {"nation": "Hong Kong"}, "order": "reputation", "round": 2, "max_per_nation": 2},
+  {"from": "afc_challenge_league", "winner": true, "exclude": {"nations": ["Saudi Arabia", "United Arab Emirates", "Qatar", "Iran", "Uzbekistan", "Iraq", "Jordan", "Bahrain", "Oman", "Kuwait", "India", "Turkmenistan", "Tajikistan", "Lebanon", "Kyrgyzstan", "Syria", "Bangladesh", "Maldives", "Palestine", "Nepal", "Sri Lanka", "Bhutan", "Afghanistan", "Pakistan", "Yemen"]}, "round": 2},
+  {"from": {"db": "Cambodian First Division", "db_aliases": ["Cambodian Premier League"]}, "last_season": true, "order": "position", "fill_to": 25, "round": 2},
   {"from": {"nation": "Cambodia"}, "order": "reputation", "fill_to": 25, "round": 2},
-  {
-   "from": {
-    "nation": [
-     "Japan", "South Korea", "China PR", "China", "Thailand", "Australia", "Malaysia", "Vietnam", "Hong Kong", "Singapore", "The Philippines", "Indonesia",
-     "North Korea", "Cambodia", "Myanmar", "Chinese Taipei", "Mongolia", "Macau", "Laos", "Brunei Darussalam", "Guam", "Timor-Leste", "East Timor"
-    ]
-   },
-   "order": "reputation",
-   "fill_to": 25,
-   "round": 2
-  },
-  {
-   "from": "afc_challenge_league",
-   "runner_up": true,
-   "exclude": {
-    "nations": [
-     "Japan", "South Korea", "China PR", "China", "Thailand", "Australia", "Malaysia", "Vietnam", "Hong Kong", "Singapore", "The Philippines", "Indonesia",
-     "North Korea", "Cambodia", "Myanmar", "Chinese Taipei", "Mongolia", "Macau", "Laos", "Brunei Darussalam", "Guam", "Timor-Leste", "East Timor"
-    ]
-   },
-   "class": 2
-  },
-  {
-   "if": {
-    "not": {
-     "from": "afc_challenge_league",
-     "runner_up": true,
-     "exclude": {
-      "nations": [
-       "Japan", "South Korea", "China PR", "China", "Thailand", "Australia", "Malaysia", "Vietnam", "Hong Kong", "Singapore", "The Philippines", "Indonesia",
-       "North Korea", "Cambodia", "Myanmar", "Chinese Taipei", "Mongolia", "Macau", "Laos", "Brunei Darussalam", "Guam", "Timor-Leste", "East Timor"
-      ]
-     }
-    }
-   },
-   "from": {"nation": "India"},
-   "order": "reputation",
-   "count": 1,
-   "class": 3
-  },
+  {"from": {"nation": ["Japan", "South Korea", "China PR", "China", "Thailand", "Australia", "Malaysia", "Vietnam", "Hong Kong", "Singapore", "The Philippines", "Indonesia", "North Korea", "Cambodia", "Myanmar", "Chinese Taipei", "Mongolia", "Macau", "Laos", "Brunei Darussalam", "Guam", "Timor-Leste", "East Timor"]}, "order": "reputation", "fill_to": 25, "round": 2},
+  {"from": "afc_challenge_league", "runner_up": true, "exclude": {"nations": ["Japan", "South Korea", "China PR", "China", "Thailand", "Australia", "Malaysia", "Vietnam", "Hong Kong", "Singapore", "The Philippines", "Indonesia", "North Korea", "Cambodia", "Myanmar", "Chinese Taipei", "Mongolia", "Macau", "Laos", "Brunei Darussalam", "Guam", "Timor-Leste", "East Timor"]}, "class": 2},
+  {"if": {"not": {"from": "afc_challenge_league", "runner_up": true, "exclude": {"nations": ["Japan", "South Korea", "China PR", "China", "Thailand", "Australia", "Malaysia", "Vietnam", "Hong Kong", "Singapore", "The Philippines", "Indonesia", "North Korea", "Cambodia", "Myanmar", "Chinese Taipei", "Mongolia", "Macau", "Laos", "Brunei Darussalam", "Guam", "Timor-Leste", "East Timor"]}}}, "from": {"nation": "India"}, "order": "reputation", "count": 1, "class": 3},
   {"from": {"nation": "India"}, "order": "reputation", "max_per_nation": 1, "count": 1, "class": 3},
-  {"from": {"nation": "Kuwait"}, "order": "reputation", "max_per_nation": 2, "count": 1, "class": 1},
-  {"from": {"nation": "Turkmenistan"}, "order": "reputation", "count": 1, "class": 2},
+  {"from": {"db": "Kuwait Premier League"}, "last_season": true, "order": "position", "max_per_nation": 1, "class": 1},
+  {"from": {"nation": "Kuwait"}, "order": "reputation", "max_per_nation": 1, "class": 1},
+  {"from": {"db": "Turkmenistan Higher League"}, "last_season": true, "order": "position", "class": 2, "max_per_nation": 1},
+  {"from": {"nation": "Turkmenistan"}, "order": "reputation", "class": 2, "max_per_nation": 1},
   {"from": {"nation": "India"}, "order": "reputation", "count": 1, "fill_to": 29, "class": 0},
-  {
-   "from": {
-    "nation": [
-     "Saudi Arabia", "United Arab Emirates", "Qatar", "Iran", "Uzbekistan", "Iraq", "Jordan", "Bahrain", "Oman", "Kuwait", "India", "Turkmenistan",
-     "Tajikistan", "Lebanon", "Kyrgyzstan", "Syria", "Bangladesh", "Maldives", "Palestine", "Nepal", "Sri Lanka", "Bhutan", "Afghanistan", "Pakistan", "Yemen"
-    ]
-   },
-   "order": "reputation",
-   "fill_to": 29,
-   "class": 0
-  },
-  {
-   "from": "afc_challenge_league",
-   "runner_up": true,
-   "exclude": {
-    "nations": [
-     "Saudi Arabia", "United Arab Emirates", "Qatar", "Iran", "Uzbekistan", "Iraq", "Jordan", "Bahrain", "Oman", "Kuwait", "India", "Turkmenistan",
-     "Tajikistan", "Lebanon", "Kyrgyzstan", "Syria", "Bangladesh", "Maldives", "Palestine", "Nepal", "Sri Lanka", "Bhutan", "Afghanistan", "Pakistan", "Yemen"
-    ]
-   },
-   "class": 2
-  },
-  {
-   "if": {
-    "not": {
-     "from": "afc_challenge_league",
-     "runner_up": true,
-     "exclude": {
-      "nations": [
-       "Saudi Arabia", "United Arab Emirates", "Qatar", "Iran", "Uzbekistan", "Iraq", "Jordan", "Bahrain", "Oman", "Kuwait", "India", "Turkmenistan",
-       "Tajikistan", "Lebanon", "Kyrgyzstan", "Syria", "Bangladesh", "Maldives", "Palestine", "Nepal", "Sri Lanka", "Bhutan", "Afghanistan", "Pakistan",
-       "Yemen"
-      ]
-     }
-    }
-   },
-   "from": {"nation": "Indonesia"},
-   "order": "reputation",
-   "count": 1,
-   "class": 3
-  },
+  {"from": {"nation": ["Saudi Arabia", "United Arab Emirates", "Qatar", "Iran", "Uzbekistan", "Iraq", "Jordan", "Bahrain", "Oman", "Kuwait", "India", "Turkmenistan", "Tajikistan", "Lebanon", "Kyrgyzstan", "Syria", "Bangladesh", "Maldives", "Palestine", "Nepal", "Sri Lanka", "Bhutan", "Afghanistan", "Pakistan", "Yemen"]}, "order": "reputation", "fill_to": 29, "class": 0},
+  {"from": "afc_challenge_league", "runner_up": true, "exclude": {"nations": ["Saudi Arabia", "United Arab Emirates", "Qatar", "Iran", "Uzbekistan", "Iraq", "Jordan", "Bahrain", "Oman", "Kuwait", "India", "Turkmenistan", "Tajikistan", "Lebanon", "Kyrgyzstan", "Syria", "Bangladesh", "Maldives", "Palestine", "Nepal", "Sri Lanka", "Bhutan", "Afghanistan", "Pakistan", "Yemen"]}, "class": 2},
+  {"if": {"not": {"from": "afc_challenge_league", "runner_up": true, "exclude": {"nations": ["Saudi Arabia", "United Arab Emirates", "Qatar", "Iran", "Uzbekistan", "Iraq", "Jordan", "Bahrain", "Oman", "Kuwait", "India", "Turkmenistan", "Tajikistan", "Lebanon", "Kyrgyzstan", "Syria", "Bangladesh", "Maldives", "Palestine", "Nepal", "Sri Lanka", "Bhutan", "Afghanistan", "Pakistan", "Yemen"]}}}, "from": {"nation": "Indonesia"}, "order": "reputation", "count": 1, "class": 3},
   {"from": {"nation": "Indonesia"}, "order": "reputation", "max_per_nation": 1, "count": 1, "class": 3},
-  {"from": {"nation": "The Philippines"}, "order": "reputation", "count": 1, "fill_to": 31, "class": 0},
-  {
-   "from": {
-    "nation": [
-     "Japan", "South Korea", "China PR", "China", "Thailand", "Australia", "Malaysia", "Vietnam", "Hong Kong", "Singapore", "The Philippines", "Indonesia",
-     "North Korea", "Cambodia", "Myanmar", "Chinese Taipei", "Mongolia", "Macau", "Laos", "Brunei Darussalam", "Guam", "Timor-Leste", "East Timor"
-    ]
-   },
-   "order": "reputation",
-   "fill_to": 31,
-   "class": 0
-  }
+  {"from": {"db": "Philippine First Division"}, "last_season": true, "order": "position", "fill_to": 31, "class": 0, "max_per_nation": 1},
+  {"from": {"nation": "The Philippines"}, "order": "reputation", "fill_to": 31, "class": 0, "max_per_nation": 1},
+  {"from": {"nation": ["Japan", "South Korea", "China PR", "China", "Thailand", "Australia", "Malaysia", "Vietnam", "Hong Kong", "Singapore", "The Philippines", "Indonesia", "North Korea", "Cambodia", "Myanmar", "Chinese Taipei", "Mongolia", "Macau", "Laos", "Brunei Darussalam", "Guam", "Timor-Leste", "East Timor"]}, "order": "reputation", "fill_to": 31, "class": 0}
  ],
  "variants": [{"when": "odd_year", "stages": {"5": {"sides": ["stage:8:1", "stage:9:1"]}}}],
  "presets": [],

@@ -24,7 +24,7 @@
  "engine": "data",
  "identity": {
   "db": "Brazilian Mato Grosso Segunda Divisão",
-  "db_aliases": ["Campeonato Mato-Grossense Segunda Divisão", "Campeonato Matogrossense Segunda Divisão"],
+  "db_aliases": ["Campeonato Mato-Grossense Segunda Divisão", "Campeonato Matogrossense Segunda Divisão", "Brazilian Campeonato Mato-Grossense Segunda Divisã"],
   "nation": "bra",
   "roles": ["nation.state_league"]
  },

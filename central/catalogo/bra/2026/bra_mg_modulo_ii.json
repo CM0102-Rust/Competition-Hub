@@ -24,7 +24,7 @@
  "engine": "data",
  "identity": {
   "db": "Brazilian Minas Gerais Módulo II",
-  "db_aliases": ["Campeonato Mineiro Módulo II", "Mineiro Módulo II"],
+  "db_aliases": ["Campeonato Mineiro Módulo II", "Mineiro Módulo II", "Brazilian Campeonato Mineiro Módulo II"],
   "nation": "bra",
   "roles": ["nation.state_league"]
  },

@@ -43,7 +43,7 @@
  "engine": "data",
  "identity": {
   "db": "Brazilian Rio de Janeiro State Championship",
-  "db_aliases": ["Campeonato Carioca", "Campeonato Carioca Série A", "Cariocão"],
+  "db_aliases": ["Campeonato Carioca", "Campeonato Carioca Série A", "Cariocão", "Brazilian Campeonato Carioca"],
   "nation": "bra",
   "roles": ["nation.state_league"]
  },
@@ -285,6 +285,45 @@
       }
      ]
     }
+   }
+  },
+  {
+   "from": 2027,
+   "until": 2027,
+   "dates": {"start": "13/01", "end": "07/03"},
+   "calendar": {
+    "rounds": [
+     {"date": "13/01", "year": 0, "weekday": "wed", "slot": "evening", "tv": []},
+     {
+      "date": "17/01",
+      "year": 0,
+      "weekday": "sun",
+      "slot": "afternoon",
+      "tv": [{"weekday": "sat", "slot": "afternoon", "matches": 1}, {"weekday": "sat", "slot": "afternoon", "matches": 1}]
+     },
+     {"date": "20/01", "year": 0, "weekday": "wed", "slot": "evening", "tv": []},
+     {
+      "date": "24/01",
+      "year": 0,
+      "weekday": "sun",
+      "slot": "afternoon",
+      "tv": [{"weekday": "sat", "slot": "afternoon", "matches": 1}, {"weekday": "sat", "slot": "afternoon", "matches": 1}]
+     },
+     {
+      "date": "31/01",
+      "year": 0,
+      "weekday": "sun",
+      "slot": "afternoon",
+      "tv": [{"weekday": "sat", "slot": "afternoon", "matches": 1}, {"weekday": "sat", "slot": "afternoon", "matches": 1}]
+     },
+     {
+      "date": "07/02",
+      "year": 0,
+      "weekday": "sun",
+      "slot": "afternoon",
+      "tv": [{"weekday": "sat", "slot": "afternoon", "matches": 1}, {"weekday": "sat", "slot": "afternoon", "matches": 1}]
+     }
+    ]
    }
   }
  ],

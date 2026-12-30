@@ -128,6 +128,14 @@ pub(crate) unsafe extern "thiscall" fn construct_data_league(this: u32, year: u3
     this
 }
 
+/// The bands of a table (up, play-off to go up, play-off to stay, down) for the clubs it has: with fewer than its file says, nobody both goes
+/// up and down, and the places below are of the clubs that are left.
+pub(crate) fn that_fit(bands: [u8; 4], clubs: usize) -> [u8; 4] {
+    let left = clubs.saturating_sub(bands[0] as usize + bands[1] as usize);
+    let down = (bands[3] as usize).min(left);
+    [bands[0], bands[1], (bands[2] as usize).min(left - down) as u8, down as u8]
+}
+
 /// The rules of the season: every one the file gives, the leagues above and below and the round table.
 unsafe extern "thiscall" fn set_up_rules(this: u32) -> u32 {
     let league = League(this);
@@ -198,6 +206,15 @@ static LEFT: std::sync::Mutex<Vec<u32>> = std::sync::Mutex::new(Vec::new());
 /// The clubs of the last table made, with the ones of its parallel tables, in the order they were put in.
 pub(crate) static DRAWN: std::sync::Mutex<Vec<u32>> = std::sync::Mutex::new(Vec::new());
 
+/// The sizes of the parallel tables still to be made of a league with fewer clubs than its file asks for.
+static SHARED: std::sync::Mutex<std::collections::VecDeque<u32>> = std::sync::Mutex::new(std::collections::VecDeque::new());
+
+/// The clubs of the next parallel table, `n` when the division has all of its clubs.
+pub(crate) fn next_table(n: u32) -> Vec<u32> {
+    let shared = SHARED.lock().unwrap_or_else(|e| e.into_inner()).pop_front();
+    next_clubs(shared.unwrap_or(n))
+}
+
 /// The next clubs of the division, for a parallel table that does not say its own.
 pub(crate) fn next_clubs(n: u32) -> Vec<u32> {
     let mut left = LEFT.lock().unwrap_or_else(|e| e.into_inner());
@@ -214,7 +231,7 @@ pub(crate) unsafe fn bar_b_teams(table: League, play: &Play) {
     }
     for row in (0..table.club_count().max(0) as u32).map(|k| table.table() + k * league_table_row::SIZE) {
         let club = Club(read_usize(row));
-        if all && !central_b_teams::first_team(club).is_null() || central_b_teams::held_back(club, table.competition().addr(), play) {
+        if all && central_b_teams::is_second(club) || central_b_teams::held_back(club, table.competition().addr(), play) {
             write_u8(row + league_table_row::STATUS, 0xfc);
         }
     }
@@ -244,9 +261,20 @@ pub(crate) unsafe extern "thiscall" fn create_table(this: u32) -> u32 {
     if let Some(by) = play.value("table.order").str() {
         put_in_order_of(&play, &mut clubs, by, play.value("table.shuffle_best").int().map(|n| n.max(0) as u32));
     }
+    let mut shared = std::collections::VecDeque::new();
     if !play.group_cup() && play.in_groups() {
-        clubs = central_clubs::in_their_groups(&play, clubs, &play.group_sizes());
+        let mut sizes = play.group_sizes();
+        // (a table with a section of its own in the database has the clubs of that one alone, and its parallel ones have theirs)
+        let section = play.value("table.section");
+        let own = !section.is_null() && central::row_of_ref(section).is_some();
+        if !own && (clubs.len() as u32) < sizes.iter().sum() {
+            sizes = cm0102_central::entrants::shared(&sizes.iter().map(|n| *n as usize).collect::<Vec<_>>(), clubs.len()).into_iter().map(|n| n as u32).collect();
+            shared.extend(&sizes);
+            first = shared.pop_front().unwrap_or(first);
+        }
+        clubs = central_clubs::in_their_groups(&play, clubs, &sizes);
     }
+    *SHARED.lock().unwrap_or_else(|e| e.into_inner()) = shared;
     *DRAWN.lock().unwrap_or_else(|e| e.into_inner()) = clubs.clone();
     *LEFT.lock().unwrap_or_else(|e| e.into_inner()) = clubs.split_off(first.min(clubs.len() as u32) as usize);
     let summed = !play.sum_of().is_empty(); // no matches of its own
@@ -262,6 +290,9 @@ pub(crate) unsafe extern "thiscall" fn create_table(this: u32) -> u32 {
         play.log(&format!("{} clubs in the database, not {}", clubs.len(), first));
     }
     league.set_club_count(clubs.len() as i16);
+    let bands = that_fit([league.promoted_count(), league.promotion_playoff_count(), league.relegation_playoff_count(), league.relegated_count()], clubs.len());
+    league.set_relegation_playoff_count(bands[2]);
+    league.set_relegated_count(bands[3]);
     // the game counts the matches of a club on the first day and keeps the number for good: a season with other clubs or
     // round robins needs its own, and one that waited for more matches than there are would never end
     let ours = central_pairs::games(&play, -1, clubs.len() as u32).ok().flatten(); // of clubs that do not all meet: the game would count them all

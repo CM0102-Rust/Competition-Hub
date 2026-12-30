@@ -5,8 +5,8 @@
  "id": "bra_ce_cearense",
  "label": "Campeonato Cearense",
  "about": {
-  "pt": "Em 2026, dez clubes em dois grupos de cinco jogam uma vez dentro do grupo. Os três primeiros de cada um seguem, e na segunda fase cada clube enfrenta os três que vieram do outro grupo. As semifinais são entre o 1º e o 2º do mesmo grupo, em ida e volta, como a final. Há também um jogo pelo 3º lugar e outro pelo 5º. Os dois últimos de cada grupo fazem um quadrangular, e os dois piores dele caem para a Série B. A igualdade no mata-mata vai aos pênaltis. De 2027 em diante os dez clubes se enfrentam uma vez, em nove rodadas, e os quatro primeiros vão às semifinais, em jogo único na casa do 1º e do 2º. A final e a disputa do 3º lugar são em ida e volta, com o segundo jogo na casa de quem tem a melhor campanha, e os dois últimos caem.",
-  "en": "In 2026, ten clubs in two groups of five meet once inside the group. The first three of each go on, and in the second stage each club plays the three that came from the other group. The semi-finals are between the 1st and the 2nd of the same group, over two legs, as the final. There is also a match for third place and another for fifth. The last two of each group make a group of four, and its two worst go down to Série B. A level tie goes to penalties. From 2027 on the ten clubs meet once, in nine rounds, and the first four go to the semi-finals, single matches at the ground of the 1st and the 2nd. The final and the match for third place have two legs, the second at the ground of the one with the better campaign, and the last two go down.",
+  "pt": "Em 2026, dez clubes em dois grupos de cinco jogam uma vez dentro do grupo. Os três primeiros de cada um seguem, e na segunda fase cada clube enfrenta os três que vieram do outro grupo. As semifinais são entre o 1º e o 2º do mesmo grupo, em ida e volta, como a final. Há também um jogo pelo 3º lugar e outro pelo 5º. Os dois últimos de cada grupo fazem um quadrangular, e os dois piores dele caem para a Série B. A igualdade no mata-mata vai aos pênaltis. De 2027 em diante os dez clubes se enfrentam uma vez, em nove rodadas, e os quatro primeiros vão às semifinais, em jogo único na casa do 1º e do 2º. A final é em ida e volta, com o segundo jogo na casa de quem tem a melhor campanha; a disputa do 3º lugar é um jogo só, e os dois últimos caem.",
+  "en": "In 2026, ten clubs in two groups of five meet once inside the group. The first three of each go on, and in the second stage each club plays the three that came from the other group. The semi-finals are between the 1st and the 2nd of the same group, over two legs, as the final. There is also a match for third place and another for fifth. The last two of each group make a group of four, and its two worst go down to Série B. A level tie goes to penalties. From 2027 on the ten clubs meet once, in nine rounds, and the first four go to the semi-finals, single matches at the ground of the 1st and the 2nd. The final has two legs, the second at the ground of the one with the better campaign; the match for third place is a single one, and the last two go down.",
   "model": "groups_then_groups",
   "regulation": {
    "pt": "Regulamento do Campeonato Cearense Série A 2026 (FCF), arts. 11 a 18; para 2027, o aprovado em 16/10/2026, pelo Diário do Nordeste e pelo O Povo",
@@ -26,13 +26,17 @@
    {
     "pt": "Em 2026, na segunda fase, o terceiro clube com dois jogos em casa é sempre o 2º do grupo B; na regra, é o melhor dos dois segundos.",
     "en": "In 2026, in the second stage, the third club with two home matches is always the 2nd of group B; in the regulations it is the better of the two second-placed clubs."
+   },
+   {
+    "pt": "De 2027 em diante o jogo do 3º lugar é na casa de quem tem a melhor campanha: o campo dele não foi achado.",
+    "en": "From 2027 on the match for third place is at the ground of the one with the better campaign: its ground was not found."
    }
   ]
  },
  "engine": "data",
  "identity": {
   "db": "Brazilian Ceará State Championship",
-  "db_aliases": ["Campeonato Cearense", "Campeonato Cearense Série A"],
+  "db_aliases": ["Campeonato Cearense", "Campeonato Cearense Série A", "Brazilian Campeonato Cearense"],
   "nation": "bra",
   "roles": ["nation.state_league"]
  },
@@ -280,14 +284,14 @@
    "seeds": "campaign",
    "rounds": [
     {
-     "draw": {"date": "23/02", "year": 0, "weekday": "mon"},
-     "match": {"date": "28/02", "year": 0, "weekday": "sat", "slot": "afternoon"},
+     "draw": {"date": "22/02", "year": 0, "weekday": "mon"},
+     "match": {"date": "28/02", "year": 0, "weekday": "sun", "slot": "afternoon"},
      "home": 0,
      "name": 140,
-     "bits": [8, 0, 5],
+     "bits": [16, 1, 0],
      "match_category": 8,
      "teams": [2, 1, 2, 0],
-     "pairing": [0, 2, 7],
+     "pairing": [0, 1, 0],
      "prizes": [0, 0, 0]
     }
    ],

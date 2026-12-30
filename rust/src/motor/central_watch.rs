@@ -646,8 +646,8 @@ unsafe fn finish(comp: League, row: i32, last: bool) {
         return;
     }
     tell(comp, |lang, name| match lang {
-        Lang::En => format!("{name} would not end in time; matches played at once: {matches}{}", if !ended { ", and it is not over" } else if as_it_was { ", and it ended as it was" } else { "" }),
-        Lang::Pt => format!("{name} não acabaria a tempo; partidas jogadas de uma vez: {matches}{}", if !ended { ", e ela não acabou" } else if as_it_was { ", e ela terminou como estava" } else { "" }),
+        Lang::En => format!("{name}: the season would not end in time, and {matches} {} played at once{}", if matches == 1 { "match was" } else { "matches were" }, if !ended { ", and it is not over" } else if as_it_was { ", and it ended as it was" } else { "" }),
+        Lang::Pt => format!("{name}: a temporada não acabaria a tempo, e {matches} {} de uma vez{}", if matches == 1 { "jogo foi feito" } else { "jogos foram feitos" }, if !ended { ", e ela não acabou" } else if as_it_was { ", e ela terminou como estava" } else { "" }),
     });
     // (a league with matches between level clubs is closed from its start until they are settled)
     if comp.year() == year && closed == 0 && comp.season_closed() != 0 {
@@ -780,8 +780,8 @@ unsafe fn mend_days(ours: &[(i32, League)]) {
                 continue;
             }
             tell(comp, |lang, comp| match (lang, name(game.sides[0].0), name(game.sides[1].0)) {
-                (Lang::En, a, b) => format!("{comp}: a club had two matches on one day: {a} v {b} has another"),
-                (Lang::Pt, a, b) => format!("{comp}: um clube tinha duas partidas no mesmo dia: {a} x {b} tem outro"),
+                (Lang::En, a, b) => format!("{comp}: a club had two matches on the same day. {a} v {b} has a new date"),
+                (Lang::Pt, a, b) => format!("{comp}: um clube tinha dois jogos no mesmo dia. {a} x {b} mudou de data"),
             });
         }
     }
@@ -821,7 +821,12 @@ pub(crate) unsafe fn has_champion(record: u32) -> bool {
 
 /// The last champion a competition's history has, or 0.
 pub(crate) unsafe fn last_champion(record: u32) -> u32 {
-    history(record).into_iter().map(|(year, row)| (year, champion_of(row))).filter(|r| r.1 != 0).max().map_or(0, |r| r.1)
+    history(record).into_iter().filter(|(_, row)| champion_of(*row) != 0).max_by_key(|(year, row)| (*year, read_i32(*row))).map_or(0, |r| champion_of(r.1))
+}
+
+/// The newest year of a competition's history (`i32::MIN` for none).
+pub(crate) unsafe fn last_year(record: u32) -> i32 {
+    history(record).into_iter().map(|r| r.0).max().unwrap_or(i32::MIN)
 }
 
 /// The champion of a season just closed goes on record when the closing left none: the leader, or the best of the last stage.

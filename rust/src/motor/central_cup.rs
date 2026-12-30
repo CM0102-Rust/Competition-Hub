@@ -124,16 +124,29 @@ pub(crate) unsafe fn today() -> rounds::Day {
 
 /// Whether the edition a career begins with is not made with it: it is held every year, the day it is set up on (`dates.setup`) is
 /// still to come, and until then its file does not find all of its clubs, as the losers of the quarter-finals of a championship of
-/// the same year.
+/// the same year, or a cup whose winner enters ends before that day (the Libertadores of the year for the Intercontinental Cup).
 pub(crate) unsafe fn waits_for_its_day(play: &Play) -> bool {
     if every(&play.file) > 1 || own_day(play).is_none() || set_up_on(&play.file, play.season.year).is_none_or(|day| day <= today()) {
         return false;
     }
     let own = |member: &str| play.file.get(member).clone();
+    if winner_to_come(play) {
+        return true;
+    }
     let sources = object([("id", own("id")), ("identity", own("identity")), ("class", own("class")), ("entrants", play.value("entrants").clone())]);
     let no_second_teams = central_b_teams::stay_out(play);
-    let found = |file: &Json| central_world::found(play, file, |c| no_second_teams && !central_b_teams::first_team(c).is_null()).0.len();
+    let out = central_world::second_teams_out(play, no_second_teams);
+    let found = |file: &Json| central_world::found(play, file, &out).0.len();
     found(&sources) < found(&play.file) // (the best by reputation complete the cup's own number, which the sources alone do not say)
+}
+
+/// Whether the winner of another competition enters, and its edition ends between today and the day this one is set up on.
+unsafe fn winner_to_come(play: &Play) -> bool {
+    let Some(set_up) = set_up_on(&play.file, play.season.year) else { return false };
+    let of_a_final = |s: &&Json| ["winner", "runner_up", "third"].iter().any(|k| s.get(k).bool() == Some(true));
+    play.value("entrants").arr().iter().filter(of_a_final).filter_map(|s| central::row_of_ref(s.get("from"))).filter(|row| central::row_of(play.id) != Some(*row)).any(|row| {
+        (play.season.year - 1..=play.season.year).filter_map(|year| Play::of(club_comp_record(row), year)).filter_map(|from| days_of(&from.file, from.season.year).last().copied()).any(|end| today() < end && end < set_up)
+    })
 }
 
 /// The entrants of the edition a career begins with.
@@ -420,7 +433,33 @@ pub(crate) fn own_day(play: &Play) -> Option<(u32, u32)> {
     if of_the_nation(play) {
         return None; // the turnover of its ladder is its own
     }
-    day_of(play.value("dates.draw")).or_else(|| day_of(play.value("dates.setup")))
+    day_of(play.value("dates.draw")).or_else(|| set_up(play))
+}
+
+/// The day of `dates.setup`; none when it comes after the first match of the season it would make: the editor wrote so in the cup of a new
+/// country made by the rules of some others (Argentina's), and the next edition began the evening of the final. The nation's turnover makes it.
+fn set_up(play: &Play) -> Option<(u32, u32)> {
+    let day = day_of(play.value("dates.setup"))?;
+    let after_it = || {
+        let first = days_of(&play.file, play.season.year).first().copied()?;
+        let written = unsafe { make_date_dword(day.0, day.1 - 1, play.season.year as u32, 0xffff_ffff) as u16 as i32 };
+        Some(((first - as_day((play.season.year, written))) as i64).rem_euclid(365)) // (a match goes to its weekday, up to three days before the written one)
+    };
+    // (asked twice a day of each cup: worked out once for each season)
+    static SEASONS: std::sync::Mutex<(u32, Vec<(String, i32, bool)>)> = std::sync::Mutex::new((0, Vec::new()));
+    let (id, year) = (play.file.get("id").str().unwrap_or(""), play.season.year);
+    let mut seasons = SEASONS.lock().unwrap_or_else(|e| e.into_inner());
+    if seasons.0 != central_store::generation() {
+        *seasons = (central_store::generation(), Vec::new());
+    }
+    let known = seasons.1.iter().find(|x| x.0 == id && x.1 == year).map(|x| x.2);
+    let holds = known.unwrap_or_else(|| {
+        let holds = every(&play.file) != 1 || !after_it().is_some_and(|days| (340..=361).contains(&days));
+        seasons.1.retain(|x| x.0 != id || x.1 + 1 >= year);
+        seasons.1.push((id.to_string(), year, holds));
+        holds
+    });
+    Some(day).filter(|_| holds)
 }
 
 /// Whether the season of a competition turns over with its nation, whatever its `dates.setup`: a league always, and what is a level of a
@@ -442,7 +481,7 @@ pub(crate) unsafe fn waits_for_draw(this: u32, play: &Play) -> bool {
     }
     let league = League(this).comp_type() == comp_type::LEAGUE;
     let rounds = if league { League(this).round_dates() } else if Cup(this).season_set_up() != 0 { Cup(this).round_table() } else { 0 };
-    let since = day_of(play.value("dates.setup")).filter(|_| !of_the_nation(play)).map_or_else(|| last_turnover(League(this).competition(), G_CURRENT_DATE), |day| last_own_day(day, G_CURRENT_DATE));
+    let since = set_up(play).filter(|_| !of_the_nation(play)).map_or_else(|| last_turnover(League(this).competition(), G_CURRENT_DATE), |day| last_own_day(day, G_CURRENT_DATE));
     first_match(this, rounds, league).is_some_and(|first| first < since)
 }
 
@@ -476,14 +515,8 @@ pub(crate) unsafe fn turn(this: u32, today: u32, stage: u32, rounds: u32, league
     let last = own_day(&play).map_or_else(|| last_turnover(League(this).competition(), today), |day| last_own_day(day, today));
     let now = (read_i16(today + 2) as i32, read_i16(today) as i32);
     let on_the_day = last == now;
-    let due = match every(&play.file) {
-        // the turnover the season was made at is before its first match
-        1 => first_match(this, rounds, league).map_or(on_the_day, |first| first < last),
-        // (no edition is set up two years before its own)
-        years => play.season.year + years < now.0 + 2 && set_up_on(&play.file, play.season.year + years).is_some_and(|day| day <= as_day(now)),
-    };
-    if due {
-        if own_day(&play).is_some() && as_day(now) - as_day(last) < 4 && waits_for_a_place(this, &play) {
+    if due(this, &play, today, rounds, league) {
+        if own_day(&play).is_some() && has_time(this, &play) && (as_day(now) - as_day(last) < 4 && waits_for_a_place(this, &play) || after_a_greater_one(this, &play, today)) {
             return;
         }
         if !on_the_day {
@@ -494,14 +527,57 @@ pub(crate) unsafe fn turn(this: u32, today: u32, stage: u32, rounds: u32, league
     }
 }
 
-/// Whether the next edition waits for a place its clubs come from (`places`), of a competition still being played: the days of a file are
-/// the ones of one year, and in another a match goes to its weekday, up to three days later. Not past the day before its own first match.
-unsafe fn waits_for_a_place(this: u32, play: &Play) -> bool {
-    let Some(next) = Play::of(League(this).competition().addr(), play.season.year + every(&play.file)) else { return false };
-    if days_of(&next.file, next.season.year).first().is_none_or(|first| *first <= today().plus(1)) {
+/// Whether the season of a cup that is over is to begin again today.
+unsafe fn due(this: u32, play: &Play, today: u32, rounds: u32, league: bool) -> bool {
+    let last = own_day(play).map_or_else(|| last_turnover(League(this).competition(), today), |day| last_own_day(day, today));
+    let now = (read_i16(today + 2) as i32, read_i16(today) as i32);
+    let on_the_day = last == now;
+    match every(&play.file) {
+        // the turnover the season was made at is before its first match
+        // (on a day of its own up to three days before it: the match goes to its weekday)
+        1 if own_day(&play).is_some() => first_match(this, rounds, league).map_or(on_the_day, |first| as_day(last) - as_day(first) > 3),
+        1 => first_match(this, rounds, league).map_or(on_the_day, |first| first < last),
+        // (no edition is set up two years before its own)
+        years => play.season.year + years < now.0 + 2 && set_up_on(&play.file, play.season.year + years).is_some_and(|day| day <= as_day(now)),
+    }
+}
+
+/// Whether the next edition of a cup may still wait: until the day before its first match.
+unsafe fn has_time(this: u32, play: &Play) -> bool {
+    Play::of(League(this).competition().addr(), play.season.year + every(&play.file)).is_some_and(|next| days_of(&next.file, next.season.year).first().is_some_and(|first| *first > today().plus(1)))
+}
+
+/// Whether another cup of the same confederation, whose day comes before this one's, has still to be made: the cups that take their clubs out of one
+/// another's (`mark`) are always made in the order of their days, and the Sudamericana never chooses before the Libertadores, however long that one waits.
+unsafe fn after_a_greater_one(this: u32, play: &Play, today: u32) -> bool {
+    let marks = |p: &Play| !matches!(p.value("mark"), Json::Null | Json::Bool(false));
+    let (confederation, Some(day)) = (play.value("identity.confederation"), own_day(play)) else { return false };
+    if !marks(play) || confederation.is_null() {
         return false;
     }
-    next.value("entrants").arr().iter().flat_map(|s| s.get("places").arr()).filter_map(Json::str).any(|name| stages::known(name).is_some_and(|(_, known)| !known))
+    let own = as_day(last_own_day(day, today));
+    central_store::comp_ids().into_iter().filter_map(|id| central::row_of(id)).map(|row| stages::comp_object(row)).filter(|other| *other != 0 && *other != this && League(*other).active() != 0).any(|other| {
+        let Some(greater) = Play::at(other).filter(|p| marks(p) && p.value("identity.confederation") == confederation) else { return false };
+        let Some(before) = own_day(&greater).map(|day| own - as_day(last_own_day(day, today))) else { return false };
+        let league = League(other).comp_type() == comp_type::LEAGUE;
+        let rounds = if league { League(other).round_dates() } else if Cup(other).season_set_up() != 0 { Cup(other).round_table() } else { 0 };
+        (1..=30).contains(&before) && bra_nat_first_call_virtual_no_args(other, season_pass::VT_ALL_STAGES_COMPLETE) as u8 != 0 && due(other, &greater, today, rounds, league)
+    })
+}
+
+/// Whether the next edition waits for a place its clubs come from (`places`, or the winner of a cup), of a competition still being played: the days of a file are
+/// the ones of one year, and in another a match goes to its weekday, up to three days later. Not past the day before its own first match, nor for
+/// a cup that has only begun: the Libertadores of January would wait for the Brazilian Cup of November, and the Sudamericana would choose first.
+unsafe fn waits_for_a_place(this: u32, play: &Play) -> bool {
+    let Some(next) = Play::of(League(this).competition().addr(), play.season.year + every(&play.file)) else { return false };
+    let sources = next.value("entrants").arr();
+    let playing = |s: &Json| {
+        let of_a_final = ["winner", "runner_up"].iter().any(|k| s.get(k).bool() == Some(true));
+        let cup = s.get("from").str().filter(|_| of_a_final).and_then(|id| central::row_of(id)).map_or(0, |row| stages::comp_object(row));
+        let ends_soon = || Play::at(cup).is_some_and(|p| days_of(&p.file, p.season.year).last().is_some_and(|last| *last <= today().plus(3)));
+        cup != 0 && ends_soon() && League(cup).comp_type() != comp_type::LEAGUE && League(cup).active() != 0 && bra_nat_first_call_virtual_no_args(cup, season_pass::VT_ALL_STAGES_COMPLETE) as u8 == 0
+    };
+    sources.iter().flat_map(|s| s.get("places").arr()).filter_map(Json::str).any(|name| stages::known(name).is_some_and(|(_, known)| !known)) || sources.iter().any(playing)
 }
 
 /// The year and the day of the year of the last time a day and a month (from 1) came, today included.

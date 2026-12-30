@@ -11,6 +11,7 @@ use cm0102_central::discipline::{number_bodies, OWN};
 use cm0102_central::fit::copied;
 pub(crate) use cm0102_central::discipline::WORLD;
 use cm0102_central::json::{object, Json};
+use cm0102_central::lang::pick;
 use cm0102_central::library::LIBRARY;
 use cm0102_central::pack::original as library_file;
 use cm0102_central::pack::{goes_with_the_leagues, in_one_draw, of_another_size, over_made, FAMILIES};
@@ -21,6 +22,8 @@ use std::sync::{Arc, Mutex, MutexGuard, OnceLock};
 
 /// The version of the format this build reads (docs/COMPETITION_FILES.md).
 const VERSION: i64 = 2;
+/// In the state of a career: whether the competitions turned off are the last to get a ruling body.
+const LAST_THE_ONES_OFF: &str = "off_last";
 
 /// A file of the player's.
 struct Edited {
@@ -197,7 +200,14 @@ impl Store {
         }
         self.of_the_nations();
         let mut files: Vec<(&str, Json)> = self.edited.iter().map(|e| (e.key, (*e.file).clone())).collect();
-        number_bodies(&mut files).into_iter().for_each(announce);
+        // the ruling bodies are few, and the ones turned off do not take them from the others; a career of before keeps the numbers its save has
+        let last = self.state.get(LAST_THE_ONES_OFF).bool() == Some(true);
+        let place = |k: &usize| last && self.inactive.iter().any(|i| i == self.edited[*k].key);
+        let mut order: Vec<usize> = (0..files.len()).collect();
+        order.sort_by_key(place);
+        let mut sorted: Vec<(&str, Json)> = order.iter().map(|k| core::mem::replace(&mut files[*k], ("", Json::Null))).collect();
+        number_bodies(&mut sorted).into_iter().for_each(announce);
+        order.into_iter().zip(sorted).for_each(|(k, f)| files[k] = f);
         self.edited.iter_mut().zip(files).for_each(|(e, (_, file))| e.file = Arc::new(file));
         self
     }
@@ -403,7 +413,7 @@ fn from_folder() -> Store {
         s.add(&doc, &name).unwrap_or_else(|e| announce(format!("central: {} left out: {}", name, e)));
     }
     s.own_cards();
-    s.state = object([]); // (of a pack taken from a save: the memory of another career)
+    s.state = object([(LAST_THE_ONES_OFF, true.into())]); // (of a pack taken from a save: the memory of another career)
     s.numbered()
 }
 
@@ -683,11 +693,24 @@ pub(crate) fn only(pack: &Json) {
 
 /// Before the `*.tmp` files are packed: the career's files into `our_central.tmp` (a pack; empty when every file is the
 /// original's, so the loaded career does not take the folder's of that day).
-pub(crate) unsafe fn central_to_save(temporary: *const u8) {
+/// False when it could not be written: the save would have no rules, and is not to be made.
+pub(crate) unsafe fn central_to_save(temporary: *const u8) -> bool {
     let text = store().as_ref().map(|s| s.pack().text()).unwrap_or_default();
     if std::fs::write(save_file(temporary, c"our_central.tmp"), text).is_err() {
-        linha("central: our_central.tmp could not be written: the save goes without its rules");
+        linha("central: our_central.tmp could not be written: the career is not saved");
+        return false;
     }
+    true
+}
+
+/// The player hears that the career was not saved; of the copy before a turnover, which nobody asked for, with the next news.
+pub(crate) unsafe fn not_saved() {
+    if super::central_copy::went_wrong(|| "the rules of the competitions could not be written".to_string()) {
+        return;
+    }
+    let lang = super::central_gate::language();
+    super::central_gate::show(pick(lang, "The career was not saved", "A carreira não foi salva"), &[pick(lang, "The rules of its competitions could not be written. See whether the disk is full, and save again.",
+        "Não foi possível gravar as regras das competições. Veja se o disco está cheio e salve de novo.").to_string()]);
 }
 
 /// The folder's files for a career in progress. Nothing is turned off in one: the matches of the competition are in the
@@ -711,12 +734,18 @@ fn folder_in_progress() {
 }
 
 /// After the `*.tmp` files are unpacked: the saved game's files, or the folder's for a save without them.
-pub(crate) unsafe fn central_from_save(temporary: *const u8) {
+/// False when the save has rules and they do not read: without them nobody would play its competitions, and it is not to be loaded.
+pub(crate) unsafe fn central_from_save(temporary: *const u8) -> bool {
     replace(None);
     let Ok(text) = std::fs::read(save_file(temporary, c"our_central.tmp")) else {
         linha("central: the saved game has no rules of ours: the ones of the folder");
-        return folder_in_progress();
+        folder_in_progress();
+        return true;
     };
+    if text.is_empty() {
+        folder_in_progress();
+        return true;
+    }
     let mut s = Store::new();
     match Json::read(&text).and_then(|doc| s.add(&doc, "the saved game")) {
         Ok(()) => {
@@ -724,10 +753,15 @@ pub(crate) unsafe fn central_from_save(temporary: *const u8) {
             ask_options(&s.options);
             *STORE.lock().unwrap_or_else(|e| e.into_inner()) = Some(s.numbered());
             central_rules::currency_again();
+            true
         }
         Err(e) => {
-            linha(&format!("central: the saved game's rules do not read ({}): the ones of the folder", e));
-            folder_in_progress();
+            linha(&format!("central: the saved game's rules do not read ({}): not loaded", e));
+            let lang = super::central_gate::language();
+            super::central_gate::show(pick(lang, "This career cannot be loaded", "Esta carreira não pode ser carregada"), &[pick(lang, "The rules of its competitions do not read: the save is of a newer version of the game, or it was cut short.",
+                "As regras das competições dela não puderam ser lidas: o arquivo é de uma versão mais nova do jogo, ou foi cortado.").to_string()]);
+            super::central_foreign::refuse();
+            false
         }
     }
 }

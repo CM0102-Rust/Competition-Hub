@@ -12,6 +12,7 @@
   "model": "round_robin",
   "regulation": "2026/27",
   "not_as_real": [
+   {"pt": "A mudança para dez clubes em 2027 não está aqui: a liga segue com 12.", "en": "The change to ten clubs in 2027 is not here: the league goes on with 12."},
    {
     "pt": "Os desempates não foram achados: valem o saldo, os gols e o confronto direto.",
     "en": "The tie-breakers were not found: goal difference, goals and head-to-head apply."

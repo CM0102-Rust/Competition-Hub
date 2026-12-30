@@ -7,6 +7,9 @@
 - **Everything can be undone**, step by step, until you save.
 - **PT / EN** and the light or dark mode are at the top right.
 - **Red is an error, amber is a warning.** The game also checks every file when it starts and says what it had to put right.
+- **The marks of the list at the left are not warnings.** A lilac dot is a file you edited, a blue one is new, a ring means not saved yet, and the box means it came from a pack. Yellow and red are for warnings and errors alone. The key is at the top of the list.
+- **After you update the programs**, the first page tells you when a set you had taken came from an older catalogue, and has the button **Bring it up to date**. If you changed something in it, it says that the change is lost by updating.
+- **In a folder that has a pack**, a file you changed has the button **Back to the pack's**: it goes back to what the pack brings, not to the original game.
 
 ## Home
 
@@ -37,7 +40,7 @@ What your folder has, what you changed, and where to begin.
 1. **Start from** the ready set of the catalogue, the rules of another country, or zero. The season comes from your database, and you can only choose seasons that have a file.
 2. **Competitions**: untick what you do not want. Clubs, Rules, Calendar and Money open right there. An amber note says when your database has fewer clubs than the competition asks for.
 3. **Rules of the country**: bench, substitutions, foreigners, transfers, cards, awards. The number that goes up and down is one for both sides. Where a play-off or a group decides, each league says how in its stages.
-4. **Use it in my game**, then **Save**, then start a new career with the country chosen. Without Save, nothing reaches the game.
+4. **Use it in my game**, then **Save**, then start a new career with the country chosen. Without Save, nothing reaches the game. Before that, the page says what is still wrong and whether the leagues ask for more clubs than your database has. Ctrl+Z takes back what you did on this page alone.
 
 ![new nation](images/editor/08-new-nation.png)
 

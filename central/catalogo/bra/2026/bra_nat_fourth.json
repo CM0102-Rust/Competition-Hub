@@ -26,10 +26,6 @@
     "en": "The groups are cut by the map: four bands from south to north, each into four groups from west to east. In reality the CBF does the dividing."
    },
    {
-    "pt": "As datas do mata-mata de 2027 são uma suposição entre a pausa de julho e a final em 12/09, que são reais.",
-    "en": "The 2027 knockout dates are an assumption between the July break and the final on 12 September, which are real."
-   },
-   {
     "pt": "Não há prêmio em dinheiro, como na Série C do jogo original; o valor de verdade não foi encontrado.",
     "en": "There is no prize money, as in the original game's Série C; the real figure was not found."
    },
@@ -414,7 +410,6 @@
        "slot": "afternoon",
        "tv": [{"weekday": "sat", "slot": "afternoon", "matches": 1}, {"weekday": "sat", "slot": "afternoon", "matches": 1}]
       },
-      {"date": "21/04", "year": 0, "weekday": "wed", "slot": "evening", "tv": []},
       {
        "date": "25/04",
        "year": 0,
@@ -456,20 +451,27 @@
        "weekday": "sun",
        "slot": "afternoon",
        "tv": [{"weekday": "sat", "slot": "afternoon", "matches": 1}, {"weekday": "sat", "slot": "afternoon", "matches": 1}]
+      },
+      {
+       "date": "06/06",
+       "year": 0,
+       "weekday": "sun",
+       "slot": "afternoon",
+       "tv": [{"weekday": "sat", "slot": "afternoon", "matches": 1}, {"weekday": "sat", "slot": "afternoon", "matches": 1}]
       }
      ]
     },
     "1": {
      "rounds": [
       {
-       "draw": {"date": "07/06", "year": 0, "weekday": "mon"},
+       "draw": {"date": "08/06", "year": 0, "weekday": "tue"},
        "match": {"date": "13/06", "year": 0, "weekday": "sun", "slot": "afternoon"},
        "home": 0,
        "name": 20,
        "bits": [0, 0, 5],
        "match_category": 5,
        "teams": [64, 32, 64, 0],
-       "pairing": [0, 2, 3],
+       "pairing": [0, 2, 5],
        "prizes": [0, 0, 0]
       }
      ]
@@ -493,13 +495,13 @@
      "rounds": [
       {
        "draw": {"date": "19/07", "year": 0, "weekday": "mon"},
-       "match": {"date": "25/07", "year": 0, "weekday": "sun", "slot": "afternoon"},
+       "match": {"date": "24/07", "year": 0, "weekday": "sat", "slot": "afternoon"},
        "home": 0,
        "name": 40,
        "bits": [8, 0, 5],
        "match_category": 5,
        "teams": [16, 8, 16, 0],
-       "pairing": [0, 2, 7],
+       "pairing": [0, 2, 8],
        "prizes": [0, 0, 0]
       }
      ]
@@ -523,7 +525,7 @@
      "rounds": [
       {
        "draw": {"date": "16/08", "year": 0, "weekday": "mon"},
-       "match": {"date": "22/08", "year": 0, "weekday": "sun", "slot": "afternoon"},
+       "match": {"date": "25/08", "year": 0, "weekday": "wed", "slot": "evening"},
        "home": 0,
        "name": 160,
        "bits": [8, 0, 2052],

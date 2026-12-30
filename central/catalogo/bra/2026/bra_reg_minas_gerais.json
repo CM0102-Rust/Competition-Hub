@@ -30,7 +30,7 @@
  "engine": "data",
  "identity": {
   "db": "Brazilian Minas Gerais State Championship",
-  "db_aliases": ["Campeonato Mineiro", "Campeonato Mineiro Módulo I"],
+  "db_aliases": ["Campeonato Mineiro", "Campeonato Mineiro Módulo I", "Brazilian Campeonato Mineiro"],
   "nation": "bra",
   "roles": ["nation.state_league"]
  },
@@ -312,7 +312,8 @@
      ]
     }
    }
-  }
+  },
+  {"from": 2028, "calendar": {"rounds": [{"date": "10/01", "year": 0, "weekday": "sun", "slot": "afternoon", "tv": [{"weekday": "sat", "slot": "afternoon", "matches": 1}, {"weekday": "sat", "slot": "afternoon", "matches": 1}]}, {"date": "13/01", "year": 0, "weekday": "wed", "slot": "evening", "tv": []}, {"date": "17/01", "year": 0, "weekday": "sun", "slot": "afternoon", "tv": [{"weekday": "sat", "slot": "afternoon", "matches": 1}, {"weekday": "sat", "slot": "afternoon", "matches": 1}]}, {"date": "20/01", "year": 0, "weekday": "wed", "slot": "evening", "tv": []}, {"date": "24/01", "year": 0, "weekday": "sun", "slot": "afternoon", "tv": [{"weekday": "sat", "slot": "afternoon", "matches": 1}, {"weekday": "sat", "slot": "afternoon", "matches": 1}]}, {"date": "27/01", "year": 0, "weekday": "wed", "slot": "evening", "tv": []}]}}
  ],
  "presets": []
 }

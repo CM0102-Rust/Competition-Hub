@@ -7,8 +7,8 @@
  "identity": {"db": "Comorian First Division", "nation": "com"},
  "class": {"type": "league"},
  "about": {
-  "pt": "Trinta clubes em três ligas insulares. Caem 2.",
-  "en": "Thirty clubs in three island leagues. 2 go down.",
+  "pt": "Trinta clubes em três ligas insulares. Caem 3, um de cada grupo.",
+  "en": "Thirty clubs in three island leagues. 3 go down, one from each group.",
   "model": "groups_then_groups",
   "regulation": "2026/27",
   "not_as_real": [
@@ -16,8 +16,7 @@
     "pt": "Fonte razoável: a página é da temporada passada, ou as fontes não concordam.",
     "en": "Reasonable source: the page is from last season, or the sources do not agree."
    },
-   {"pt": "Caem 2 no total; aqui, 1 de cada grupo.", "en": "2 go down in total; here, 1 from each group."},
-   {"pt": "Quantos clubes caem não foi achado: aqui caem 2.", "en": "How many clubs go down was not found: here 2 go down."},
+   {"pt": "Na realidade caem 2 no total; aqui caem 3, um de cada grupo.", "en": "In reality 2 go down in total; here 3 do, one from each group."},
    {"pt": "As datas não foram achadas: aqui vão de 12/09 a 29/05.", "en": "The dates were not found: here they run from 12/09 to 29/05."},
    {
     "pt": "Os grupos são sorteados a cada temporada: não se achou como são montados.",

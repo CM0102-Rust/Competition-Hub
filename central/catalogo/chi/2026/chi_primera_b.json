@@ -4,7 +4,7 @@
  "kind": "competition",
  "id": "chi_primera_b",
  "engine": "data",
- "identity": {"db": "Chilean Second Division", "db_aliases": ["Chilean Primera B", "Primera B de Chile", "Liga de Ascenso", "Primera B"], "nation": "chi"},
+ "identity": {"db": "Chilean Second Division", "db_aliases": ["Chilean Primera B", "Primera B de Chile", "Liga de Ascenso", "Primera B", "Chilean Liga de Ascenso"], "nation": "chi"},
  "new_competition": {"name": "Chilean Second Division", "short_name": "Chilean Second", "abbreviation": "CPB", "reputation": 7},
  "about": {
   "pt": "Os 16 clubes jogam todos contra todos em turno e returno, de fevereiro a novembro. O primeiro é o campeão e sobe direto. Do 2º ao 8º, jogam a liguilla em ida e volta pela outra vaga: 3º com 8º, 4º com 7º e 5º com 6º; na semifinal o 2º pega o pior colocado dos que passaram. Empate nos dois jogos vai aos pênaltis. O último cai para a terceira divisão. Dois clubes empatados em pontos na ponta, ou no último lugar, decidem num jogo em campo neutro.",

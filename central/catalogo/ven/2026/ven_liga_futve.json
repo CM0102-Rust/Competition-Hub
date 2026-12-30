@@ -27,7 +27,7 @@
  },
  "identity": {
   "db": "Venezuelan Liga FUTVE",
-  "db_aliases": ["Venezuelan Primera División", "Venezuelan First Division"],
+  "db_aliases": ["Venezuelan Primera División", "Venezuelan First Division", "Venezuelan Liga FUTVE Apertura"],
   "nation": "ven",
   "roles": ["nation.top_league"],
   "tier": 1

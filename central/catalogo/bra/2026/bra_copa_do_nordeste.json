@@ -21,11 +21,15 @@
    {
     "pt": "O tamanho do banco e o número de substituições são os da Série A: o regulamento desta não os diz.",
     "en": "The size of the bench and the number of substitutions are those of the Série A: this competition's regulations do not state them."
+   },
+   {
+    "pt": "As datas de 2027 são as do calendário da CBF; a fase de cada data segue a fórmula de 2026, que a imprensa diz mantida: o regulamento de 2027 ainda não saiu.",
+    "en": "The 2027 dates are those of the CBF calendar; which stage falls on which date follows the 2026 formula, which the press says is kept: the 2027 regulations are not out yet."
    }
   ]
  },
  "engine": "data",
- "identity": {"db": "Copa do Nordeste", "db_aliases": ["Northeast Cup", "Lampions League"], "nation": "bra", "roles": []},
+ "identity": {"db": "Copa do Nordeste", "db_aliases": ["Northeast Cup", "Lampions League", "Brazilian Campeonato Nordeste"], "nation": "bra", "roles": []},
  "class": {"type": "group_cup", "modes": {}},
  "optional": true,
  "constructor": {"year": "start_plus4_weeks", "discipline": "own", "importance": 15, "stages": 5},
@@ -142,5 +146,68 @@
   {"from": "bra_ce_cearense", "by": "reserve_division", "order": "position", "count": 1, "exclude": "european"}
  ],
  "deal": [{"shuffle_each": 2}, {"pots": 4}],
- "new_competition": {"name": "Copa do Nordeste", "short_name": "Copa do Nordeste", "abbreviation": "CNE", "reputation": 10}
+ "new_competition": {"name": "Copa do Nordeste", "short_name": "Copa do Nordeste", "abbreviation": "CNE", "reputation": 10},
+ "variants": [
+  {
+   "from": 2027,
+   "until": 2027,
+   "dates": {"end": "13/06"},
+   "stages": {
+    "0": {
+     "rounds": [
+      {"date": "24/03", "year": 0, "weekday": "wed", "slot": "evening", "tv": []},
+      {"date": "28/03", "year": 0, "weekday": "sun", "slot": "afternoon", "tv": []},
+      {"date": "07/04", "year": 0, "weekday": "wed", "slot": "evening", "tv": []},
+      {"date": "14/04", "year": 0, "weekday": "wed", "slot": "evening", "tv": []},
+      {"date": "28/04", "year": 0, "weekday": "wed", "slot": "evening", "tv": []}
+     ]
+    },
+    "2": {
+     "rounds": [
+      {
+       "draw": {"date": "02/05", "year": 0, "weekday": "sun"},
+       "match": {"date": "05/05", "year": 0, "weekday": "wed", "slot": "evening"},
+       "home": 0,
+       "name": 120,
+       "bits": [0, 1, 0],
+       "match_category": 6,
+       "teams": [8, 4, 8, 0],
+       "pairing": [0, 1, 0],
+       "prizes": [0, 0, 0]
+      }
+     ]
+    },
+    "3": {
+     "rounds": [
+      {
+       "draw": {"date": "16/05", "year": 0, "weekday": "sun"},
+       "match": {"date": "19/05", "year": 0, "weekday": "wed", "slot": "evening"},
+       "home": 0,
+       "name": 130,
+       "bits": [8, 0, 5],
+       "match_category": 6,
+       "teams": [4, 2, 4, 0],
+       "pairing": [0, 2, 7],
+       "prizes": [0, 0, 0]
+      }
+     ]
+    },
+    "4": {
+     "rounds": [
+      {
+       "draw": {"date": "04/06", "year": 0, "weekday": "fri"},
+       "match": {"date": "09/06", "year": 0, "weekday": "wed", "slot": "evening"},
+       "home": 0,
+       "name": 150,
+       "bits": [8, 0, 5],
+       "match_category": 6,
+       "teams": [2, 1, 2, 0],
+       "pairing": [0, 2, 4],
+       "prizes": [0, 150000, 75000]
+      }
+     ]
+    }
+   }
+  }
+ ]
 }

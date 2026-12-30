@@ -25,7 +25,7 @@
  "engine": "data",
  "identity": {
   "db": "Copa Governo do Estado de Sergipe",
-  "db_aliases": ["Copa Lotese", "Copa Governo de Sergipe", "Sergipe State Cup"],
+  "db_aliases": ["Copa Lotese", "Copa Governo de Sergipe", "Sergipe State Cup", "Brazilian Copa Governo do Estado SE"],
   "nation": "bra",
   "roles": []
  },

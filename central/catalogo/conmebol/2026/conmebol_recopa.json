@@ -70,5 +70,29 @@
    ]
   }
  ],
- "new_competition": {"name": "Recopa Sudamericana", "short_name": "Recopa Sudamericana", "gender": "f", "abbreviation": "REC", "reputation": 10}
+ "new_competition": {"name": "Recopa Sudamericana", "short_name": "Recopa Sudamericana", "gender": "f", "abbreviation": "REC", "reputation": 10},
+ "variants": [
+  {
+   "from": 2027,
+   "until": 2027,
+   "dates": {"start": "17/02", "end": "24/02"},
+   "stages": {
+    "0": {
+     "rounds": [
+      {
+       "draw": {"date": "20/01", "year": 0, "weekday": "wed"},
+       "match": {"date": "17/02", "year": 0, "weekday": "wed", "slot": "evening"},
+       "home": 0,
+       "name": 0,
+       "bits": [8, 512, 7],
+       "match_category": 8,
+       "teams": [2, 1, 2, 0],
+       "pairing": [0, 2, 7],
+       "prizes": [0, 991325, 495662]
+      }
+     ]
+    }
+   }
+  }
+ ]
 }

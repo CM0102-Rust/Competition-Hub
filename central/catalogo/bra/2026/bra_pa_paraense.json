@@ -35,7 +35,7 @@
  "engine": "data",
  "identity": {
   "db": "Brazilian Pará State Championship",
-  "db_aliases": ["Campeonato Paraense", "Campeonato Paraense Série A", "Parazão"],
+  "db_aliases": ["Campeonato Paraense", "Campeonato Paraense Série A", "Parazão", "Brazilian Campeonato Paraense"],
   "nation": "bra",
   "roles": ["nation.state_league"]
  },

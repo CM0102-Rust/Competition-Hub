@@ -27,7 +27,7 @@
  "engine": "data",
  "identity": {
   "db": "Brazilian Goiás Terceira Divisão",
-  "db_aliases": ["Campeonato Goiano Terceira Divisão", "Goiano Terceira Divisão"],
+  "db_aliases": ["Campeonato Goiano Terceira Divisão", "Goiano Terceira Divisão", "Brazilian Campeonato Goiano Terceira Divisão"],
   "nation": "bra",
   "roles": ["nation.state_league"]
  },

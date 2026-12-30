@@ -32,7 +32,7 @@
  "engine": "data",
  "identity": {
   "db": "Brazilian Tocantins Segunda Divisão",
-  "db_aliases": ["Campeonato Tocantinense Segunda Divisão", "Campeonato Tocantinense Série B"],
+  "db_aliases": ["Campeonato Tocantinense Segunda Divisão", "Campeonato Tocantinense Série B", "Brazilian Campeonato Tocantinense Segunda Divisão"],
   "nation": "bra",
   "roles": ["nation.state_league"]
  },

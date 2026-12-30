@@ -68,7 +68,7 @@ pub fn club(form: &mut Form, ui: &mut Ui, at: &At, width: f32) {
             let (symbol, tip, color) = if guest {
                 ("★", form.t("Guest: from outside, on purpose. Click to take the mark off", "Convidado: de fora, de propósito. Clique para tirar a marca"), colors(ui).blue)
             } else {
-                ("☆", form.t("From outside the nation or the continent. Click to mark as a guest", "De fora do país ou do continente. Clique para marcar como convidado"), colors(ui).yellow)
+                ("☆", form.t("From outside the nation or the continent. Click to mark as a guest", "De fora do país ou do continente. Clique para marcar como convidado"), colors(ui).grey)
             };
             if theme::mini(ui, symbol, tip, 22.0, Some(color)).clicked() {
                 match (marked, found) {
@@ -139,7 +139,8 @@ fn swap(form: &mut Form, ui: &mut Ui) {
             "Escolha dois clubes: cada um fica no lugar do outro, seja o que for que as listas abaixo e a base digam. Vale em carreira nova.")));
         ui.add_space(6.0);
         if form.p.db.is_none() {
-            ui.label(RichText::new(form.t("Open the game's folder first, in the button at the top of the window.", "Abra antes a pasta do jogo, no botão do alto da janela.")).color(colors(ui).yellow));
+            ui.label(form.t("Open the game's folder first: the clubs come from its database.", "Abra antes a pasta do jogo: os clubes vêm da base dela."));
+            form.folder |= theme::primary(ui, form.t("Open the game's folder…", "Abrir a pasta do jogo…"), true).clicked();
             return;
         }
         // where every club plays is worked out again only when a file changes
@@ -193,7 +194,8 @@ fn about_lists(form: &Form, ui: &mut Ui) {
     if swaps::of_league(form.p, form.file).is_none() {
         return;
     }
-    let mut say = |text: String| _ = ui.label(small(ui, text).color(colors(ui).yellow));
+    // (the ones that lose clubs have the ⚠)
+    let mut say = |text: String| _ = ui.label(if text.starts_with('⚠') { small(ui, text).color(colors(ui).yellow) } else { small(ui, text) });
     for (n, asked) in swaps::short_lists(form.file) {
         if 2 * n < asked {
             say(match form.lang {

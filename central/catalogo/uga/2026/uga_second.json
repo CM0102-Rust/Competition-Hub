@@ -12,6 +12,7 @@
   "model": "round_robin",
   "regulation": "2026/27",
   "not_as_real": [
+   {"pt": "O play-off do terceiro colocado não está aqui: sobem só os dois primeiros.", "en": "The play-off of the third placed club is not here: only the first two go up."},
    {
     "pt": "Fonte razoável: a página é da temporada passada, ou as fontes não concordam.",
     "en": "Reasonable source: the page is from last season, or the sources do not agree."

@@ -32,7 +32,7 @@
  "engine": "data",
  "identity": {
   "db": "Brazilian Tocantins State Championship",
-  "db_aliases": ["Campeonato Tocantinense", "Campeonato Tocantinense Primeira Divisão"],
+  "db_aliases": ["Campeonato Tocantinense", "Campeonato Tocantinense Primeira Divisão", "Brazilian Campeonato Tocantinense"],
   "nation": "bra",
   "roles": ["nation.state_league"]
  },

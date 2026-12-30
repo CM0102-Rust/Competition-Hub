@@ -28,7 +28,7 @@
  "engine": "data",
  "identity": {
   "db": "Brazilian Amapá State Championship",
-  "db_aliases": ["Campeonato Amapaense", "Campeonato Amapaense Série A"],
+  "db_aliases": ["Campeonato Amapaense", "Campeonato Amapaense Série A", "Brazilian Campeonato Amapaense"],
   "nation": "bra",
   "roles": ["nation.state_league"]
  },

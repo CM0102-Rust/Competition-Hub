@@ -20,7 +20,7 @@
  "engine": "data",
  "identity": {
   "db": "Brazilian Gaúcho Série A2",
-  "db_aliases": ["Campeonato Gaúcho Série A2", "Gauchão Série A2", "Campeonato Gaúcho Divisão de Acesso"],
+  "db_aliases": ["Campeonato Gaúcho Série A2", "Gauchão Série A2", "Campeonato Gaúcho Divisão de Acesso", "Brazilian Campeonato Gaúcho Série A2"],
   "nation": "bra",
   "roles": ["nation.state_league"]
  },

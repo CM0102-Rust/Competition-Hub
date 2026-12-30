@@ -22,7 +22,6 @@
     "pt": "Os jogos da tabela são sorteados sem olhar a região dos clubes; no real são agrupados por região.",
     "en": "The matches in the table are drawn without looking at the clubs' region; in reality they are grouped by region."
    },
-   {"pt": "Não se sabe se há prorrogação antes dos pênaltis: há.", "en": "Whether there is extra time before penalties is not known: there is."},
    {
     "pt": "O banco e as substituições desta copa não foram confirmados: são os da SPFL.",
     "en": "The bench and substitutions of this cup were not confirmed: they are those of the SPFL."
@@ -82,7 +81,7 @@
      "match": {"date": "03/11", "year": 0, "weekday": "tue", "slot": "evening"},
      "home": 0,
      "name": 20,
-     "bits": [0, 1027, 0],
+     "bits": [0, 1025, 0],
      "match_category": 4,
      "teams": [32, 16, 32, 0],
      "pairing": [0, 1, 0],
@@ -93,7 +92,7 @@
      "match": {"date": "24/11", "year": 0, "weekday": "tue", "slot": "evening"},
      "home": 0,
      "name": 30,
-     "bits": [0, 3, 0],
+     "bits": [0, 1, 0],
      "match_category": 4,
      "teams": [16, 8, 0, 0],
      "pairing": [0, 1, 0],
@@ -104,7 +103,7 @@
      "match": {"date": "12/01", "year": 1, "weekday": "tue", "slot": "evening"},
      "home": 0,
      "name": 120,
-     "bits": [0, 3, 0],
+     "bits": [0, 1, 0],
      "match_category": 6,
      "teams": [8, 4, 0, 0],
      "pairing": [0, 1, 0],
@@ -115,7 +114,7 @@
      "match": {"date": "09/02", "year": 1, "weekday": "tue", "slot": "evening"},
      "home": 0,
      "name": 130,
-     "bits": [0, 3, 0],
+     "bits": [0, 1, 0],
      "match_category": 6,
      "teams": [4, 2, 0, 0],
      "pairing": [0, 1, 0],

@@ -14,8 +14,8 @@
   },
   "not_as_real": [
    {
-    "pt": "O campeonato não existe: valem os de bra_al_alagoano, bra_ce_cearense, bra_pb_paraibano, bra_rn_potiguar e bra_se_sergipano.",
-    "en": "The championship does not exist: those of bra_al_alagoano, bra_ce_cearense, bra_pb_paraibano, bra_rn_potiguar and bra_se_sergipano apply instead."
+    "pt": "O campeonato não existe: no lugar dele há os estaduais de Alagoas, do Ceará, da Paraíba, do Rio Grande do Norte e de Sergipe.",
+    "en": "The championship does not exist: in its place are the state championships of Alagoas, Ceará, Paraíba, Rio Grande do Norte and Sergipe."
    },
    {
     "pt": "As listas de clubes desses estados tiram os clubes dele na base do jogo original: para jogá-lo, é preciso desligar os estaduais.",

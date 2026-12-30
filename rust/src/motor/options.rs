@@ -386,9 +386,26 @@ fn options_path() -> std::path::PathBuf {
     std::env::current_exe().unwrap_or_default().with_file_name("options.cfg")
 }
 
-/// What is in it now; `None` without one.
+/// What a package turns on: `options_default.cfg` beside the exe, `key = value` lines as in `options.cfg`. It holds for each
+/// option that file does not name, so that a newer package never has to take the place of the player's file (29/12/2026: a
+/// version extracted over the last one put the size of the screen and every choice back).
+fn defaults_text() -> Option<String> {
+    std::fs::read(options_path().with_file_name("options_default.cfg")).ok().map(|file| file_text(&file))
+}
+
+/// What is in it now, after the package's lines for what it does not name; `None` without either.
 fn options_text() -> Option<String> {
-    std::fs::read(options_path()).ok().map(|file| file_text(&file))
+    let own = std::fs::read(options_path()).ok().map(|file| file_text(&file));
+    let defaults = defaults_text();
+    (own.is_some() || defaults.is_some()).then(|| with_defaults(&own.unwrap_or_default(), &defaults.unwrap_or_default()))
+}
+
+/// `own` after the lines of `defaults` for the options of this version that `own` does not name.
+fn with_defaults(own: &str, defaults: &str) -> String {
+    let named = |key: &str| lines_of(own).any(|(k, ..)| k.eq_ignore_ascii_case(key));
+    let ours = |key: &str| options().iter().any(|o| o.key.eq_ignore_ascii_case(key) && offered(o));
+    let lines: Vec<&str> = lines_of(defaults).filter(|(key, ..)| ours(key) && !named(key)).map(|l| l.2).collect();
+    if lines.is_empty() { own.to_string() } else { format!("{}\n{}", lines.join("\n"), own) }
 }
 
 /// The lines of `text` that say something (`#` starts a comment): the key, the value and the line as it is written.
@@ -438,11 +455,11 @@ fn config_text(values: &[u32], others: &[&str]) -> String {
     let mut text = format!("\u{feff}\
         # O que está ligado nas telas {screens}, dentro das configurações do jogo. Depois do = vai um dos valores, pelo número ou\n\
         # pelo nome (1, Ligado, On); com tudo em 0, o jogo é o original. O jogo só escreve aqui quando você confirma em OK.\n\
-        # Um pacote pode trazer o seu options.cfg pronto, só com as linhas do que ele liga: o que falta fica desligado.\n\
+        # Um pacote pode trazer um options_default.cfg, só com as linhas do que ele liga: elas valem para o que este arquivo não cita.\n\
         #\n\
         # What is on in the screens {screens}, inside the settings of the game. After the = goes one of the values, by its number or\n\
         # by its name (1, On, Ligado); with everything at 0 the game is the original. The game only writes here when you confirm with OK.\n\
-        # A package may bring its own options.cfg, with the lines of what it turns on and no more: what is missing is off.\n");
+        # A package may bring an options_default.cfg, with the lines of what it turns on: they hold for what this file does not name.\n");
     for set in SETS {
         text += &format!("\n\n# {0}\n# {1}\n# {0}\n", "=".repeat(100), set.title);
         for group in set.groups {
@@ -488,14 +505,19 @@ fn written(k: u32, value: u32) -> String {
     }
 }
 
-/// The first time the game opens in a folder, the file with everything off, to see what there is; one that is there is not touched.
+/// The first time the game opens in a folder, the file with everything off, or as the package has it (`defaults_text`), to see what
+/// there is; one that is there is not touched.
 /// Without a place to write, the game goes on without it. (A test career leaves nothing in its folder.)
 pub(crate) fn first_options_file() {
     if options_path().exists() || std::env::var_os("CM_PARAR_EM").is_some() {
         return;
     }
-    match write_options(&config_text(&vec![0; options().len()], &[])) {
-        Ok(()) => linha("options: options.cfg written, with everything off"),
+    let (values, how) = match defaults_text() {
+        Some(text) => (parse_options(&text, options()), "as options_default.cfg has it"),
+        None => (vec![0; options().len()], "with everything off"),
+    };
+    match write_options(&config_text(&values, &[])) {
+        Ok(()) => linha(&format!("options: options.cfg written, {how}")),
         Err(e) => linha(&format!("options: no options.cfg here, and it could not be written: {e}")),
     }
 }
@@ -788,6 +810,25 @@ mod tests {
         }
         // the short form, in the saves and in the files of before
         assert_eq!(parse_options(&format_options(&values, options()), options()), values);
+    }
+
+    /// The package's own file holds for what the player's does not name, and for nothing else: his choices, the size of his screen
+    /// and the lines this version does not know are his file's alone.
+    #[test]
+    fn the_package_holds_for_what_the_player_does_not_name() {
+        let own = "\u{feff}# mine\r\nmasking_off = 0\r\nno_work_permits = Ligado\r\nlater = 3 # mine\r\nresolution = 1280x800\r\n";
+        let package = "# the package\r\nmasking_off = Ligado\r\nstart_year = 2026\r\nnot_an_option = 1\r\nresolution = 1920x1080\r\n";
+        let text = with_defaults(own, package);
+        let on: Vec<(&str, u32)> = options().iter().zip(parse_options(&text, options())).filter(|(_, v)| *v != 0).map(|(o, v)| (o.key, v)).collect();
+        assert_eq!(on, [("start_year", 77), ("no_work_permits", 1)], "his own off stays off, and the package turns on what he never named");
+        assert_eq!(unknown_lines(&text), ["later = 3 # mine"]);
+        assert_eq!(crate::screen_size::in_text(&text), Some((1280, 800)));
+        // without a file of his, the package's; without a package, his as it is
+        assert_eq!(parse_options(&with_defaults("", package), options()), parse_options(package, options()));
+        assert_eq!(with_defaults(own, ""), own);
+        // confirmed in a screen, every option is in his file, and the package has no more to say
+        let written = confirmed_text(&text, &[]);
+        assert_eq!(parse_options(&with_defaults(&written, "start_year = 2001\r\nmasking_off = 1\r\n"), options()), parse_options(&text, options()));
     }
 
     #[test]

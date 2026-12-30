@@ -28,6 +28,12 @@ impl Career {
         Career { teams: of_nations(file), own: Some((id, year)) }
     }
 
+    /// Whether the last champion of a competition is of long ago: one the career does not play has no new champion, and the last one enters
+    /// for the year after it won and no more (the Champions League, for the Intercontinental Cup of a career of Brazil alone).
+    fn stale(&self, competition: u32, last: i32) -> bool {
+        self.own.is_some_and(|(_, year)| last < year - 1) && !self.plays(competition)
+    }
+
     /// The row of a club of the history: one the database has closed, of no country, won it once and enters nothing (the
     /// Finnish cup of 2001).
     unsafe fn still_open(&self, club: u32) -> Option<u32> {
@@ -57,7 +63,19 @@ static OF_YOUTH: AtomicU32 = AtomicU32::new(u32::MAX);
 
 /// Who the file of a cup lets in, over the running career, but for the second teams where the country leaves them out.
 pub(crate) unsafe fn entered(play: &Play, no_second_teams: bool) -> (Vec<Entrant>, Vec<String>) {
-    entered_but(play, |c| no_second_teams && !central_b_teams::first_team(c).is_null())
+    entered_but(play, second_teams_out(play, no_second_teams))
+}
+
+/// Whether a club stays out of a cup for being a second team, where the country leaves them out: all but the ones the file names (the two B
+/// teams of the Copa Alagoas). Nothing else of what keeps a club out is lifted for a name: the list of the first season's clubs would take
+/// back the ones that went up since (the Série D of 2028, 29/12/2026).
+pub(crate) unsafe fn second_teams_out(play: &Play, no_second_teams: bool) -> impl Fn(Club) -> bool {
+    let mut named = Vec::new();
+    if no_second_teams {
+        named_in(play.file.get("entrants"), &mut named);
+        play.file.get("variants").arr().iter().for_each(|v| named_in(v.get("entrants"), &mut named));
+    }
+    move |c| no_second_teams && central_b_teams::is_second(c) && !named.contains(&read_u32(c.addr()))
 }
 
 /// The same but for the clubs of `out`, which no source takes; nor a youth team made for its competition.
@@ -69,7 +87,12 @@ pub(crate) unsafe fn entered_but(play: &Play, out: impl Fn(Club) -> bool) -> (Ve
 /// competition of youth teams they find clubs, the ones with such a team, and the team enters.
 pub(crate) unsafe fn found(play: &Play, file: &Json, out: impl Fn(Club) -> bool) -> (Vec<Entrant>, Vec<String>) {
     let (known, youth) = (central_youth::known(), teams::youth(&play.file));
-    let list = (0..club_rows()).map(|k| if youth { known.youth(k).is_none() } else { known.made(k) || out(club_at(k as i32)) }).collect();
+    // (a cup between nations has no second team, whatever its own country lets it win)
+    let abroad = !youth && play.file.at("identity.nation").is_null() && !of_nations(&play.file);
+    // (nor the teams made up for an all-star game, but in such a game)
+    let made_up = |c: Club| is_all_star_team(c) && play.file.at("class.type").str() != Some("all_star");
+    let kept_out = |k: u32| out(club_at(k as i32)) || abroad && central_b_teams::is_second(club_at(k as i32)) || made_up(club_at(k as i32));
+    let list = (0..club_rows()).map(|k| if youth { known.youth(k).is_none() } else { known.made(k) || kept_out(k) }).collect();
     *OUT.lock().unwrap_or_else(|e| e.into_inner()) = list;
     let nation = play.file.at("identity.nation").str().filter(|_| youth).and_then(central::nation_row);
     OF_YOUTH.store(nation.unwrap_or(u32::MAX), Relaxed);
@@ -87,10 +110,32 @@ pub(crate) unsafe fn found(play: &Play, file: &Json, out: impl Fn(Club) -> bool)
     (found, notes)
 }
 
+/// The rows of the clubs named in a part of a file.
+fn named_in(v: &Json, out: &mut Vec<u32>) {
+    match v {
+        Json::Obj(members) => for (k, x) in members {
+            if k == "clubs" {
+                out.extend(x.arr().iter().filter_map(|c| central_names::club(c, None)).map(|row| row as u32));
+            }
+            named_in(x, out);
+        },
+        Json::Arr(items) => items.iter().for_each(|x| named_in(x, out)),
+        _ => {}
+    }
+}
+
 /// The country whose places in the continental cups a club takes: its own or, of one that plays abroad, the one the file says
 /// (`abroad`, if any), or else the one of its league; in no division, its own.
 fn places_of(own: u32, abroad: Option<Option<u32>>, league: impl Fn() -> u32) -> u32 {
     abroad.map_or(own, |said| said.or_else(|| Some(league()).filter(|n| *n != u32::MAX)).unwrap_or(own))
+}
+
+/// How well a club of a league nobody plays did in the season: its reputation, up to a fifth more or less, the same for every cup of the year.
+/// Without it the same clubs would enter the cups of their continent every year.
+fn a_season_of(reputation: i32, club: u32, year: i32) -> i32 {
+    let mut x = (club as u64).wrapping_mul(0x9e37_79b9_7f4a_7c15) ^ (year as u64).wrapping_mul(0xc2b2_ae3d_27d4_eb4f);
+    x = (x ^ x >> 31).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+    reputation + reputation * ((x >> 40) % 401) as i32 / 1000 - reputation / 5
 }
 
 /// The row of a record (its first dword); `u32::MAX` for none.
@@ -133,7 +178,7 @@ impl World for Career {
     }
 
     fn b_team(&self, k: usize) -> bool {
-        unsafe { !central_b_teams::first_team(club_at(k as i32)).is_null() }
+        unsafe { central_b_teams::is_second(club_at(k as i32)) }
     }
 
     fn second_team(&self, k: usize) -> bool {
@@ -188,6 +233,7 @@ impl World for Career {
             }
             let league = Nation(read_usize(G_NATION_TABLE) + nation as u32 * nation::SIZE).league_selected() != 0;
             let abroad = self.abroad();
+            let year = self.own.map_or(0, |(_, year)| year);
             let home = |c: Club, k: u32| {
                 let league = || if c.division().is_null() { u32::MAX } else { row(c.division().nation().addr()) };
                 places_of(row(c.nation().addr()), abroad.iter().find(|(club, _)| *club == (k as usize)).map(|(_, [_, places])| *places), league)
@@ -201,7 +247,7 @@ impl World for Career {
                 let c = club_at(*k as i32);
                 let division = c.last_division();
                 let (level, place) = if !league || division.is_null() { (-1, 0x7f) } else { (division.reputation() as i32, c.last_position() as i8 as i32) };
-                (-level, place, -(c.reputation() as i32))
+                (-level, place, -if league { c.reputation() as i32 } else { a_season_of(c.reputation() as i32, *k, year) })
             });
             clubs.into_iter().map(|x| x as usize).collect::<Vec<_>>()
         }
@@ -274,7 +320,11 @@ impl World for Career {
 
     fn placed(&self, competition: u32, place: u32) -> Option<usize> {
         unsafe {
-            (self.still_open(exe::comp_util_get_latest_placed_club(club_comp_record(competition as u32), place as u32))).map(|x| x as usize)
+            let record = club_comp_record(competition as u32);
+            if self.stale(competition, central_watch::last_year(record)) {
+                return None;
+            }
+            (self.still_open(exe::comp_util_get_latest_placed_club(record, place as u32))).map(|x| x as usize)
         }
     }
 
@@ -303,7 +353,10 @@ impl World for Career {
                 return None;
             }
             let rows = (0..read_i32(G_CLUB_COMP_HISTORY_COUNT).max(0) as u32).map(|k| read_usize(G_CLUB_COMP_HISTORY_TABLE) + k * 0x1a);
-            let newest = rows.filter(|r| read_usize(r + 4) == record && !still_to_play(*r)).min_by_key(|r| core::cmp::Reverse(read_i16(r + 8)))?; // the first one of the newest year
+            let newest = rows.filter(|r| read_usize(r + 4) == record && !still_to_play(*r)).max_by_key(|r| (read_i16(r + 8), read_i32(*r)))?; // the last one put there in the newest year
+            if self.stale(competition, read_i16(newest + 8) as i32) {
+                return None;
+            }
             let club = [comp_history_row::CHAMPION, comp_history_row::RUNNER_UP, comp_history_row::THIRD_PLACE].get(place as u32 as usize)?;
             self.still_open(read_usize(newest + club)).map(|x| x as usize)
         }
@@ -319,6 +372,16 @@ impl World for Career {
             match self.own.filter(|_| by == "ranking") {
                 Some((id, year)) => central_ranking::put_in_order(&mut list, id, year, picks.map(|x| x as u32)),
                 None => put_in_order(&mut list, by, picks.map(|x| x as u32)),
+            }
+            // (the clubs of the countries nobody plays, as in the order of each of them)
+            let played = |c: &u32| Club(*c).nation().is_null() || Club(*c).nation().league_selected() != 0;
+            if let Some((_, year)) = self.own.filter(|_| by == "reputation" && !self.teams && !list.iter().all(played)) {
+                list.sort_by_key(|c| -if played(c) { Club(*c).reputation() as i32 } else { a_season_of(Club(*c).reputation() as i32, read_u32(*c), year) });
+                // and the draw among the best after it, as `put_in_order` makes one: a line with a draw had the same clubs of those countries
+                // every year (Comunicaciones and Cobán Imperial in four CONCACAF cups running, 29/12/2026)
+                if let Some(best) = picks {
+                    exe::comp_util_shuffle_pointer_array(list.as_mut_ptr() as u32, (3 * best as u32).min(list.len() as u32));
+                }
             }
             *clubs = list.iter().map(|c| (c - read_usize(G_CLUB_TABLE)) / club::SIZE).map(|x| x as usize).collect();
         }

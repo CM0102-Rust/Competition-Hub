@@ -5,12 +5,15 @@
  "id": "pol",
  "label": "Polônia",
  "about": {
-  "pt": "As três divisões nacionais da Polônia, a Copa e a Supercopa. A temporada vai de meados de julho ao começo de junho, com uma pausa no inverno. Há duas janelas de transferência: de 1º de julho a 1º de setembro e de 1º de fevereiro a 1º de março. Um clube tem no máximo cinco jogadores de fora da União Europeia e pode relacionar 17 estrangeiros num jogo.",
-  "en": "The three national divisions of Poland, the Cup and the Super Cup. The season goes from the middle of July to the beginning of June, with a winter break. There are two transfer windows: from the 1st of July to the 1st of September and from the 1st of February to the 1st of March. A club has at most five players from outside the European Union and may name 17 foreigners for a match.",
+  "pt": "As três divisões nacionais da Polônia, a Copa e a Supercopa. A temporada vai de meados de julho ao começo de junho, com uma pausa no inverno. Há duas janelas de transferência: de 1º de julho a 9 de setembro e de 18 de janeiro a 26 de fevereiro. Na Ekstraklasa e na Copa não há limite de estrangeiros; na I liga e na II liga um clube relaciona no máximo dois jogadores de fora da União Europeia num jogo. Os da Ucrânia, da Islândia, de Liechtenstein, da Noruega e da Suíça não contam.",
+  "en": "The three national divisions of Poland, the Cup and the Super Cup. The season goes from the middle of July to the beginning of June, with a winter break. There are two transfer windows: from the 1st of July to the 9th of September and from the 18th of January to the 26th of February. In the Ekstraklasa and in the Cup there is no limit of foreigners; in the I liga and the II liga a club names at most two players from outside the European Union for a match. Those from Ukraine, Iceland, Liechtenstein, Norway and Switzerland do not count.",
   "regulation": "2026/27",
   "not_as_real": [
    {"pt": "Os cartões e as suspensões são os do jogo original.", "en": "Cards and suspensions are those of the original game."},
-   {"pt": "Os empréstimos seguem a regra do jogo original: o ano todo.", "en": "Loans follow the original game's rule: the whole year."}
+   {
+    "pt": "Na I liga e na II liga a regra limita os dois que estão em campo; o jogo conta os relacionados, titulares e reservas.",
+    "en": "In the I liga and the II liga the rule limits the two on the pitch; the game counts those named, starters and substitutes."
+   }
   ]
  },
  "identity": {"db": "Poland", "continent": "europe"},
@@ -41,10 +44,10 @@
  },
  "transfers": {
   "windows": [
-   {"open": "01/07", "open_moves_to": null, "close": "01/09", "close_moves_to": null},
-   {"open": "01/02", "open_moves_to": null, "close": "01/03", "close_moves_to": null}
+   {"open": "01/07", "close": "09/09", "open_moves_to": null, "close_moves_to": null},
+   {"open": "18/01", "close": "26/02", "open_moves_to": null, "close_moves_to": null}
   ],
-  "loans": {"mode": "always"},
+  "loans": {"mode": "window_only"},
   "loan_end": "any_time",
   "loan_period": "month_plus_3",
   "free_transfer": true,
@@ -53,15 +56,16 @@
  },
  "squad": {
   "foreigners_squad": null,
-  "non_eu_squad": 5,
-  "foreigners_named": 17,
-  "non_eu_named": null,
+  "non_eu_squad": null,
+  "foreigners_named": null,
+  "non_eu_named": {"pol_second": 2, "pol_third": 2, "default": null},
   "age_rule": null,
   "cup_tied": {"mode": "none"},
   "late_signing": null,
   "contract_type_5_plays": false,
   "not_foreign": null,
-  "naturalisation": {"years": 3}
+  "naturalisation": {"years": 3},
+  "not_counted": {"non_eu": ["efta", "Ukraine"]}
  },
  "discipline": [
   {
@@ -116,6 +120,10 @@
    [
     {"name": "Gornik Zabrze", "aliases": ["Górnik Zabrze"]},
     {"name": "Gornik II Zabrze", "aliases": ["Górnik II Zabrze", "Gornik Zabrze II", "Górnik Zabrze II"]}
+   ],
+   [
+    {"name": "Wisla Krakow", "aliases": ["Wisla Kraków", "Wisła Kraków"]},
+    {"name": "Wisla Krakow II", "aliases": ["Wisla II Krakow", "Wisła Kraków II", "Wisła II Kraków"]}
    ]
   ],
   "never_above": "first_team",

@@ -1,10 +1,10 @@
 //! The list by nation: every competition of the database and every file of the hub, each in its nation or confederation.
 
-use super::project::{is_comp, Project, Status, CONTINENTS, WORLD};
+use super::project::{clubs, is_comp, Project, Status, CONTINENTS, WORLD};
 use crate::hub::json::Json;
 use crate::hub::lang::{pick, Lang};
 use crate::hub::schema::words::{CONFEDERATIONS, TYPES};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug)]
 pub enum Group {
@@ -26,7 +26,6 @@ pub struct Row {
     /// "League 1", "Cup": the type and the division.
     pub note: String,
     pub status: Option<Status>,
-    pub in_pack: bool,
     pub may_turn_off: bool,
     pub on: bool,
     /// Off because this one, that it needs, is.
@@ -41,6 +40,8 @@ pub struct Row {
 pub struct Branch {
     pub group: Group,
     pub title: String,
+    /// What a search finds it by: a nation in the two languages.
+    pub words: String,
     /// The nation's file.
     pub key: Option<String>,
     pub nation_id: Option<i32>,
@@ -92,6 +93,7 @@ fn row(p: &Project, key: &str, file: &Json, lang: Lang) -> Row {
     let entry = p.entry(key);
     // (a cup of clubs of several nations is one of the continental ones, whoever plays it)
     let kind = match file.at("class.type").str().unwrap_or("") {
+        _ if file.at("rules.club_type").int() == Some(4) => "international",
         "cup" | "group_cup" if file.at("identity.nation").is_null() => "continental",
         kind => kind,
     };
@@ -122,7 +124,6 @@ fn row(p: &Project, key: &str, file: &Json, lang: Lang) -> Row {
         name: p.name(key),
         note,
         status: entry.map(|e| e.status()),
-        in_pack: entry.is_some_and(|e| e.pack.is_some() && !e.changed()),
         may_turn_off: p.may_turn_off(key),
         on: !p.is_off(key),
         without: p.without(key).map(|k| p.name(k)),
@@ -140,11 +141,13 @@ pub fn tree(p: &Project, lang: Lang) -> Vec<Branch> {
     let mut alone: BTreeMap<String, Branch> = BTreeMap::new();
     for (key, _) in p.files().filter(|(k, _)| k.starts_with("nation:")) {
         let e = p.entry(key);
-        let branch = Branch { group: Group::Playable, title: p.name(key), key: Some(key.clone()), nation_id: p.nation_id(key), status: e.map(|e| e.status()), changed: e.is_some_and(|e| e.changed()), rows: Vec::new() };
+        let title = p.name(key);
+        let branch = Branch { group: Group::Playable, words: fold(&p.nation_words(&title)), title, key: Some(key.clone()), nation_id: p.nation_id(key), status: e.map(|e| e.status()), changed: e.is_some_and(|e| e.changed()), rows: Vec::new() };
         nations.insert(key.clone(), branch);
     }
     let of_world = |i: usize| Branch {
         group: Group::International,
+        words: CONFEDERATIONS.get(i).map_or(String::new(), |c| fold(&format!("{} {}", c.1, c.2))),
         title: CONFEDERATIONS.get(i).map_or_else(|| p.name("nation:friendly"), |c| pick(lang, c.1, c.2).to_string()),
         key: None,
         nation_id: None,
@@ -152,7 +155,17 @@ pub fn tree(p: &Project, lang: Lang) -> Vec<Branch> {
         changed: false,
         rows: Vec::new(),
     };
-    let mut seen = std::collections::BTreeSet::new();
+    let other = |name: &str, id: Option<i32>| Branch {
+        group: Group::Others,
+        title: p.nation_name(name).to_string(),
+        words: fold(&p.nation_words(name)),
+        key: None,
+        nation_id: id,
+        status: None,
+        changed: false,
+        rows: Vec::new(),
+    };
+    let mut seen = BTreeSet::new();
     for (key, file) in p.files().filter(|(k, _)| is_comp(k)) {
         seen.extend(p.comp_id(key));
         let r = row(p, key, file, lang);
@@ -163,7 +176,7 @@ pub fn tree(p: &Project, lang: Lang) -> Vec<Branch> {
         match (of_nation, nation) {
             (Some(b), _) => b.rows.push(r),
             (None, Some(id)) => {
-                let new = || Branch { group: Group::Others, title: row.map_or(id.to_string(), |n| n.name.clone()), key: None, nation_id: row.map(|n| n.id), status: None, changed: false, rows: Vec::new() };
+                let new = || other(row.map_or(id, |n| &n.name), row.map(|n| n.id));
                 match row {
                     Some(n) => others.entry(n.id).or_insert_with(new).rows.push(r),
                     None => alone.entry(id.to_string()).or_insert_with(new).rows.push(r),
@@ -178,20 +191,26 @@ pub fn tree(p: &Project, lang: Lang) -> Vec<Branch> {
     if let Some(db) = &p.db {
         let playable: BTreeMap<i32, String> = nations.iter().filter_map(|(k, b)| Some((b.nation_id?, k.clone()))).collect();
         for c in db.comps.iter().filter(|c| !seen.contains(&c.id) && !c.name.is_empty()) {
-            let r = Row { key: None, comp: Some(c.id), name: c.name.clone(), note: pick(lang, "no file", "sem arquivo").to_string(), status: None, in_pack: false, may_turn_off: false, on: true, without: None, changed: false, absent: false, order: (9, -c.reputation as i64) };
+            let r = Row { key: None, comp: Some(c.id), name: c.name.clone(), note: pick(lang, "no file", "sem arquivo").to_string(), status: None, may_turn_off: false, on: true, without: None, changed: false, absent: false, order: (9, -c.reputation as i64) };
             if let Some(b) = playable.get(&c.nation).and_then(|k| nations.get_mut(k)) {
                 b.rows.push(r);
             } else if let Some(n) = db.nations.iter().find(|n| n.id == c.nation) {
-                others.entry(n.id).or_insert_with(|| Branch { group: Group::Others, title: n.name.clone(), key: None, nation_id: Some(n.id), status: None, changed: false, rows: Vec::new() }).rows.push(r);
+                others.entry(n.id).or_insert_with(|| other(&n.name, Some(n.id))).rows.push(r);
             } else {
                 let place = |name: &str| CONTINENTS.iter().position(|x| *x == name);
                 let i = db.continents.iter().find(|x| x.0 == c.continent).and_then(|x| place(&x.1)).unwrap_or(0);
                 world.entry(i).or_insert_with(|| of_world(i)).rows.push(r);
             }
         }
+        // and the ones it has only clubs of: any may be made playable
+        let with_clubs: BTreeSet<i32> = clubs(db).map(|c| c.nation).collect();
+        for n in db.nations.iter().filter(|n| with_clubs.contains(&n.id) && !n.name.is_empty() && !playable.contains_key(&n.id)) {
+            others.entry(n.id).or_insert_with(|| other(&n.name, Some(n.id)));
+        }
     }
     let general = p.entry(WORLD).filter(|e| e.now.is_some()).map(|e| Branch {
         title: p.name(WORLD),
+        words: fold(&p.name(WORLD)),
         key: Some(WORLD.to_string()),
         status: Some(e.status()),
         changed: e.changed(),
@@ -236,6 +255,21 @@ mod tests {
         assert_eq!((of("aut_cup"), of("uru_cup")), (Some(("Austria", Group::Others)), Some(("uru", Group::Others))));
     }
 
+    /// A nation the database has only clubs of is in the list, named in the language of the screen and found by its two names.
+    #[test]
+    fn every_nation_with_clubs() {
+        let mut p = with_database(&Folder::new("nations"));
+        p.db.as_mut().unwrap().comps.retain(|c| c.name != "Austrian Cup");
+        p.nations = BTreeMap::from(["austria", "aut"].map(|k| (k.to_string(), ["Austria", "Áustria"].map(str::to_string))));
+        for (lang, title) in [(Lang::En, "Austria"), (Lang::Pt, "Áustria")] {
+            p.lang = lang;
+            let t = tree(&p, lang);
+            let b = t.iter().find(|b| b.group == Group::Others).unwrap();
+            assert_eq!((b.title.as_str(), b.rows.len(), b.nation_id), (title, 0, Some(2)));
+            assert!(b.words.contains("austria") && p.name("nation:aut") == title);
+        }
+    }
+
     #[test]
     fn the_library_by_nation() {
         let p = Project::new();
@@ -255,5 +289,6 @@ mod tests {
         assert!(state.may_turn_off && state.on && state.note == "State");
         let of = |key: &str| t.iter().flat_map(|b| &b.rows).find(|r| r.key.as_deref() == Some(key)).map(|r| r.note.clone());
         assert_eq!((of("uefa_cup").as_deref(), of("conmebol_libertadores").as_deref(), of("eng_fa_cup").as_deref()), (Some("Clubs"), Some("Clubs"), Some("Cup")));
+        assert_eq!((of("fifa_world_cup").as_deref(), of("uefa_euro").as_deref()), (Some("Nations"), Some("Nations")));
     }
 }

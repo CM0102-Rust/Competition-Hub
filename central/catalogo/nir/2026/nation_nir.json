@@ -9,10 +9,7 @@
   "en": "The rules of Northern Ireland in 2026/27: the Premiership, the Championship with 16 clubs and the new NCL Premier, the three with a table that splits at the end, the Irish Cup, the League Cup and the Charity Shield. There are two transfer windows, in the summer and in January, and no limit of foreigners. Matches on Sundays are allowed now.",
   "model": "split_table",
   "regulation": {"pt": "Temporada 2026/27", "en": "Season 2026/27"},
-  "not_as_real": [
-   {"pt": "Os cartões e as suspensões são os do jogo original.", "en": "Cards and suspensions are those of the original game."},
-   {"pt": "Os empréstimos seguem a regra do jogo original.", "en": "Loans follow the rule of the original game."}
-  ]
+  "not_as_real": [{"pt": "Os cartões e as suspensões são os do jogo original.", "en": "Cards and suspensions are those of the original game."}]
  },
  "identity": {"db": "Northern Ireland", "continent": "europe"},
  "roles": {"top_league": "nir_prm", "main_cup": "nir_cup", "league_cup": "nir_lge_cup", "super_cup": "nir_charity"},
@@ -42,10 +39,10 @@
  },
  "transfers": {
   "windows": [
-   {"open": "01/07", "open_moves_to": null, "close": "01/09", "close_moves_to": null},
-   {"open": "01/01", "open_moves_to": null, "close": "01/02", "close_moves_to": null}
+   {"open": "15/06", "close": "01/09", "open_moves_to": null, "close_moves_to": null},
+   {"open": "01/01", "close": "01/02", "open_moves_to": null, "close_moves_to": null}
   ],
-  "loans": {"mode": "always"},
+  "loans": {"mode": "window_only"},
   "loan_end": "any_time",
   "loan_period": "month_plus_3_clamped",
   "free_transfer": true,

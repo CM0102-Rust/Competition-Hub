@@ -176,7 +176,7 @@
   },
   {
    "type": "knockout",
-   "stage": 2,
+   "stage": 2, "after": [0],
    "phase": 2,
    "sides": ["stage:0:1", "table:1"],
    "label": 1112,

@@ -5,8 +5,8 @@
  "id": "bel",
  "label": "Bélgica",
  "about": {
-  "pt": "As regras do futebol belga em 2026/27. A temporada vai do fim de julho ao fim de maio, e os clubes contratam de julho a 1º de setembro e em janeiro. Os times sub-23 dos clubes grandes jogam nas divisões de baixo: podem cair, mas nunca sobem à divisão do time principal, descem junto quando ele cai para a deles e não jogam a copa.",
-  "en": "The rules of Belgian football in 2026/27. The season runs from the end of July to the end of May, and clubs sign players from July to the 1st of September and in January. The under-23 teams of the big clubs play in the lower divisions: they may go down, but never up to the division of the first team, they go down with it when it falls into theirs, and they stay out of the cup.",
+  "pt": "As regras do futebol belga em 2026/27. A temporada vai do fim de julho ao fim de maio, e os clubes contratam de 17 de junho a 3 de setembro e de 2 de janeiro a 3 de fevereiro. Os times sub-23 dos clubes grandes jogam nas divisões de baixo: podem cair, mas nunca sobem à divisão do time principal, descem junto quando ele cai para a deles e não jogam a copa.",
+  "en": "The rules of Belgian football in 2026/27. The season runs from the end of July to the end of May, and clubs sign players from the 17th of June to the 3rd of September and from the 2nd of January to the 3rd of February. The under-23 teams of the big clubs play in the lower divisions: they may go down, but never up to the division of the first team, they go down with it when it falls into theirs, and they stay out of the cup.",
   "regulation": "2026/27",
   "not_as_real": [
    {
@@ -16,10 +16,6 @@
    {
     "pt": "O jogo não tem a regra dos formados no país: na Pro League, pelo menos seis dos relacionados têm de ter passado três temporadas num clube belga antes dos 23 anos.",
     "en": "The game does not have the rule on home-grown players: in the Pro League, at least six of the squad list must have spent three seasons at a Belgian club before the age of 23."
-   },
-   {
-    "pt": "As janelas são as mais comuns na Europa: as datas de 2026/27 não foram achadas.",
-    "en": "The windows are the most common ones in Europe: the 2026/27 dates were not found."
    }
   ]
  },
@@ -92,10 +88,10 @@
  },
  "transfers": {
   "windows": [
-   {"open": "01/07", "open_moves_to": null, "close": "01/09", "close_moves_to": null},
-   {"open": "01/01", "open_moves_to": null, "close": "01/02", "close_moves_to": null}
+   {"open": "17/06", "close": "03/09", "open_moves_to": null, "close_moves_to": null},
+   {"open": "02/01", "close": "03/02", "open_moves_to": null, "close_moves_to": null}
   ],
-  "loans": {"mode": "always"},
+  "loans": {"mode": "window_only"},
   "loan_end": "any_time",
   "loan_period": "season_end_month",
   "free_transfer": true,

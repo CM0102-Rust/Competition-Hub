@@ -12,6 +12,7 @@
   "model": "round_robin",
   "regulation": "2026/27",
   "not_as_real": [
+   {"pt": "A liga cresce em 2027/28 e passa a ter queda; isso não está aqui: ninguém cai em ano nenhum.", "en": "The league grows in 2027/28 and has relegation from then on; that is not here: nobody goes down in any year."},
    {
     "pt": "Os desempates não foram achados: valem o saldo, os gols e o confronto direto.",
     "en": "The tie-breakers were not found: goal difference, goals and head-to-head apply."

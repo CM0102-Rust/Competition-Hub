@@ -44,12 +44,16 @@ pub enum Status {
     Original,
     Edited,
     New,
+    /// As a pack of the folder has it: not of the player's making.
+    Packed,
 }
 
 #[derive(Clone, Default)]
 pub struct Entry {
     /// What the game plays where the player has no file of his: the original's, or what this database asks for in its place.
     pub original: Option<Json>,
+    /// What the pack of this place has: it is played where no file by itself holds over it.
+    packed: Option<(usize, Json)>,
     /// In force on the disk.
     saved: Option<Json>,
     /// As it is in the editor; `None` for a file taken out.
@@ -66,11 +70,22 @@ pub struct Entry {
 
 impl Entry {
     pub fn status(&self) -> Status {
-        match &self.original {
-            None => Status::New,
-            o if *o == self.now => Status::Original,
-            _ => Status::Edited,
+        match (self.base(), self.now.as_ref()) {
+            (None, _) => Status::New,
+            (o, now) if o != now => Status::Edited,
+            _ if self.packed.is_some() => Status::Packed,
+            _ => Status::Original,
         }
+    }
+
+    /// What a file is changed from, and goes back to: the pack's, else the original's.
+    pub fn base(&self) -> Option<&Json> {
+        self.packed.as_ref().map(|p| &p.1).or(self.original.as_ref())
+    }
+
+    /// Whether the player made it, or changed it.
+    pub fn is_mine(&self) -> bool {
+        matches!(self.status(), Status::Edited | Status::New)
     }
 
     /// Not saved yet.
@@ -195,6 +210,8 @@ pub struct Project {
     on_disk: OnDisk,
     /// The language of the names that are not in the database.
     pub lang: Lang,
+    /// The name of a nation in the two languages, by each one it goes by and by its id: the catalogue has them.
+    pub nations: BTreeMap<String, Said>,
     /// Turned off, by the player or by a pack.
     off: BTreeSet<String>,
     saved_off: BTreeSet<String>,
@@ -396,6 +413,11 @@ fn played_by(entry: &Entry, mut now: Json) -> Json {
     now
 }
 
+/// A file as the project keeps it; the one it is changed from stays to the letter.
+fn settled(entry: &Entry, original: Option<&Json>, file: Json) -> Json {
+    if entry.base() == Some(&file) { file } else { played_by(entry, read_again(original, file)) }
+}
+
 impl Project {
     /// The built-in library, without a game.
     pub fn new() -> Project {
@@ -419,6 +441,7 @@ impl Project {
             unread: Vec::new(),
             on_disk: OnDisk::new(),
             lang: Lang::En,
+            nations: BTreeMap::new(),
             off: BTreeSet::new(),
             saved_off: BTreeSet::new(),
             of_original: Vec::new(),
@@ -479,15 +502,21 @@ impl Project {
         let mut moved = Vec::new();
         for key in keys {
             let new = given.get(&key).map(|f| over_original(original(&key), f)).or_else(|| original(&key).cloned());
-            let read = self.as_read(&key, given.get(&key).copied());
+            let (read, packed) = (self.as_read(&key, given.get(&key).copied()), self.as_packed(&key, given.get(&key).copied(), &new));
             let e = self.files.entry(key.clone()).or_default();
             if e.original == new {
                 continue;
             }
-            let unchanged = !e.changed();
+            let (unchanged, as_packed) = (!e.changed(), e.status() == Status::Packed);
             e.saved = read.or_else(|| rebased(&e.original, &e.saved, &new));
+            if let Some(p) = &mut e.packed {
+                // (the one in force is the pack's, to the letter)
+                p.1 = e.saved.clone().filter(|_| e.path.is_none()).or(packed).unwrap_or(Json::Null);
+            }
             if unchanged {
                 e.now = e.saved.clone();
+            } else if as_packed {
+                e.now = e.packed.as_ref().map(|p| p.1.clone());
             } else if e.now == e.original {
                 e.now = new.clone();
             }
@@ -506,7 +535,26 @@ impl Project {
     fn in_the_folder(&self, key: &str) -> Option<Json> {
         let e = self.files.get(key)?;
         let single = e.path.as_ref().and_then(|p| Json::read(self.on_disk.get(p)?.as_ref().ok()?).ok());
-        single.or_else(|| self.packs.get(e.pack?)?.json.get("files").arr().iter().find(|f| key_of(f).as_deref() == Some(key) && refused(f, Lang::En).is_none()).cloned())
+        single.or_else(|| self.of_pack(e.pack?, key))
+    }
+
+    /// A file as a pack has it.
+    fn of_pack(&self, pack: usize, key: &str) -> Option<Json> {
+        self.packs.get(pack)?.json.get("files").arr().iter().find(|f| key_of(f).as_deref() == Some(key) && refused(f, Lang::En).is_none()).cloned()
+    }
+
+    /// The same as `as_read`, of what the pack has where a file by itself holds over it; `new` is the original's now.
+    fn as_packed(&self, key: &str, made: Option<&Json>, new: &Option<Json>) -> Option<Json> {
+        let e = self.files.get(key)?;
+        let (pack, was) = e.packed.as_ref()?;
+        let mut read = match self.of_pack(*pack, key) {
+            Some(raw) => over_original(original(key), &made.and_then(|m| over_made(m, &raw)).unwrap_or(raw)),
+            None => new.clone()?,
+        };
+        if was.has("presets") {
+            read.set("presets", was.get("presets").clone());
+        }
+        Some(read)
     }
 
     /// The same over what the game makes of it for this database (`over_made`); none for one not in the folder.
@@ -605,6 +653,9 @@ impl Project {
                 let Some(key) = key_of(json) else { continue };
                 let json = over_original(original(&key), json);
                 let e = self.files.entry(key).or_default();
+                if e.packed.is_none() {
+                    e.packed = Some((i, json.clone()));
+                }
                 if e.path.is_none() && e.pack.is_none() {
                     (e.saved, e.now, e.pack) = (Some(json.clone()), Some(json), Some(i));
                 }
@@ -617,6 +668,10 @@ impl Project {
                 if e.now.as_mut().is_some_and(|f| add_option(f, option, false)) {
                     e.lent.push(option.clone());
                 }
+                if e.packed.is_none() {
+                    e.packed = e.original.clone().map(|o| (i, o));
+                }
+                e.packed.iter_mut().for_each(|p| _ = add_option(&mut p.1, option, false));
                 e.saved = e.now.clone();
                 e.pack = e.pack.or(Some(i)).filter(|_| e.path.is_none());
             }
@@ -668,8 +723,23 @@ impl Project {
         match self.file(key) {
             Some(file) => self.name_of(key, file),
             None if key == "nation:friendly" => pick(self.lang, "Friendly competitions", "Competições amistosas").to_string(),
-            None => key.trim_start_matches("nation:").to_string(),
+            None => key.strip_prefix("nation:").map_or(key, |id| self.nation_name(id)).to_string(),
         }
+    }
+
+    /// The name of a nation in the language of the screen; one that nothing translates as it is.
+    pub fn nation_name<'a>(&'a self, name: &'a str) -> &'a str {
+        self.nations.get(&fold(name)).map_or(name, |n| &n[self.lang as usize])
+    }
+
+    /// The names a nation is searched by, whatever the language.
+    pub fn nation_words(&self, name: &str) -> String {
+        self.nations.get(&fold(name)).map_or(name.to_string(), |n| format!("{name} {}", n.join(" ")))
+    }
+
+    /// A file as it stays in the project once it is put there.
+    pub(super) fn as_kept(&self, key: &str, file: Json) -> Json {
+        settled(self.files.get(key).unwrap_or(&Entry::default()), original(key), file)
     }
 
     /// The names of some files, the first ones when they are many.
@@ -685,6 +755,11 @@ impl Project {
 
     /// The name shown for a file: its own label, the database's name, the one in the file, its id.
     pub fn name_of(&self, key: &str, file: &Json) -> String {
+        let name = self.name_there(key, file);
+        if key.starts_with("nation:") { self.nation_name(&name).to_string() } else { name }
+    }
+
+    fn name_there(&self, key: &str, file: &Json) -> String {
         if let Some(label) = file.get("label").str().or(file.at("new_competition.name").str()).filter(|l| !l.is_empty()) {
             return label.to_string();
         }
@@ -761,6 +836,23 @@ impl Project {
         out
     }
 
+    /// The name of the pack a file is as in.
+    pub fn pack_of(&self, key: &str) -> Option<String> {
+        let e = self.files.get(key).filter(|e| e.status() == Status::Packed)?;
+        let pack = &self.packs.get(e.packed.as_ref()?.0)?.json;
+        ["label", "id"].iter().find_map(|k| pack.get(k).str().filter(|t| !t.is_empty())).map(str::to_string)
+    }
+
+    /// Whether a pack of the folder has the file of a key.
+    pub fn in_a_pack(&self, key: &str) -> bool {
+        self.packs.iter().any(|p| p.keys.iter().any(|k| k == key))
+    }
+
+    /// Whether the player, and no pack, turned a competition off.
+    pub fn turned_off(&self, key: &str) -> bool {
+        self.off.contains(key) && !self.packs.iter().any(|p| !p.is_own() && p.off().any(|o| o == key))
+    }
+
     /// The files that are not saved yet.
     pub fn unsaved(&self) -> Vec<&String> {
         self.files.iter().filter(|(_, e)| e.changed()).map(|(k, _)| k).collect()
@@ -778,7 +870,7 @@ impl Project {
         let mut step = Step { files: Vec::new(), off: None, tag: tag.to_string(), at: Instant::now() };
         for (key, after) in files {
             let entry = self.files.entry(key.clone()).or_default();
-            let after = after.map(|f| played_by(entry, read_again(original(&key), f)));
+            let after = after.map(|f| settled(entry, original(&key), f));
             if entry.now != after {
                 let before = std::mem::replace(&mut entry.now, after.clone());
                 step.files.push((key, before, after));
@@ -794,7 +886,7 @@ impl Project {
         if other_names(&step) {
             // what was changed in a file goes over what the game makes of it now
             for (key, base) in self.refit() {
-                let Some(e) = self.files.get_mut(&key).filter(|e| e.now != e.original) else { continue };
+                let Some(e) = self.files.get_mut(&key).filter(|e| e.now != e.original && e.status() != Status::Packed) else { continue };
                 let after = rebased(&base, &e.now, &e.original);
                 let before = std::mem::replace(&mut e.now, after.clone());
                 match step.files.iter_mut().find(|f| f.0 == key) {
@@ -874,8 +966,8 @@ impl Project {
         for (calendar, _) in edits.iter().filter_map(|e| e.path.split_once(".rounds")) {
             dates::settle(before, &mut file, calendar);
         }
-        // back to the original's values is the original, whatever the order of the members
-        if let Some(o) = entry.original.as_ref().filter(|o| **o != file && differences(o, &file).is_empty()) {
+        // back to the values it is changed from is that one, whatever the order of the members
+        if let Some(o) = entry.base().filter(|o| **o != file && differences(o, &file).is_empty()) {
             file = o.clone();
         }
         let (below, said) = match edits.iter().any(|e| up_down::concerns(&e.path)) {
@@ -884,15 +976,15 @@ impl Project {
         };
         // whose code plays it (`engine`) follows from the file before the change too
         let whole = |(k, f): (String, Json)| {
-            let f = self.files.get(&k).map(|e| played_by(e, read_again(e.original.as_ref(), f.clone()))).unwrap_or(f);
+            let f = self.files.get(&k).map(|e| settled(e, e.original.as_ref(), f.clone())).unwrap_or(f);
             (k, Some(f))
         };
         Some(([(key.to_string(), file)].into_iter().chain(below).map(whole).collect(), said))
     }
 
-    /// The original's value back at a place of a file; what was changed in the league below is told.
+    /// The value of the original, or of the pack, back at a place of a file; what was changed in the league below is told.
     pub fn reset(&mut self, key: &str, path: &str) -> Option<String> {
-        let original = self.files.get(key).and_then(|e| e.original.as_ref())?;
+        let original = self.files.get(key).and_then(Entry::base)?;
         let (up, last) = path.rsplit_once('.').unwrap_or(("", path));
         let up = if up.is_empty() { original } else { original.at(up) };
         let has = up.has(last) || last.parse::<usize>().is_ok_and(|i| i < up.arr().len());
@@ -900,10 +992,10 @@ impl Project {
         self.edit(key, &[Edit { path: path.to_string(), value }])
     }
 
-    /// The original back in the place of a file, with the other half of it in the league below, which is told.
+    /// The original, or what the pack has, back in the place of a file, with the other half of it in the league below, which is told.
     pub fn restore(&mut self, key: &str) -> Option<String> {
         let entry = self.files.get(key)?;
-        let original = entry.original.clone()?;
+        let original = entry.base()?.clone();
         let (below, said) = entry.now.as_ref().map_or((None, None), |now| up_down::other_half(self, key, now, &mut original.clone(), self.lang));
         self.change([(key.to_string(), original)].into_iter().chain(below).map(|(k, f)| (k, Some(f))).collect(), None, "");
         said
@@ -911,7 +1003,7 @@ impl Project {
 
     /// Whether a file can be taken out: one the original does not have and that does not come in a pack.
     pub fn can_delete(&self, key: &str) -> bool {
-        self.files.get(key).is_some_and(|e| e.original.is_none() && !self.packs.iter().any(|p| p.keys.iter().any(|k| k == key)))
+        self.files.get(key).is_some_and(|e| e.original.is_none()) && !self.in_a_pack(key)
     }
 
     pub fn can_undo(&self) -> bool {
@@ -946,6 +1038,12 @@ impl Project {
     /// Takes the last step back; the key of the file it changed.
     pub fn undo(&mut self) -> Option<String> {
         self.walk(true)
+    }
+
+    /// What was done up to here is not to be taken back.
+    pub fn forget_steps(&mut self) {
+        self.undo.clear();
+        self.redo.clear();
     }
 
     pub fn redo(&mut self) -> Option<String> {
@@ -1130,7 +1228,7 @@ impl Project {
         if on_disk(&central) != self.on_disk {
             let mut now = Project::open(self.folder.as_deref().unwrap_or(&central));
             let both = now.take(self);
-            (now.lang, now.revision) = (self.lang, self.revision + 1);
+            (now.lang, now.revision, now.nations) = (self.lang, self.revision + 1, std::mem::take(&mut self.nations));
             *self = now;
             let text = pick(lang, "the central folder was changed outside this window; it was read again, with your changes over it. See if it is right and save again",
                 "a pasta central foi mudada fora desta janela; ela foi lida de novo, com as suas mudanças por cima. Veja se está certo e grave de novo");
@@ -1153,8 +1251,9 @@ impl Project {
         let made = self.fit.as_ref().map_or(&[][..], |f| f.pack.get("files").arr());
         for (key, e) in self.files.iter_mut().filter(|(_, e)| e.changed()) {
             let packed = self.packs.iter().any(|p| p.keys.contains(key));
+            let as_packed = e.status() == Status::Packed;
             match &e.own() {
-                Some(now) if packed || e.original.as_ref() != Some(now) => {
+                Some(now) if !as_packed && (packed || e.original.as_ref() != Some(now)) => {
                     let path = e.path.clone().unwrap_or_else(|| free_path(central, &file_name(key)));
                     let mut file = written(original(key), now);
                     // the ladder of a file that says nothing of it is the one of this database: the original's is said too
@@ -1176,6 +1275,7 @@ impl Project {
                     }
                     e.path = None;
                     e.others.clear();
+                    e.pack = e.packed.as_ref().map(|p| p.0);
                 }
             }
             e.saved = e.now.clone();
@@ -1268,6 +1368,52 @@ pub mod tests {
 
     fn library(key: &str) -> String {
         LIBRARY.iter().find(|x| x.0 == key).unwrap().1.replace("\r\n", "\n")
+    }
+
+    /// A file of a pack is not the player's until he changes it, and it goes back to what the pack has, in the same session or after it
+    /// was saved and read again; then no file by itself is left over it.
+    #[test]
+    fn back_to_the_pack() {
+        for database in [false, true] {
+            let f = Folder::new("back");
+            if database {
+                super::super::wizard::tests::with_database(&f);
+            }
+            let pack = r#"{"format": "cm0102-central", "version": 2, "kind": "pack", "id": "p", "label": "The pack", "files": [
+                {"format": "cm0102-central", "version": 2, "kind": "competition", "id": "eng_prm", "rules": {"bench": 9}},
+                {"format": "cm0102-central", "version": 2, "kind": "nation", "id": "aut", "like": "por", "playable": true, "identity": {"db": "Austria"}, "season": {"end": "24/05"}}],
+                "presets": [{"name": "six", "targets": ["ita_ser_a"], "patch": {"rules": {"bench": 6}}}]}"#;
+            write_file(&f.0.join("central/pack.json"), pack).unwrap();
+            let mut p = Project::open(&f.0);
+            let status = |p: &Project, k: &str| p.entry(k).unwrap().status();
+            let bench = |p: &Project| p.file("eng_prm").unwrap().at("rules.bench").int();
+            for k in ["eng_prm", "nation:aut", "ita_ser_a"] {
+                assert_eq!(status(&p, k), Status::Packed, "{k}");
+            }
+            assert_eq!((p.pack_of("eng_prm").as_deref(), status(&p, "eng_first")), (Some("The pack"), Status::Original));
+            // a value back, and then the file
+            p.edit("eng_prm", &[set("rules.bench", 7i64)]);
+            assert_eq!(status(&p, "eng_prm"), Status::Edited);
+            p.reset("eng_prm", "rules.bench");
+            assert!(p.is_saved() && status(&p, "eng_prm") == Status::Packed && bench(&p) == Some(9));
+            for k in ["eng_prm", "nation:aut", "ita_ser_a"] {
+                p.edit(k, &[set("label", "Mine")]);
+            }
+            p.edit("eng_prm", &[set("rules.bench", 7i64)]);
+            p.save(Lang::En).unwrap();
+            assert!(f.read("eng_prm.json").contains("7") && f.read("nation_aut.json").contains("Mine"));
+            let mut p = Project::open(&f.0);
+            assert_eq!((status(&p, "eng_prm"), status(&p, "nation:aut"), bench(&p)), (Status::Edited, Status::Edited, Some(7)));
+            for k in ["eng_prm", "nation:aut", "ita_ser_a"] {
+                p.restore(k);
+                assert_eq!(status(&p, k), Status::Packed, "{k}");
+            }
+            assert!(bench(&p) == Some(9) && p.out_of_force(0).len() == 2);
+            p.save(Lang::En).unwrap();
+            assert!(["eng_prm", "nation_aut", "ita_ser_a"].iter().all(|k| !f.0.join(format!("central/{k}.json")).exists()) && p.out_of_force(0).is_empty());
+            let p = Project::open(&f.0);
+            assert!(bench(&p) == Some(9) && ["eng_prm", "nation:aut", "ita_ser_a"].iter().all(|k| status(&p, k) == Status::Packed));
+        }
     }
 
     /// A new nation says the rules it is `like` another in, and what its file says over them.
@@ -1522,12 +1668,13 @@ pub mod tests {
         // a pack with options alone: with those of the nation they are for, which is not a file the player changed
         let e = p.entry("nation:spa").unwrap();
         assert_eq!((e.pack, e.changed(), e.now.as_ref().unwrap().get("presets").arr().last().unwrap().get("name").str()), (Some(0), false, Some("nine")));
-        assert_eq!((p.entry("eng_prm").unwrap().pack, p.entry("eng_prm").unwrap().status(), p.entry("eng_new").unwrap().status()), (Some(1), Status::Edited, Status::New));
-        assert!(!p.can_delete("eng_new") && p.out_of_force(1).is_empty());
-        p.restore("eng_prm");
+        assert_eq!((p.entry("eng_prm").unwrap().pack, p.entry("eng_prm").unwrap().status(), p.entry("eng_new").unwrap().status()), (Some(1), Status::Packed, Status::Packed));
+        assert!(!p.can_delete("eng_new") && p.out_of_force(1).is_empty() && p.restore("eng_prm").is_none() && p.is_saved());
+        // the original's rules in its place are a change like any other
+        p.change(vec![("eng_prm".to_string(), original("eng_prm").cloned())], None, "");
         assert_eq!((p.save(Lang::En).unwrap(), p.out_of_force(1)), (vec!["eng_prm.json".to_string()], vec!["eng_prm"]));
         let p = Project::open(&f.0);
-        assert_eq!((p.entry("eng_prm").unwrap().status(), p.out_of_force(1)), (Status::Original, vec!["eng_prm"]));
+        assert_eq!((p.entry("eng_prm").unwrap().status(), p.out_of_force(1)), (Status::Edited, vec!["eng_prm"]));
     }
 
     /// A file as the folder has it, with only what it changes.

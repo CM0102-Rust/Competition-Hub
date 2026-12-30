@@ -310,7 +310,7 @@ fn general(form: &mut Form, ui: &mut Ui) -> Option<Act> {
                 row.map(|c| format!("{} · ID {} · {} {}", c.name, c.id, form.t("reputation", "reputação"), c.reputation))
             };
             let own = Project::without_row(form.file);
-            let color = if text.is_some() || own { colors(ui).grey } else { colors(ui).yellow };
+            let color = colors(ui).grey;
             let text = text.unwrap_or_else(|| match form.file.has("new_competition") {
                 true => form.t("a new one, that it does not have", "uma nova, que ela não tem"),
                 false if own => form.t("none, the game makes it by itself", "nenhuma, o próprio jogo a monta"),
@@ -504,13 +504,16 @@ fn file(form: &mut Form, ui: &mut Ui) -> Option<Act> {
             (Status::Original, _) if form.p.in_folder(form.key) => format!("central\\{name}: {}", if fitted { form.t("as the game plays it in this database", "como o jogo a joga nesta base") } else { form.t("the same as the original", "igual ao original") }),
             (Status::Original, _) if fitted => form.t("Made by the game for this database: there is no file in the folder.", "Feito pelo jogo para esta base: não há arquivo na pasta.").to_string(),
             (Status::Original, _) => form.t("The original of the game, inside the program: there is no file in the folder.", "O original do jogo, dentro do programa: não há arquivo na pasta.").to_string(),
+            (Status::Packed, _) if form.p.in_folder(form.key) => format!("central\\{name}: {}", form.t("the same as in the pack", "igual ao do pacote")),
             (_, Some(pack)) if !entry.changed() => format!("{} \"{}\"", form.t("It comes from the pack", "Vem do pacote"), pack.json.get("label").str().unwrap_or("?")),
+            (Status::Edited, _) if form.p.in_a_pack(form.key) => format!("central\\{name}: {}", form.t("changed from the pack's", "mudado em relação ao do pacote")),
             (Status::Edited, _) => format!("central\\{name}: {}", form.t("changed from the original", "mudado em relação ao original")),
+            (Status::Packed, _) => form.t("As in the pack.", "Como no pacote.").to_string(),
             (Status::New, _) => format!("central\\{name}: {}", form.t("the original does not have it", "o original não o tem")),
         };
         ui.label(where_);
         if entry.changed() {
-            ui.label(RichText::new(form.t("Not saved yet.", "Ainda não gravado.")).color(colors(ui).yellow));
+            ui.label(RichText::new(form.t("Not saved yet.", "Ainda não gravado.")).color(colors(ui).edited));
         }
         ui.add_space(6.0);
         ui.horizontal(|ui| {
@@ -525,15 +528,15 @@ fn file(form: &mut Form, ui: &mut Ui) -> Option<Act> {
             }
         });
     });
-    if let Some(original) = entry.original.as_ref().filter(|_| status == Status::Edited) {
+    if let Some(original) = entry.base().filter(|_| status == Status::Edited) {
         let changed = differences(original, form.file);
         theme::card(ui, |ui| {
             ui.label(theme::title(form.t("What was changed", "O que foi mudado"), 17.0));
-            ui.label(small(ui, if fitted { form.t("From what this database asks for to this file. A click goes to the field.", "Do que esta base pede para este arquivo. Um clique vai ao campo.") } else { form.t("From the original to this file. A click goes to the field.", "Do original para este arquivo. Um clique vai ao campo.") }));
+            ui.label(small(ui, if form.p.in_a_pack(form.key) { form.t("From the pack's to this file. A click goes to the field.", "Do que está no pacote para este arquivo. Um clique vai ao campo.") } else if fitted { form.t("From what this database asks for to this file. A click goes to the field.", "Do que esta base pede para este arquivo. Um clique vai ao campo.") } else { form.t("From the original to this file. A click goes to the field.", "Do original para este arquivo. Um clique vai ao campo.") }));
             ui.add_space(6.0);
             for path in changed.iter().take(200) {
                 ui.horizontal(|ui| {
-                    if theme::mini(ui, "⟲", form.back(), 22.0, Some(colors(ui).yellow)).clicked() {
+                    if theme::mini(ui, "⟲", form.back(), 22.0, Some(colors(ui).edited)).clicked() {
                         form.resets.push(path.clone());
                     }
                     let r = change_line(ui, &in_words(&form.say(), path, original, form.file));

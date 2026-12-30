@@ -462,8 +462,8 @@
    "type": "league",
    "clubs": 22,
    "model": "round_robin_playoffs",
-   "pt": "A terceira divisão dos clubes da região de Buenos Aires: 22 em turno e returno, 42 rodadas. O primeiro é o campeão e sobe direto. O 2º ao 9º jogam o Reducido em ida e volta, com a volta em casa do mais bem colocado e pênaltis na igualdade; nas semifinais os quatro são ordenados de novo pela tabela. O vencedor também sobe. Caem os dois últimos.",
-   "en": "The third level for the clubs of the Buenos Aires area: 22 of them, home and away, 42 rounds. The first is the champion and goes up. The 2nd to the 9th play the Reducido in two legs, the second at the better placed, with penalties when level; for the semi-finals the four are put in order again by the table. The winner goes up too. The last two go down."
+   "pt": "A terceira divisão dos clubes da região de Buenos Aires: 22 em turno e returno, 42 rodadas. O primeiro é o campeão e sobe direto, depois de um jogo extra se o 1º e o 2º empatam em pontos; quem perde esse jogo vai ao Reducido como 2º. O 2º ao 9º jogam o Reducido em ida e volta, com a volta em casa do mais bem colocado e pênaltis na igualdade; nas semifinais os quatro são ordenados de novo pela tabela. O vencedor também sobe. Caem os dois últimos, depois de um jogo extra se o 20º e o 21º empatam em pontos.",
+   "en": "The third level for the clubs of the Buenos Aires area: 22 of them, home and away, 42 rounds. The first is the champion and goes up, after a deciding match if the 1st and the 2nd are level on points; the loser of that match goes to the Reducido as the 2nd. The 2nd to the 9th play the Reducido in two legs, the second at the better placed, with penalties when level; for the semi-finals the four are put in order again by the table. The winner goes up too. The last two go down, after a deciding match if the 20th and the 21st are level on points."
   },
   {
    "id": "arg_prm",
@@ -475,8 +475,8 @@
    "type": "league",
    "clubs": 30,
    "model": "two_champions",
-   "pt": "Trinta clubes em duas zonas de 15. No ano há dois torneios, o Apertura e o Clausura, de 16 rodadas cada: 14 jogos dentro da zona e dois contra clubes da outra. Os oito primeiros de cada zona vão a um mata-mata de jogo único, em casa do mais bem colocado, com prorrogação e pênaltis; a final é em campo neutro. Cada torneio tem o seu campeão. A tabela anual soma as 32 rodadas e dá as vagas nas copas do continente. Cai o último dela, depois de um jogo extra se o 29º e o 30º empatam em pontos, e, dos outros, o pior na média de pontos por jogo de três temporadas.",
-   "en": "Thirty clubs in two zones of 15. The year has two tournaments, the Apertura and the Clausura, of 16 rounds each: 14 matches inside the zone and two against clubs of the other. The first eight of each zone go to a knockout of one match, at the better placed, with extra time and penalties; the final is on a neutral ground. Each tournament has its champion. The table of the year adds up the 32 rounds and gives the places in the cups of the continent. Its last one goes down, after a deciding match if the 29th and the 30th are level on points, and, of the others, the worst by the average of points per match over three seasons."
+   "pt": "Trinta clubes em duas zonas de 15. No ano há dois torneios, o Apertura e o Clausura, de 16 rodadas cada: 14 jogos dentro da zona e dois contra clubes da outra. Os oito primeiros de cada zona vão a um mata-mata de jogo único, em casa do mais bem colocado, com prorrogação e pênaltis; a final é em campo neutro. Cada torneio tem o seu campeão. A tabela anual soma as 32 rodadas e dá as vagas nas copas do continente. Cai o último dela, depois de um jogo extra se o 29º e o 30º empatam em pontos, e, dos outros, o pior na média de pontos por jogo de três temporadas. De 2027 em diante as zonas acabam: é uma tabela só, com 15 rodadas em cada torneio; os 16 primeiros vão ao mata-mata, o 1º contra o 16º, e as semifinais também são em campo neutro.",
+   "en": "Thirty clubs in two zones of 15. The year has two tournaments, the Apertura and the Clausura, of 16 rounds each: 14 matches inside the zone and two against clubs of the other. The first eight of each zone go to a knockout of one match, at the better placed, with extra time and penalties; the final is on a neutral ground. Each tournament has its champion. The table of the year adds up the 32 rounds and gives the places in the cups of the continent. Its last one goes down, after a deciding match if the 29th and the 30th are level on points, and, of the others, the worst by the average of points per match over three seasons. From 2027 on the zones are gone: there is a single table, with 15 rounds in each tournament; the first 16 go to the knockout, 1st against 16th, and the semi-finals are on neutral ground too."
   },
   {
    "id": "arg_recopa_campeones",
@@ -501,8 +501,8 @@
    "type": "league",
    "clubs": 18,
    "model": "groups_and_finals",
-   "pt": "Trinta e seis clubes em duas zonas de 18, em turno e returno. Os dois primeiros de zona fazem uma final única em campo neutro: quem vence é o campeão e sobe. O outro lugar é do Reducido. O 2º ao 8º de cada zona jogam uma partida em casa do mais bem colocado, a quem o empate basta; o perdedor da final entra na fase seguinte. Daí em diante é ida e volta, e na igualdade passa sempre o mais bem colocado, sem pênaltis. Caem os dois últimos de cada zona, com um jogo extra se o 16º e o 17º empatam em pontos, para a Primera B ou para o Federal A, conforme a região.",
-   "en": "Thirty-six clubs in two zones of 18, home and away. The two zone winners play one final on a neutral ground: the winner is the champion and goes up. The other place is for the Reducido. The 2nd to the 8th of each zone play one match at the better placed, who goes through with a draw; the loser of the final comes in in the next round. From there on it is two legs, and when level the better placed always goes through, with no penalties. The last two of each zone go down, with a deciding match if the 16th and the 17th are level on points, to the Primera B or to the Federal A by their region."
+   "pt": "Trinta e seis clubes em duas zonas de 18, em turno e returno. Os dois primeiros de zona fazem uma final única em campo neutro: quem vence é o campeão e sobe. O outro lugar é do Reducido. O 2º ao 8º de cada zona jogam uma partida em casa do mais bem colocado, a quem o empate basta; o perdedor da final entra na fase seguinte. Daí em diante é ida e volta, e na igualdade passa o mais bem colocado, menos na final, que vai aos pênaltis. Caem os dois últimos de cada zona, com um jogo extra se o 16º e o 17º empatam em pontos, para a Primera B ou para o Federal A, conforme a região.",
+   "en": "Thirty-six clubs in two zones of 18, home and away. The two zone winners play one final on a neutral ground: the winner is the champion and goes up. The other place is for the Reducido. The 2nd to the 8th of each zone play one match at the better placed, who goes through with a draw; the loser of the final comes in in the next round. From there on it is two legs, and when level the better placed goes through, but for the final, which goes to penalties. The last two of each zone go down, with a deciding match if the 16th and the 17th are level on points, to the Primera B or to the Federal A by their region."
   },
   {
    "id": "arg_super_cup",
@@ -2243,8 +2243,8 @@
    "type": "league",
    "clubs": 5,
    "model": "groups_then_groups",
-   "pt": "Em 2026, dez clubes em dois grupos de cinco jogam uma vez dentro do grupo. Os três primeiros de cada um seguem, e na segunda fase cada clube enfrenta os três que vieram do outro grupo. As semifinais são entre o 1º e o 2º do mesmo grupo, em ida e volta, como a final. Há também um jogo pelo 3º lugar e outro pelo 5º. Os dois últimos de cada grupo fazem um quadrangular, e os dois piores dele caem para a Série B. A igualdade no mata-mata vai aos pênaltis. De 2027 em diante os dez clubes se enfrentam uma vez, em nove rodadas, e os quatro primeiros vão às semifinais, em jogo único na casa do 1º e do 2º. A final e a disputa do 3º lugar são em ida e volta, com o segundo jogo na casa de quem tem a melhor campanha, e os dois últimos caem.",
-   "en": "In 2026, ten clubs in two groups of five meet once inside the group. The first three of each go on, and in the second stage each club plays the three that came from the other group. The semi-finals are between the 1st and the 2nd of the same group, over two legs, as the final. There is also a match for third place and another for fifth. The last two of each group make a group of four, and its two worst go down to Série B. A level tie goes to penalties. From 2027 on the ten clubs meet once, in nine rounds, and the first four go to the semi-finals, single matches at the ground of the 1st and the 2nd. The final and the match for third place have two legs, the second at the ground of the one with the better campaign, and the last two go down."
+   "pt": "Em 2026, dez clubes em dois grupos de cinco jogam uma vez dentro do grupo. Os três primeiros de cada um seguem, e na segunda fase cada clube enfrenta os três que vieram do outro grupo. As semifinais são entre o 1º e o 2º do mesmo grupo, em ida e volta, como a final. Há também um jogo pelo 3º lugar e outro pelo 5º. Os dois últimos de cada grupo fazem um quadrangular, e os dois piores dele caem para a Série B. A igualdade no mata-mata vai aos pênaltis. De 2027 em diante os dez clubes se enfrentam uma vez, em nove rodadas, e os quatro primeiros vão às semifinais, em jogo único na casa do 1º e do 2º. A final é em ida e volta, com o segundo jogo na casa de quem tem a melhor campanha; a disputa do 3º lugar é um jogo só, e os dois últimos caem.",
+   "en": "In 2026, ten clubs in two groups of five meet once inside the group. The first three of each go on, and in the second stage each club plays the three that came from the other group. The semi-finals are between the 1st and the 2nd of the same group, over two legs, as the final. There is also a match for third place and another for fifth. The last two of each group make a group of four, and its two worst go down to Série B. A level tie goes to penalties. From 2027 on the ten clubs meet once, in nine rounds, and the first four go to the semi-finals, single matches at the ground of the 1st and the 2nd. The final has two legs, the second at the ground of the one with the better campaign; the match for third place is a single one, and the last two go down."
   },
   {
    "id": "bra_ce_taca_fares_lopes",
@@ -2269,8 +2269,8 @@
    "type": "super_cup",
    "clubs": 2,
    "model": "super_cup",
-   "pt": "Um jogo só abre o calendário nacional: o campeão da Série A contra o da Copa do Brasil do ano anterior. Se o mesmo clube ganhou os dois, entra o vice da Série A. O campo é neutro: em 2026 foi o Mané Garrincha, em Brasília, que aqui recebe também o jogo de 2027, ainda sem estádio confirmado pela CBF. O empate vai direto aos pênaltis. A Supercopa existiu em 1990 e 1991 e voltou em 2020; hoje se chama Supercopa Rei.",
-   "en": "One match opens the national calendar: the champion of Série A against the winner of the Copa do Brasil of the year before. If one club won both, the runner-up of Série A comes in. The ground is neutral: in 2026 it was the Mané Garrincha, in Brasília, which here also stages the 2027 match, whose ground the CBF has not confirmed yet. A draw goes straight to penalties. The Supercopa was played in 1990 and 1991 and came back in 2020; today it is called Supercopa Rei."
+   "pt": "Um jogo só abre o calendário nacional: o campeão da Série A contra o da Copa do Brasil do ano anterior. Se o mesmo clube ganhou os dois, entra o vice da Série A. O campo é neutro: em 2026 foi o Mané Garrincha, em Brasília, que recebe também o jogo de 2027. O empate vai direto aos pênaltis. A Supercopa existiu em 1990 e 1991 e voltou em 2020; hoje se chama Supercopa Rei.",
+   "en": "One match opens the national calendar: the champion of Série A against the winner of the Copa do Brasil of the year before. If one club won both, the runner-up of Série A comes in. The ground is neutral: in 2026 it was the Mané Garrincha, in Brasília, which also stages the 2027 match. A draw goes straight to penalties. The Supercopa was played in 1990 and 1991 and came back in 2020; today it is called Supercopa Rei."
   },
   {
    "id": "bra_copa_centro_oeste",
@@ -4245,8 +4245,8 @@
    "type": "league",
    "clubs": 12,
    "model": "groups_then_groups",
-   "pt": "Trinta clubes em três ligas insulares. Caem 2.",
-   "en": "Thirty clubs in three island leagues. 2 go down."
+   "pt": "Trinta clubes em três ligas insulares. Caem 3, um de cada grupo.",
+   "en": "Thirty clubs in three island leagues. 3 go down, one from each group."
   },
   {
    "id": "com_super",
@@ -4323,8 +4323,8 @@
    "type": "cup",
    "clubs": 27,
    "model": "continental_knockout",
-   "pt": "A copa principal da América do Norte, Central e do Caribe é um mata-mata de 27 clubes, de fevereiro ao fim de maio. Vinte e dois jogam a primeira rodada; cinco esperam nas oitavas: os campeões da Copa Centro-Americana, da Copa do Caribe, da Leagues Cup, da MLS e do México. As vagas vêm das ligas do México, dos Estados Unidos e do Canadá e dessas três copas. Tudo é em ida e volta até as semifinais: no empate valem os gols fora, depois a prorrogação e os pênaltis. A final é um jogo só, na casa do finalista de melhor campanha.",
-   "en": "The main cup of North and Central America and the Caribbean is a knockout of 27 clubs, from February to the end of May. Twenty-two play round one; five wait in the round of 16: the winners of the Central American Cup, of the Caribbean Cup, of the Leagues Cup, of the MLS and of Mexico. The places come from the leagues of Mexico, the United States and Canada and from those three cups. Every tie is two legs up to the semi-finals: level, the away goals count, then extra time and penalties. The final is one match, at home of the finalist with the better record."
+   "pt": "A copa principal da América do Norte, Central e do Caribe é um mata-mata de 27 clubes, de fevereiro ao fim de maio; em 2027 a final é em 5 de junho. Vinte e dois jogam a primeira rodada; cinco esperam nas oitavas: os campeões da Copa Centro-Americana, da Copa do Caribe, da Leagues Cup, da MLS e do México. As vagas vêm das ligas do México, dos Estados Unidos e do Canadá e dessas três copas. Tudo é em ida e volta até as semifinais: no empate valem os gols fora, depois a prorrogação e os pênaltis. A final é um jogo só, na casa do finalista de melhor campanha.",
+   "en": "The main cup of North and Central America and the Caribbean is a knockout of 27 clubs, from February to the end of May; in 2027 the final is on 5 June. Twenty-two play round one; five wait in the round of 16: the winners of the Central American Cup, of the Caribbean Cup, of the Leagues Cup, of the MLS and of Mexico. The places come from the leagues of Mexico, the United States and Canada and from those three cups. Every tie is two legs up to the semi-finals: level, the away goals count, then extra time and penalties. The final is one match, at home of the finalist with the better record."
   },
   {
    "id": "concacaf_leagues_cup",
@@ -8964,8 +8964,8 @@
    "type": "league",
    "clubs": 18,
    "model": "two_champions",
-   "pt": "Dois torneios curtos, Apertura e Clausura. Em cada um, 18 clubes jogam uma vez entre si; os oito primeiros vão a um mata-mata (liguilla) em ida e volta. Promoção e rebaixamento estão suspensos a partir de 2026/27.",
-   "en": "Two short tournaments, Apertura and Clausura. In each, 18 clubs play once against each other; the top eight go to a knockout liguilla of two-legged ties. Promotion and relegation are suspended from 2026/27 (no club goes up or down)."
+   "pt": "Dois torneios curtos, Apertura e Clausura. Em cada um, 18 clubes jogam uma vez entre si; os oito primeiros vão a um mata-mata (liguilla) em ida e volta. No empate passa o mais bem colocado; só a final tem prorrogação e pênaltis. Promoção e rebaixamento estão suspensos a partir de 2026/27.",
+   "en": "Two short tournaments, Apertura and Clausura. In each, 18 clubs play once against each other; the top eight go to a knockout liguilla of two-legged ties. When level, the better placed goes through; only the final has extra time and penalties. Promotion and relegation are suspended from 2026/27 (no club goes up or down)."
   },
   {
    "id": "mex_second",
@@ -10509,10 +10509,10 @@
    "nation": "rou",
    "confederation": null,
    "type": "cup",
-   "clubs": 132,
+   "clubs": 125,
    "model": "cup_groups_in_the_middle",
-   "pt": "Aberta a clubes da Liga I à Liga IV (132 na fase nacional, 160 com a fase de qualificação). Três rodadas, uma fase de play-off com 32, depois fase de grupos (16 clubes, quatro grupos, um jogo contra cada rival), quartas, semifinais em dois jogos e final em jogo único em maio de 2027.",
-   "en": "Open to clubs from Liga I to Liga IV (132 in the national stage, 160 counting the qualifying competition). Rounds one to three, a play-off round of 32, then a group stage (16 clubs, four groups, one match against each rival), quarter-finals, two-legged semi-finals and a single-match final in May 2027."
+   "pt": "Sete fases de copa e uma de grupos, com clubes da Liga I à Liga III. O 1º turno tem 72 clubes, o 2º tem 50, o 3º tem 48 e o play-off tem 32, com os oito da Liga I de pior campanha; os oito melhores entram direto nos grupos. São quatro grupos de seis, e cada clube faz só três jogos, um contra um clube de cada pote. Os dois primeiros vão às quartas, em casa do vencedor do grupo. Quartas, semifinais e final são em jogo único, com prorrogação e pênaltis.",
+   "en": "Seven cup rounds and a group stage, with clubs from Liga I to Liga III. The first round has 72 clubs, the second 50, the third 48 and the play-off 32, with the eight of Liga I with the worst record; the best eight go straight into the groups. There are four groups of six, and each club plays only three matches, one against a club of each pot. The first two reach the quarter-finals, at the ground of the group winner. The quarter-finals, the semi-finals and the final are single matches, with extra time and penalties."
   },
   {
    "id": "rou_first",
@@ -11018,8 +11018,8 @@
    "type": "league",
    "clubs": 11,
    "model": "groups_then_groups",
-   "pt": "33 clubes em 3 grupos se enfrentam em turno e returno. O título sai numa fase final de 3 clubes. A guerra atrapalha a liga: Al-Hilal e Al-Merrikh jogam com os times principais em Ruanda e inscrevem reservas. Caem 2.",
-   "en": "33 clubs in 3 groups meet home and away. A final table of 3 clubs decides the title. The war disrupts the league: Al-Hilal and Al-Merrikh play their first teams in Rwanda and enter reserves. 2 go down."
+   "pt": "33 clubes em 3 grupos se enfrentam em turno e returno. O título sai numa fase final de 3 clubes. A guerra atrapalha a liga: Al-Hilal e Al-Merrikh jogam com os times principais em Ruanda e inscrevem reservas. Caem 3, um de cada grupo.",
+   "en": "33 clubs in 3 groups meet home and away. A final table of 3 clubs decides the title. The war disrupts the league: Al-Hilal and Al-Merrikh play their first teams in Rwanda and enter reserves. 3 go down, one from each group."
   },
   {
    "id": "afc_asian_cup",

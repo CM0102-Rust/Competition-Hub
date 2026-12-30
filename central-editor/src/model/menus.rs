@@ -134,7 +134,7 @@ fn between_name(menu: &str, lang: Lang) -> &'static str {
 /// The menus there are, each with its name: the whole one, the ones between nations, the nations'.
 pub fn menus(p: &Project, lang: Lang) -> Vec<(String, String)> {
     let main = (MAIN.to_string(), pick(lang, "The whole Competitions menu", "O menu Competições inteiro").to_string());
-    let name = |l: Listed| if BETWEEN.contains(&l.id.as_str()) { (between_name(&l.id, lang).to_string(), l.id) } else { (l.name, format!("nation:{}", l.id)) };
+    let name = |l: Listed| if BETWEEN.contains(&l.id.as_str()) { (between_name(&l.id, lang).to_string(), l.id) } else { (l.whole, format!("nation:{}", l.id)) };
     std::iter::once(main).chain(listed(p, MAIN, lang).into_iter().map(|l| { let (name, menu) = name(l); (menu, name) })).collect()
 }
 

@@ -28,7 +28,7 @@
  "engine": "data",
  "identity": {
   "db": "Brazilian Rio Grande do Norte State Championship",
-  "db_aliases": ["Campeonato Potiguar", "Campeonato Potiguar Primeira Divisão"],
+  "db_aliases": ["Campeonato Potiguar", "Campeonato Potiguar Primeira Divisão", "Brazilian Campeonato Potiguar"],
   "nation": "bra",
   "roles": ["nation.state_league"]
  },

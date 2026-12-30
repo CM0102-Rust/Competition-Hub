@@ -250,7 +250,14 @@
   },
   {
    "from": 2027,
-   "table": {"clubs": 14},
+   "table": {
+    "clubs": 14,
+    "lines": [
+     {"places": 1, "name": {"pt": "Campeão", "en": "Champions"}, "mark": "C", "color": "gold"},
+     {"places": "playoff_down", "name": {"pt": "Play-off da permanência", "en": "Relegation play-off"}, "mark": {"pt": "PP", "en": "RP"}, "color": "orange", "from": "bottom"},
+     {"places": "relegated", "name": {"pt": "Rebaixados", "en": "Relegated"}, "mark": "R", "color": "red", "from": "bottom"}
+    ]
+   },
    "rules": {"bits": 3, "promotion": {"direct": 0, "playoff_up": 0, "playoff_down": 2, "relegated": 1}},
    "dates": {"start": "27/02", "end": "05/12"},
    "calendar": {

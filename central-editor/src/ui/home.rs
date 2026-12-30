@@ -13,7 +13,14 @@ pub enum Asked {
     Folder,
     Page(Page),
     File(String),
+    /// The list of the left with only what is of the player.
+    Mine,
+    /// Something of an older catalogue, by its place among them.
+    Renew(usize),
 }
+
+/// The most names the page has of what the player changed.
+const FEW: usize = 12;
 
 /// A number with what it counts under it.
 fn count(ui: &mut Ui, n: usize, what: &str, lang: Lang) {
@@ -73,67 +80,19 @@ pub fn page(app: &App, ui: &mut Ui) -> Option<Asked> {
             }
         }
     });
-    theme::card(ui, |ui| {
-        ui.label(theme::title(t("Files of the hub", "Arquivos da central"), 17.0));
-        ui.add_space(6.0);
-        let of = |s: Status| p.files().filter(|(k, _)| p.entry(k).is_some_and(|e| e.status() == s)).count();
-        let fitted = p.files().filter(|(k, _)| p.entry(k).is_some_and(|e| e.status() == Status::Original) && p.is_fitted(k)).count();
-        ui.horizontal_top(|ui| {
-            if fitted > 0 {
-                count(ui, fitted, t("adjusted", if fitted == 1 { "ajustado" } else { "ajustados" }), lang);
-            }
-            for (n, en, one, many) in [
-                (of(Status::Original) - fitted, "original", "original", "originais"),
-                (of(Status::Edited), "edited", "editado", "editados"),
-                (of(Status::New), "new", "novo", "novos"),
-                (p.files().filter(|(k, _)| p.is_off(k)).count(), "turned off", "desligada", "desligadas"),
-            ] {
-                count(ui, n, t(en, if n == 1 { one } else { many }), lang);
-            }
-        });
-        for (name, why) in &p.unread {
-            ui.label(RichText::new(format!("⚠ {} {name}: {}", t("The game does not use", "O jogo não usa"), why[lang as usize])).size(13.0).color(colors(ui).yellow));
-        }
-        for (i, pack) in p.packs.iter().enumerate().filter(|x| !x.1.is_list()) {
-            ui.horizontal(|ui| {
-                ui.label(RichText::new("📦").color(colors(ui).grey));
-                let text = |k: &str| pack.json.get(k).str().unwrap_or("");
-                let name = if text("label").is_empty() { text("id") } else { text("label") };
-                ui.label(titled(name, text("era")));
-                let of = |k: &str| pack.json.get(k).arr().len();
-                let has = [(pack.keys.len(), t("file", "arquivo"), t("files", "arquivos")), (of("presets"), t("option", "opção"), t("options", "opções")), (of("inactive"), t("turned off", "desligada"), t("turned off", "desligadas"))];
-                ui.label(small(ui, has.iter().filter(|x| x.0 > 0).map(|x| counted(x.0 as i64, x.1, x.2)).collect::<Vec<_>>().join(", ")));
-                let out: Vec<String> = p.out_of_force(i).into_iter().map(|k| p.name(k)).collect();
-                if !out.is_empty() {
-                    let text = format!("{}: {} ({})", t("not in use", "fora de uso"), out.join(", "), t("another file has the place", "há outro no lugar"));
-                    ui.add(egui::Label::new(RichText::new(text).size(13.0).color(colors(ui).yellow)).truncate());
-                }
+    for (i, (name, older)) in app.older.iter().flat_map(|o| &o.1).enumerate() {
+        theme::card(ui, |ui| ui.horizontal_wrapped(|ui| {
+            ui.label(RichText::new("📚").size(16.0).color(colors(ui).green));
+            let files = counted(older.keys.len() as i64, t("file", "arquivo"), t("files", "arquivos"));
+            ui.label(match older.sure {
+                true => format!("{name} {} ({files}).", t("came from an older catalogue", "veio de um catálogo mais antigo")),
+                false => format!("{name} {} ({files}).", t("may have come from an older catalogue, or have changes of yours, which updating takes away", "pode ter vindo de um catálogo mais antigo, ou ter mudanças suas, que se perdem ao atualizar")),
             });
-        }
-        let mut mine: Vec<(&String, Status, bool)> = p.files().filter_map(|(k, _)| p.entry(k).map(|e| (k, e.status(), e.changed()))).filter(|x| x.1 != Status::Original || x.2).collect();
-        mine.sort_by_key(|x| (!x.2, p.name(x.0)));
-        if !mine.is_empty() {
-            ui.add_space(8.0);
-            ui.label(RichText::new(t("Edited and new", "Editados e novos")).color(colors(ui).text));
-            super::form::flow(ui, mine.len().min(60), 260.0, |ui, i| {
-                let (key, status, changed) = mine[i];
-                ui.horizontal(|ui| {
-                    if app.left_out(key) {
-                        ui.label(RichText::new("⚠").size(13.0).color(colors(ui).red)).on_hover_text(super::left_out_tip(lang));
-                    } else {
-                        ui.label(RichText::new("●").size(9.0).color(side::color_of(ui, status)));
-                    }
-                    let text = if changed { format!("{} *", p.name(key)) } else { p.name(key) };
-                    if ui.add(egui::Button::new(RichText::new(text).size(14.0)).frame(false).truncate()).on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
-                        asked = Some(Asked::File(key.clone()));
-                    }
-                });
-            });
-            if mine.len() > 60 {
-                ui.label(small(ui, format!("+ {}", mine.len() - 60)));
+            if ui.button(t("Bring it up to date", "Atualizar")).clicked() {
+                asked = Some(Asked::Renew(i));
             }
-        }
-    });
+        }));
+    }
     theme::card(ui, |ui| {
         ui.label(theme::title(t("What to do", "O que fazer"), 17.0));
         ui.add_space(6.0);
@@ -145,7 +104,9 @@ pub fn page(app: &App, ui: &mut Ui) -> Option<Asked> {
             ("📤", t("Make a pack", "Montar um pacote"), t("Several files in one, to send to others", "Vários arquivos em um, para mandar aos outros"), Page::Pack),
             ("☰", t("Arrange the menus", "Arrumar os menus"), t("The order and the submenus, your way", "A ordem e os submenus, do seu jeito"), Page::Menus),
         ];
-        super::form::flow(ui, actions.len(), 330.0, |ui, i| {
+        // two side by side in the smallest window
+        let width = if ui.available_width() < 700.0 { 284.0 } else { 330.0 };
+        super::form::flow(ui, actions.len(), width, |ui, i| {
             let (symbol, name, help, page) = &actions[i];
             let r = theme::inner(ui, |ui| {
                 ui.horizontal(|ui| {
@@ -165,6 +126,72 @@ pub fn page(app: &App, ui: &mut Ui) -> Option<Asked> {
                 asked = Some(Asked::Page(page.clone()));
             }
         });
+    });
+    theme::card(ui, |ui| {
+        ui.label(theme::title(t("Files of the hub", "Arquivos da central"), 17.0));
+        ui.add_space(6.0);
+        let of = |s: Status| p.files().filter(|(k, _)| p.entry(k).is_some_and(|e| e.status() == s)).count();
+        let fitted = p.files().filter(|(k, _)| p.entry(k).is_some_and(|e| e.status() == Status::Original) && p.is_fitted(k)).count();
+        let numbers = [
+            (fitted, "adjusted", "ajustado", "ajustados"),
+            (of(Status::Original) - fitted, "original", "original", "originais"),
+            (of(Status::Packed), "from packs", "de pacote", "de pacotes"),
+            (of(Status::Edited), "edited", "editado", "editados"),
+            (of(Status::New), "new", "novo", "novos"),
+            (p.files().filter(|(k, _)| p.is_off(k)).count(), "turned off", "desligada", "desligadas"),
+        ];
+        // (what only some folders have is not counted where there is none)
+        let numbers: Vec<_> = numbers.into_iter().enumerate().filter(|(i, x)| x.0 > 0 || ![0, 2].contains(i)).map(|x| x.1).collect();
+        super::form::flow(ui, numbers.len(), 104.0, |ui, i| {
+            let (n, en, one, many) = numbers[i];
+            count(ui, n, t(en, if n == 1 { one } else { many }), lang);
+        });
+        for (name, why) in &p.unread {
+            ui.label(RichText::new(format!("⚠ {} {name}: {}", t("The game does not use", "O jogo não usa"), why[lang as usize])).size(13.0).color(colors(ui).yellow));
+        }
+        for (i, pack) in p.packs.iter().enumerate().filter(|x| !x.1.is_list()) {
+            ui.horizontal(|ui| {
+                ui.label(RichText::new("📦").color(colors(ui).grey));
+                let text = |k: &str| pack.json.get(k).str().unwrap_or("");
+                let name = if text("label").is_empty() { text("id") } else { text("label") };
+                ui.label(titled(name, text("era")));
+                let of = |k: &str| pack.json.get(k).arr().len();
+                let has = [(pack.keys.len(), t("file", "arquivo"), t("files", "arquivos")), (of("presets"), t("option", "opção"), t("options", "opções")), (of("inactive"), t("turned off", "desligada"), t("turned off", "desligadas"))];
+                ui.label(small(ui, has.iter().filter(|x| x.0 > 0).map(|x| counted(x.0 as i64, x.1, x.2)).collect::<Vec<_>>().join(", ")));
+                let out: Vec<String> = p.out_of_force(i).into_iter().map(|k| p.name(k)).collect();
+                if !out.is_empty() {
+                    let text = format!("{}: {} ({})", t("not in use", "fora de uso"), out.join(", "), t("another file has the place", "há outro no lugar"));
+                    ui.add(egui::Label::new(small(ui, text).size(13.0)).truncate());
+                }
+            });
+        }
+        let mut mine: Vec<(&String, Status, bool)> = p.files().filter_map(|(k, _)| p.entry(k).map(|e| (k, e.status(), e.changed()))).filter(|x| matches!(x.1, Status::Edited | Status::New) || x.2).collect();
+        mine.sort_by_key(|x| (!x.2, p.name(x.0)));
+        if !mine.is_empty() {
+            ui.add_space(8.0);
+            ui.label(RichText::new(t("Edited and new, by you", "Editados e novos, por você")).color(colors(ui).text));
+            super::form::flow(ui, mine.len().min(FEW), 330.0, |ui, i| {
+                let (key, status, changed) = mine[i];
+                ui.horizontal(|ui| {
+                    if app.left_out(key) {
+                        ui.label(RichText::new("⚠").size(13.0).color(colors(ui).red)).on_hover_text(super::left_out_tip(lang));
+                    } else {
+                        ui.label(RichText::new("●").size(9.0).color(side::color_of(ui, status)));
+                    }
+                    let of = p.file(key).and_then(|f| f.at("identity.nation").str()).map_or(String::new(), |n| format!(" · {}", p.name(&format!("nation:{n}"))));
+                    let text = format!("{}{of}{}", p.name(key), if changed { " *" } else { "" });
+                    if ui.add(egui::Button::new(RichText::new(text).size(14.0)).frame(false).truncate()).on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
+                        asked = Some(Asked::File(key.clone()));
+                    }
+                });
+            });
+            if mine.len() > FEW {
+                let text = format!("+ {} {}", mine.len() - FEW, t("in the list at the left", "na lista da esquerda"));
+                if ui.add(egui::Button::new(RichText::new(text).size(13.5).color(colors(ui).green)).frame(false)).on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
+                    asked = Some(Asked::Mine);
+                }
+            }
+        }
     });
     asked
 }

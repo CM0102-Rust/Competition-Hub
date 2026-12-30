@@ -18,7 +18,6 @@
     "pt": "A campanha que dá o mando nas semifinais não conta a primeira rodada do grupo A; aqui conta.",
     "en": "The record that gives home advantage in the semi-finals does not count the first round of group A; here it does."
    },
-   {"pt": "Em 2027 serão três acessos: aqui são dois.", "en": "In 2027 there will be three promotions: here there are two."},
    {
     "pt": "Na base do jogo original esta divisão não tem clubes e não é jogada.",
     "en": "In the original game's database this division has no clubs and is not played."
@@ -33,7 +32,7 @@
  "engine": "data",
  "identity": {
   "db": "Brazilian Maranhão Série B",
-  "db_aliases": ["Campeonato Maranhense Série B", "Campeonato Maranhense Segunda Divisão"],
+  "db_aliases": ["Campeonato Maranhense Série B", "Campeonato Maranhense Segunda Divisão", "Brazilian Campeonato Maranhense Série B"],
   "nation": "bra",
   "roles": ["nation.state_league"]
  },

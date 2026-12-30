@@ -17,7 +17,7 @@ Isto não é só um editor. São **dois programas que trabalham juntos**:
 
 **Os arquivos só funcionam neste jogo.** No `cm0102.exe` original, com ou sem patch, as competições estão dentro do código e nada lê os arquivos: o que você editar não aparece lá. Dá para jogar sem nunca abrir o editor, mas não dá para usar o editor sem este jogo.
 
-Cada versão traz os dois juntos e pode corrigir um ou outro. Atualize sempre os dois.
+Cada versão traz os dois juntos e pode corrigir um ou outro. Atualize sempre os três programas e a pasta `catalogo` juntos.
 
 ![O editor de competições](docs/images/editor/04-catalogue-competition.png)
 

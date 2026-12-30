@@ -16,6 +16,8 @@ use std::sync::Mutex;
 static MAKING: AtomicBool = AtomicBool::new(false);
 /// What went wrong in it, the first thing.
 static WRONG: Mutex<Option<String>> = Mutex::new(None);
+/// A copy that was not made and the player has not heard of yet (`tell`): whether it was for want of room on the disk.
+static NOT_MADE: Mutex<Option<bool>> = Mutex::new(None);
 
 /// What the game knows of the career's own save, and the marks of a save without room or memory: the dwords the copy puts
 /// back as they were.
@@ -99,7 +101,20 @@ pub(crate) unsafe fn before_turnover() {
     let file = |name: &[u8], end: &[u8]| [&folder[..], name, end, b"\0"].concat();
     match make(&folder, &file(&name, b".sav"), &file(&name, b".new"), &file(&own, b".sav")) {
         Ok(size) => linha(&format!("central: the career before the turnover is in {}.sav ({} MB, {} ms)", latin(&name), size >> 20, start.elapsed().as_millis())),
-        Err(why) => linha(&format!("central: no copy of the career before the turnover: {}", why)),
+        Err(why) => {
+            linha(&format!("central: no copy of the career before the turnover: {}", why));
+            *NOT_MADE.lock().unwrap_or_else(|e| e.into_inner()) = Some(why.contains("free on the disk"));
+        }
+    }
+}
+
+/// What the player hears of a copy that was not made (the log says why).
+fn not_made(lang: Lang, room: bool) -> &'static str {
+    match (lang, room) {
+        (Lang::En, true) => "The copy from before the turnover was not made: there is no room on the disk. Free some space and save the career under another name.",
+        (Lang::Pt, true) => "A cópia de antes da virada não foi feita: falta espaço no disco. Libere espaço e salve a carreira com outro nome.",
+        (Lang::En, false) => "The copy from before the turnover was not made. Save the career under another name, to have a copy of your own.",
+        (Lang::Pt, false) => "A cópia de antes da virada não foi feita. Salve a carreira com outro nome, para ter uma cópia sua.",
     }
 }
 
@@ -171,6 +186,9 @@ pub(crate) unsafe fn tell() {
     }
     let sentence = |line: &String| line.chars().take(1).flat_map(char::to_uppercase).chain(line.chars().skip(1)).collect::<String>();
     central_gate::show(pick(language(), "Competitions put right", "Competições consertadas"), &lines.iter().map(sentence).collect::<Vec<_>>());
+    if let Some(room) = NOT_MADE.lock().unwrap_or_else(|e| e.into_inner()).take() {
+        central_gate::show(pick(language(), "No copy of the career", "Sem cópia da carreira"), &[not_made(language(), room).to_string()]);
+    }
 }
 
 #[cfg(test)]

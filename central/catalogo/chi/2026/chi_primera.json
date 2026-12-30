@@ -6,7 +6,7 @@
  "engine": "data",
  "identity": {
   "db": "Chilean First Division",
-  "db_aliases": ["Chilean Primera División", "Liga de Primera", "Primera División de Chile", "Campeonato Nacional de Primera División"],
+  "db_aliases": ["Chilean Primera División", "Liga de Primera", "Primera División de Chile", "Campeonato Nacional de Primera División", "Chilean Liga de Primera"],
   "nation": "chi",
   "roles": ["nation.top_league"]
  },

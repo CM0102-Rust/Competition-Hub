@@ -5,17 +5,13 @@
  "id": "hol",
  "label": "Holanda",
  "about": {
-  "pt": "A Holanda de 2026/27: duas divisões profissionais, a copa e a supercopa. A temporada vai do começo de agosto ao começo de junho. Contrata-se de 1º de julho a 2 de setembro e em janeiro, e só então há empréstimos. Não há limite de estrangeiros. Quatro clubes grandes têm o time B na segunda divisão: ele não sobe, cai quando o principal cai para lá e não joga a copa. Na liga, o quinto amarelo, o décimo e cada um depois dele suspendem por um jogo; a copa conta os seus à parte, e lá suspendem o segundo, o quarto e os seguintes.",
-  "en": "The Netherlands in 2026/27: two professional divisions, the cup and the super cup. The season goes from the beginning of August to the beginning of June. Players are signed, or lent, from 1 July to 2 September and in January. There is no limit of foreigners. Four of the big clubs have their second team in the second division: it does not go up, goes down when its first team comes down there, and does not play the cup. In the league the fifth booking, the tenth and each one after it ban for a match; the cup counts its own apart, and there the second, the fourth and the next ones ban.",
+  "pt": "A Holanda de 2026/27: duas divisões profissionais, a copa e a supercopa. A temporada vai do começo de agosto ao começo de junho. Contrata-se de 22 de junho a 2 de setembro e em janeiro, e só então há empréstimos. Não há limite de estrangeiros. Quatro clubes grandes têm o time B na segunda divisão: ele não sobe, cai quando o principal cai para lá e não joga a copa. Na liga, o quinto amarelo, o décimo e cada um depois dele suspendem por um jogo; a copa conta os seus à parte, e lá suspendem o segundo, o quarto e os seguintes.",
+  "en": "The Netherlands in 2026/27: two professional divisions, the cup and the super cup. The season goes from the beginning of August to the beginning of June. Players are signed, or lent, from 22 June to 2 September and in January. There is no limit of foreigners. Four of the big clubs have their second team in the second division: it does not go up, goes down when its first team comes down there, and does not play the cup. In the league the fifth booking, the tenth and each one after it ban for a match; the cup counts its own apart, and there the second, the fourth and the next ones ban.",
   "regulation": "KNVB, 2026/27",
   "not_as_real": [
    {
     "pt": "O jogador de fora da União Europeia precisa de um salário mínimo alto; o jogo não tem essa regra.",
     "en": "A player from outside the European Union needs a high minimum salary; the game does not have this rule."
-   },
-   {
-    "pt": "Os empréstimos e o dia em que a janela do verão abre não foram conferidos: os empréstimos são os do jogo original.",
-    "en": "Loans and the day the summer window opens were not checked: the loans are those of the original game."
    },
    {
     "pt": "O tamanho da suspensão pelo vermelho direto é o do jogo original; na Holanda a comissão de disciplina decide cada caso.",
@@ -62,8 +58,8 @@
  "transfers": {
   "rules_id": 12,
   "windows": [
-   {"open": "01/07", "open_moves_to": null, "close": "02/09", "close_moves_to": null},
-   {"open": "04/01", "open_moves_to": null, "close": "02/02", "close_moves_to": null}
+   {"open": "22/06", "close": "02/09", "open_moves_to": null, "close_moves_to": null},
+   {"open": "04/01", "close": "02/02", "open_moves_to": null, "close_moves_to": null}
   ],
   "loans": {"mode": "window_only", "refusal": 9},
   "loan_end": "any_time",

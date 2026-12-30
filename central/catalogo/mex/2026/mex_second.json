@@ -11,7 +11,13 @@
   "en": "Sixteen clubs (Cruz Azul Hidalgo, Durango and Piratas are new). Two tournaments of a single round-robin with an eight-club liguilla each; the two champions meet in a Campeon de Campeones.",
   "model": "two_tournaments_final",
   "regulation": "2026/27",
-  "not_as_real": []
+  "not_as_real": [
+   {
+    "pt": "As rodadas do Apertura são 15 sábados entre o primeiro e o último dia reais: a tabela rodada a rodada não foi lida.",
+    "en": "The rounds of the Apertura are 15 Saturdays between the real first and last days: the fixture list round by round was not read."
+   },
+   {"pt": "As datas do Clausura de 2027 não foram achadas: são as nossas.", "en": "The dates of the 2027 Clausura were not found: they are our own."}
+  ]
  },
  "new_competition": {"name": "Liga de Expansion MX", "short_name": "Liga de Expansion MX", "abbreviation": "LDE", "reputation": 9},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
@@ -38,6 +44,7 @@
  "generator": {"weekdays": ["sat", "sun"], "midweek": ["wed", "tue"], "breaks": [{"from": "14/12", "to": "08/01"}], "min_rest_days": 2},
  "calendar": {
   "rounds": [
+   {"date": "25/07", "year": 0, "weekday": "sat", "slot": "afternoon", "tv": []},
    {"date": "01/08", "year": 0, "weekday": "sat", "slot": "afternoon", "tv": []},
    {"date": "08/08", "year": 0, "weekday": "sat", "slot": "afternoon", "tv": []},
    {"date": "15/08", "year": 0, "weekday": "sat", "slot": "afternoon", "tv": []},
@@ -45,14 +52,13 @@
    {"date": "29/08", "year": 0, "weekday": "sat", "slot": "afternoon", "tv": []},
    {"date": "05/09", "year": 0, "weekday": "sat", "slot": "afternoon", "tv": []},
    {"date": "12/09", "year": 0, "weekday": "sat", "slot": "afternoon", "tv": []},
-   {"date": "16/09", "year": 0, "weekday": "wed", "slot": "evening", "tv": []},
    {"date": "19/09", "year": 0, "weekday": "sat", "slot": "afternoon", "tv": []},
    {"date": "26/09", "year": 0, "weekday": "sat", "slot": "afternoon", "tv": []},
    {"date": "03/10", "year": 0, "weekday": "sat", "slot": "afternoon", "tv": []},
    {"date": "10/10", "year": 0, "weekday": "sat", "slot": "afternoon", "tv": []},
    {"date": "17/10", "year": 0, "weekday": "sat", "slot": "afternoon", "tv": []},
    {"date": "24/10", "year": 0, "weekday": "sat", "slot": "afternoon", "tv": []},
-   {"date": "01/11", "year": 0, "weekday": "sun", "slot": "afternoon", "tv": []}
+   {"date": "31/10", "year": 0, "weekday": "sat", "slot": "afternoon", "tv": []}
   ]
  },
  "stages": [
@@ -69,29 +75,29 @@
    "rounds": [
     {
      "draw": {"date": "02/11", "year": 0, "weekday": "mon"},
-     "match": {"date": "07/11", "year": 0, "weekday": "sat", "slot": "afternoon"},
+     "match": {"date": "04/11", "year": 0, "weekday": "wed", "slot": "evening"},
      "home": 0,
      "name": 120,
-     "bits": [8, 4, 7],
+     "bits": [8, 4, 2052],
      "match_category": 5,
      "teams": [8, 4, 8, 0],
-     "pairing": [0, 2, 7],
+     "pairing": [0, 2, 3],
      "prizes": [0, 0, 0]
     },
     {
-     "draw": {"date": "15/11", "year": 0, "weekday": "sun"},
-     "match": {"date": "21/11", "year": 0, "weekday": "sat", "slot": "afternoon"},
+     "draw": {"date": "09/11", "year": 0, "weekday": "mon"},
+     "match": {"date": "11/11", "year": 0, "weekday": "wed", "slot": "evening"},
      "home": 0,
      "name": 130,
-     "bits": [8, 516, 7],
+     "bits": [8, 516, 2052],
      "match_category": 5,
      "teams": [4, 2, 0, 0],
-     "pairing": [0, 2, 7],
+     "pairing": [0, 2, 3],
      "prizes": [0, 0, 0]
     },
     {
-     "draw": {"date": "30/11", "year": 0, "weekday": "mon"},
-     "match": {"date": "06/12", "year": 0, "weekday": "sun", "slot": "afternoon"},
+     "draw": {"date": "16/11", "year": 0, "weekday": "mon"},
+     "match": {"date": "21/11", "year": 0, "weekday": "sat", "slot": "afternoon"},
      "home": 0,
      "name": 150,
      "bits": [8, 516, 7],
@@ -101,7 +107,7 @@
      "prizes": [0, 0, 0]
     }
    ],
-   "dates": {"start": "03/11", "end": "13/12"},
+   "dates": {"start": "03/11", "end": "28/11"},
    "generator": {"weekdays": ["sat", "sun"], "midweek": ["wed", "tue"], "breaks": [{"from": "14/12", "to": "08/01"}], "min_rest_days": 2}
   },
   {
@@ -148,7 +154,7 @@
      "match": {"date": "17/04", "year": 1, "weekday": "sat", "slot": "afternoon"},
      "home": 0,
      "name": 120,
-     "bits": [8, 4, 7],
+     "bits": [8, 4, 2052],
      "match_category": 5,
      "teams": [8, 4, 8, 0],
      "pairing": [0, 2, 7],
@@ -159,7 +165,7 @@
      "match": {"date": "01/05", "year": 1, "weekday": "sat", "slot": "afternoon"},
      "home": 0,
      "name": 130,
-     "bits": [8, 516, 7],
+     "bits": [8, 516, 2052],
      "match_category": 5,
      "teams": [4, 2, 0, 0],
      "pairing": [0, 2, 7],

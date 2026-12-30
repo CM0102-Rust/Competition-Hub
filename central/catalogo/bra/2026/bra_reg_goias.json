@@ -43,7 +43,7 @@
  "engine": "data",
  "identity": {
   "db": "Brazilian Goiás State Championship",
-  "db_aliases": ["Campeonato Goiano", "Goianão", "Campeonato Goiano Primeira Divisão"],
+  "db_aliases": ["Campeonato Goiano", "Goianão", "Campeonato Goiano Primeira Divisão", "Brazilian Campeonato Goiano"],
   "nation": "bra",
   "roles": ["nation.state_league"]
  },

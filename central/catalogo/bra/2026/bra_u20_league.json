@@ -147,7 +147,17 @@
    ]
   }
  ],
- "entrants": [],
+ "entrants": [
+  {
+   "clubs": [
+    "Club Athletico Paranaense U21", "Avaí Futebol Clube (SC) U21", "Esporte Clube Bahia U21", "Botafogo de Futebol e Regatas U21",
+    "Sport Club Corinthians Paulista  U21", "Criciúma Esporte Clube U21", "Cruzeiro EC  U21", "Clube de Regatas do Flamengo U21",
+    "Fluminense Football Club U21", "Fortaleza Esporte Clube U21", "Grêmio Foot-Ball Porto Alegrense U21", "Esporte Clube Juventude U21",
+    "Sociedade Esportiva Palmeiras U21", "RB Bragantino U21", "Santos Futebol Clube U21", "São Paulo Futebol Clube U21", "Club de Regatas Vasco da Gama U21",
+    "Esporte Clube Vitória U21", "Sport Club Internacional U21", "Clube Atlético Mineiro U21"
+   ]
+  }
+ ],
  "optional": true,
  "turnover": {"ladder": ["bra_u20_league", "bra_u20_league_b"]},
  "new_competition": {

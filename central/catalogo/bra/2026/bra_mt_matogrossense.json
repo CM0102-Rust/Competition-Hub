@@ -26,7 +26,7 @@
  "engine": "data",
  "identity": {
   "db": "Brazilian Mato Grosso State Championship",
-  "db_aliases": ["Campeonato Mato-Grossense", "Campeonato Matogrossense", "Campeonato Mato-Grossense Primeira Divisão"],
+  "db_aliases": ["Campeonato Mato-Grossense", "Campeonato Matogrossense", "Campeonato Mato-Grossense Primeira Divisão", "Brazilian Campeonato Mato-Grossense"],
   "nation": "bra",
   "roles": ["nation.state_league"]
  },

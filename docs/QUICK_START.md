@@ -6,6 +6,7 @@
 2. Open `cm0102-hub-64.exe` (or `cm0102-hub.exe`, in 32 bits).
 3. Windows may say it protected your PC, because the program is not signed: **More info**, **Run anyway**.
 4. The game opens in a window, at 800x600. Other sizes, up to 1920x1080, are in **Game Settings**.
+5. **If your database is not the original one of 2001**, choose its year before you start: **Game Settings**, **NickPatcher**, **Starting a career**, **Year the career starts in**. Otherwise the career begins in 2001 with the players of today. Leave the packs by year off if you use competitions of the catalogue.
 
 Do not run NickPatcher on these exes: it looks for the code of the original one. Its options are already inside.
 
@@ -13,9 +14,13 @@ With nothing turned on, it plays as the original with its bugs fixed. The switch
 
 If the folder is inside *Program Files*, copy it somewhere else first, such as `C:\Games`: Windows does not let programs write there.
 
+## Updating
+
+Close everything and replace the three programs and the `catalogo` folder. Your `options.cfg` and your `central` folder stay. A competition you already took from the catalogue keeps the rules it had: open the editor, and its first page tells you which sets came from an older catalogue, with the button **Bring it up to date**. Then **Save**. Careers in progress keep their rules.
+
 ## The two programs
 
-The game (`cm0102-hub-64.exe`) plays the competitions, and the editor (`cm0102-hub-editor.exe`) writes them. The files only work in this game, not in the original `cm0102.exe`. When you update, take both programs from the same release.
+The game (`cm0102-hub-64.exe`) plays the competitions, and the editor (`cm0102-hub-editor.exe`) writes them. The files only work in this game, not in the original `cm0102.exe`. When you update, take all the programs and the catalogue from the same release.
 
 ## Your first competition
 

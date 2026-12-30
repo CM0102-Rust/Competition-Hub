@@ -8,7 +8,8 @@ use super::tree::{cited, fold};
 use super::wizard::{self, other_comps, NewNation};
 use crate::hub::json::Json;
 use crate::hub::lang::{pick, Lang};
-use crate::hub::pack::names;
+use crate::hub::pack::{names, tables};
+use crate::hub::validate::{down_and_up, has_source};
 use std::collections::{BTreeMap, BTreeSet};
 
 /// The season the original game starts in.
@@ -62,7 +63,7 @@ pub fn sets_of(c: &Catalogue, p: &Project, nation: i32) -> Vec<usize> {
     c.places.iter().find(|x| is(x)).map_or(Vec::new(), |x| x.sets.clone())
 }
 
-fn id_of(set: &str) -> &str {
+pub fn id_of(set: &str) -> &str {
     set.split('/').next().unwrap_or(set)
 }
 
@@ -190,10 +191,22 @@ pub fn comps_of(p: &Project, nation: &str) -> Vec<String> {
 /// How many clubs a competition takes, and how many the database has for it: the ones its file names, or those of its division.
 pub fn clubs_of(p: &Project, key: &str) -> (Option<i64>, Option<i64>) {
     let Some(f) = p.file(key) else { return (None, None) };
+    let f = &super::years::in_year(f, first_season(p));
     let named: i64 = f.get("entrants").arr().iter().map(|e| e.get("clubs").arr().len() as i64).sum();
     let league = f.at("class.type").str() == Some("league");
     let row = p.db.as_ref().and_then(|db| Some(clubs(db).filter(|c| Some(c.division) == db.comp(names(f)).map(|c| c.id)).count() as i64)).filter(|n| *n > 0);
-    (f.at("table.clubs").int(), if named > 0 { Some(named) } else { row.filter(|_| league) })
+    (f.at("table.clubs").int().map(|n| n * tables(f)), if named > 0 { Some(named) } else { row.filter(|_| league) })
+}
+
+/// How many clubs the leagues of a country ask for, and how many the database has of it, when those are fewer: the game leaves the last
+/// divisions short.
+pub fn short<'a>(p: &Project, nation: i32, files: impl Iterator<Item = &'a Json>, year: i32) -> Option<(i64, i64)> {
+    let db = p.db.as_ref()?;
+    let asked: i64 = files.filter(|f| f.at("class.type").str() == Some("league")).map(|f| super::years::in_year(f, year))
+        .filter(|f| f.at("table.club_field").str() != Some("reserve_division") && !f.at("identity.roles").arr().iter().any(|r| r.str() == Some("nation.state_league")))
+        .filter_map(|f| Some(f.at("table.clubs").int()? * tables(&f))).sum();
+    let here = clubs(db).filter(|c| c.nation == nation).count() as i64;
+    (asked > here).then_some((asked, here))
 }
 
 /// The clubs the database has in the division of a league whose file names none.
@@ -207,7 +220,7 @@ pub fn clubs_there(p: &Project, key: &str) -> Vec<String> {
 }
 
 /// The project without some of the competitions a country was made with; what cited them no longer does.
-pub fn without(d: &Project, out: &BTreeSet<String>, before: &Project) -> Project {
+pub fn without(d: &Project, out: &BTreeSet<String>, before: &Project, year: i32, lang: Lang) -> Project {
     let mut p = d.clone();
     if out.is_empty() {
         return p;
@@ -220,20 +233,102 @@ pub fn without(d: &Project, out: &BTreeSet<String>, before: &Project) -> Project
         for said in ["id", "about", "identity", "label", "new_competition", "table"].into_iter().filter(|m| f.has(m)) {
             now.set(said, f.get(said).clone());
         }
+        // a line of clubs that lost where they came from is of nobody
+        if let Some(lines) = now.at_mut("entrants").and_then(Json::arr_mut) {
+            lines.retain(has_source);
+        }
         if now != *f {
             files.push((k.clone(), Some(now)));
         }
     }
     p.change(files, None, "");
+    joined(&mut p, d, out);
+    // the cup of a country made here is of all the clubs of its leagues
+    let of_all = |f: &Json| f.get("source").str() == Some("editor") && f.at("class.type").str() == Some("cup") && f.get("stages").arr().len() == 1
+        && !f.get("entrants").arr().is_empty() && f.get("entrants").arr().iter().all(|e| e.get("positions").str() == Some("all"));
+    let cups: Vec<(String, Json)> = p.files().filter(|(k, f)| d.file(k).is_some_and(|was| was.get("entrants") != f.get("entrants")) && of_all(f)).map(|(k, f)| (k.clone(), f.clone())).collect();
+    for (key, mut cup) in cups {
+        let leagues: Vec<&Json> = cup.get("entrants").arr().iter().filter_map(|e| p.file(e.get("from").str()?)).collect();
+        let teams = leagues.iter().filter_map(|f| f.at("table.clubs").int()).sum();
+        let nation = p.file(&format!("nation:{}", cup.at("identity.nation").str().unwrap_or(""))).cloned().unwrap_or(Json::Null);
+        let like = cup.at("stages.0.rounds.0").clone();
+        if wizard::knockout(&mut cup, teams, &like, &nation, &leagues, year, lang).is_ok() {
+            p.change(vec![(key, Some(cup))], None, "");
+        }
+    }
     p
 }
 
-/// Puts what a copy of the project has into it, as one step.
-pub fn put(p: &mut Project, d: &Project) -> usize {
-    let keys: BTreeSet<String> = p.files().chain(d.files()).map(|x| x.0.clone()).collect();
-    let files: Vec<(String, Option<Json>)> = keys.into_iter().filter(|k| p.file(k) != d.file(k)).map(|k| (k.clone(), d.file(&k).cloned())).collect();
+/// The divisions that are left of a ladder, one under the other: the first of them is the top one, and nobody goes down from the last
+/// when none is under it (one of the database alone may be).
+fn joined(p: &mut Project, d: &Project, out: &BTreeSet<String>) {
+    let ladders: Vec<Vec<Json>> = d.files().map(|x| x.1.at("turnover.ladder").arr().to_vec()).filter(|l| l.iter().any(|x| x.str().is_some_and(|k| out.contains(k)))).collect();
+    for was in ladders {
+        let left: Vec<Json> = was.iter().filter(|x| !x.str().is_some_and(|k| out.contains(k) || p.file(k).is_none())).cloned().collect();
+        let Some(top) = left.first().and_then(|x| x.str()).map(str::to_string) else { continue };
+        for (i, key) in left.iter().enumerate().filter_map(|(i, x)| Some((i, x.str()?))) {
+            let mut f = p.file(key).cloned().unwrap_or(Json::Null);
+            f.set("rules.league_above", i.checked_sub(1).map_or(Json::Null, |i| left[i].clone()));
+            f.set("rules.league_below", left.get(i + 1).cloned().unwrap_or(Json::Null));
+            let mut gone = Vec::new();
+            if i == 0 {
+                gone.extend(["direct", "playoff_up"]);
+                f.set("turnover.ladder", left.clone());
+            }
+            if i + 1 == left.len() {
+                gone.extend(["relegated", "playoff_down"]);
+            }
+            // a play-off with the one that is out has a side less, and is of nobody
+            let sides = |f: &Json, k: usize| f.at(&format!("stages.{k}.sides")).arr().len();
+            // and nobody plays to go up from the first division, or to go down from the last
+            let of_nobody = |f: &Json, k: usize| match f.at(&format!("stages.{k}.decides")).str() {
+                Some("promotion") => i == 0,
+                Some("relegation") => i + 1 == left.len(),
+                _ => false,
+            };
+            while let Some(k) = f.at("stages").arr().len().checked_sub(1).filter(|k| of_nobody(&f, *k) || d.file(key).is_some_and(|was| sides(&f, *k) < sides(was, *k))) {
+                f.at_mut("stages").and_then(Json::arr_mut).map(|s| s.remove(k));
+                f.set("constructor.stages", k as i64);
+                gone.extend(match i { 0 => ["direct", "playoff_up"], _ => ["playoff_down", "playoff_up"] });
+            }
+            for path in gone.iter().flat_map(|k| [format!("rules.promotion.{k}")].into_iter().chain(deciding(&f).into_iter().map(move |s| format!("stages.{s}.places.{k}")))).collect::<Vec<_>>() {
+                f.set(&path, 0i64);
+            }
+            p.change(vec![(key.to_string(), Some(f))], None, "");
+        }
+        // of two that were not one under the other, as many go down as come up from the lower one, by its own rules
+        for pair in left.windows(2).filter(|x| !was.windows(2).any(|w| w == *x)) {
+            let (Some(upper), Some(lower)) = (pair[0].str(), pair[1].str()) else { continue };
+            let up = p.file(lower).map_or(Vec::new(), |f| down_and_up(f, first_season(p)).1);
+            let clubs = p.file(upper).and_then(|f| f.at("table.clubs").int()).unwrap_or(0);
+            let mut two = exchange(p, upper, lower, 1);
+            if let Some(n) = up.first().copied().filter(|n| *n > 0 && 2 * *n < clubs) {
+                two = exchange(p, upper, lower, n);
+                two.truncate(1);
+            }
+            p.change(two.into_iter().map(|(k, f)| (k, Some(f))).collect(), None, "");
+        }
+        // the first division of the country is another one
+        let Some(first) = was[0].str().filter(|k| *k != top) else { continue };
+        let nation = format!("nation:{}", p.file(&top).and_then(|f| f.at("identity.nation").str()).unwrap_or(""));
+        if d.file(&nation).and_then(|n| n.at("roles.top_league").str()) == Some(first) {
+            let (mut f, mut n) = (p.file(&top).cloned().unwrap_or(Json::Null), p.file(&nation).cloned().unwrap_or(Json::Null));
+            f.set("identity.roles", vec![Json::from("nation.top_league")]);
+            n.set("roles.top_league", top.as_str());
+            p.change(vec![(top.clone(), Some(f)), (nation, Some(n))], None, "");
+        }
+    }
+}
+
+/// Puts what was changed in a copy of the project, since it was made from `from`, into the project, as one step.
+pub fn put(p: &mut Project, d: &Project, from: &Project) -> usize {
+    let keys: BTreeSet<String> = from.files().chain(d.files()).map(|x| x.0.clone()).collect();
+    let files: Vec<(String, Option<Json>)> = keys.into_iter().filter(|k| from.file(k) != d.file(k)).map(|k| (k.clone(), d.file(&k).cloned())).collect();
     let n = files.len();
-    p.change(files, Some(d.off().clone()), "");
+    let mut off = p.off().clone();
+    off.retain(|k| d.off().contains(k) || !from.off().contains(k));
+    off.extend(d.off().difference(from.off()).cloned());
+    p.change(files, Some(off), "");
     n
 }
 
@@ -265,6 +360,24 @@ pub fn connect(p: &Project, files: &mut Vec<(String, Json)>, above: &str, n: i64
     new.set("rules.league_above", above);
     new.set("rules.promotion.direct", n);
     new.set("identity.tier", tier + 1);
+    // one that was of a state is of the country's ladder now
+    let upper = p.file(above).cloned().unwrap_or(Json::Null);
+    if upper.at("table.club_field").is_null() {
+        new.remove("table.club_field");
+    }
+    let year = first_season(p);
+    let nation = new.at("identity.nation").str().and_then(|n| p.file(&format!("nation:{n}"))).map(|f| super::years::in_year(f, year)).unwrap_or(Json::Null);
+    // who goes up and down is the table's to say, where the stages it was copied with give other numbers
+    let moves = down_and_up(new, year);
+    if moves.1 != [n] || moves.0.unwrap_or(0) > 0 || !wizard::has_its_rounds(new, &nation, year) {
+        ["relegated", "playoff_up", "playoff_down"].iter().for_each(|k| _ = new.set(&format!("rules.promotion.{k}"), 0i64));
+        new.remove("stages");
+        new.set("constructor.stages", 0i64);
+        ["opponents", "clubs_per", "section"].iter().for_each(|k| { new.remove(&format!("table.{k}")); });
+        let marks = new.at("rules.bits").int().unwrap_or(0) & 0xc0 | 3;
+        new.set("rules.bits", marks);
+    }
+    wizard::whole_season(new, &upper, &nation, year);
     let mut change = |k: &str, with: &dyn Fn(&mut Json)| {
         match files.iter_mut().find(|f| f.0 == k) {
             Some(f) => with(&mut f.1),
@@ -281,6 +394,9 @@ pub fn connect(p: &Project, files: &mut Vec<(String, Json)>, above: &str, n: i64
     change(above, &|f| {
         f.set("rules.league_below", key.as_str());
         f.set("rules.promotion.relegated", n);
+        for i in deciding(f) {
+            f.set(&format!("stages.{i}.places.relegated"), n);
+        }
     });
     match ladder_of(p, above) {
         Some((top, at)) => change(top, &|f| {
@@ -292,8 +408,13 @@ pub fn connect(p: &Project, files: &mut Vec<(String, Json)>, above: &str, n: i64
     }
 }
 
+/// The stages of a league whose table says the places of the season.
+fn deciding(f: &Json) -> Vec<usize> {
+    f.at("stages").arr().iter().enumerate().filter(|(_, s)| s.at("decides").str() == Some("places") && !s.at("places").is_null()).map(|x| x.0).collect()
+}
+
 /// How many clubs go down from the division `upper` and up from `lower`, where one number says it all. None: a play-off, a group or a
-/// final decides some of the places, and each league says how in its stages.
+/// final decides some of the places, and each league says how in its stages; or it is of each of several tables.
 pub fn exchanged(p: &Project, upper: &str, lower: &str) -> Option<i64> {
     let side = |k: &str, place: &str, playoff: &str, by: &str| {
         let f = p.file(k)?;
@@ -303,7 +424,9 @@ pub fn exchanged(p: &Project, upper: &str, lower: &str) -> Option<i64> {
             let here = of(s, format!("places.{place}"));
             s.at("decides").str() != Some(by) && here == if s.at("decides").str() == Some("places") && !s.at("places").is_null() { n } else { 0 }
         });
-        plain.then_some(n)
+        // (nor where other seasons have numbers of their own)
+        let same = !f.get("variants").text().contains("promotion") && !f.get("variants").text().contains("places");
+        (plain && same && tables(f) == 1).then_some(n)
     };
     side(upper, "relegated", "playoff_down", "relegation").filter(|n| side(lower, "direct", "playoff_up", "promotion") == Some(*n))
 }
@@ -313,8 +436,7 @@ pub fn exchanged(p: &Project, upper: &str, lower: &str) -> Option<i64> {
 pub fn exchange(p: &Project, upper: &str, lower: &str, n: i64) -> Vec<(String, Json)> {
     let (Some(mut up), Some(mut low)) = (p.file(upper).cloned(), p.file(lower).cloned()) else { return Vec::new() };
     for (f, place) in [(&mut up, "relegated"), (&mut low, "direct")] {
-        let tables = f.at("stages").arr().iter().enumerate().filter(|(_, s)| s.at("decides").str() == Some("places") && !s.at("places").is_null());
-        let paths: Vec<_> = tables.map(|(i, _)| format!("stages.{i}.places.{place}")).chain([format!("rules.promotion.{place}")]).collect();
+        let paths: Vec<_> = deciding(f).into_iter().map(|i| format!("stages.{i}.places.{place}")).chain([format!("rules.promotion.{place}")]).collect();
         for path in paths {
             f.set(&path, n);
         }
@@ -355,16 +477,43 @@ mod tests {
         let of = |s: Source| draft(&p, None, 2, &Start::Rules("por".into(), s), 2026, Lang::En).unwrap();
         assert_eq!((bench(&of(Source::Game)), bench(&of(Source::Original))), (Some(9), Some(7)));
         assert!(p.file("nation:aut").is_none());
-        let d = of(Source::Game);
+        let (from, d) = (p.clone(), of(Source::Game));
         assert_eq!(comps_of(&d, "nation:aut"), ["aut_first", "aut_second", "aut_cup"]);
-        let less = without(&d, &["aut_second".to_string()].into(), &p);
+        let less = without(&d, &["aut_second".to_string()].into(), &p, 2026, Lang::En);
         assert_eq!(comps_of(&less, "nation:aut"), ["aut_first", "aut_cup"]);
         assert!(!less.file("aut_first").unwrap().text().contains("aut_second") && !less.file("nation:aut").unwrap().text().contains("aut_second"));
-        assert_eq!(put(&mut p, &less), 3);
+        let held = |d: &Project| d.findings(Lang::En).into_iter().filter(|f| d.blocks(f)).map(|f| f.message).collect::<Vec<_>>();
+        assert!(held(&less).is_empty(), "{:?}", held(&less));
+        let teams = |d: &Project| (d.file("aut_cup").unwrap().at("table.clubs").int(), d.file("aut_cup").unwrap().get("entrants").arr().len());
+        assert_eq!((teams(&d).1, teams(&less).1), (2, 1));
+        assert!(teams(&less).0 < teams(&d).0);
+        // without the first one, the second is the top
+        let low = without(&d, &["aut_first".to_string()].into(), &p, 2026, Lang::En);
+        assert!(held(&low).is_empty(), "{:?}", held(&low));
+        assert_eq!(low.file("nation:aut").unwrap().at("roles.top_league").str(), Some("aut_second"));
+        assert_eq!(low.file("aut_second").unwrap().at("rules.promotion.direct").int(), Some(0));
+        // what was changed in the project while the copy was open stays
+        p.edit("eng_prm", &[set("rules.bench", 9i64)]);
+        assert_eq!(put(&mut p, &less, &from), 3);
+        assert_eq!(p.file("eng_prm").unwrap().at("rules.bench").int(), Some(9));
         assert_eq!(comps_of(&p, "nation:aut").len(), 2);
         p.undo();
         assert!(p.file("nation:aut").is_none());
         assert!(rules(None, &p, Lang::En).iter().any(|x| x.0 == "por" && x.2.len() == 2) && rules(None, &p, Lang::En).iter().any(|x| x.0 == "cro" && x.2.len() == 1));
+    }
+
+    /// The rules of the countries of the catalogue make a country that can be saved: nothing of the other's own goes with them.
+    #[test]
+    fn the_rules_of_the_catalogue() {
+        let f = Folder::new("rules_of");
+        let p = with_database(&f);
+        let mut c = Catalogue::read(std::path::Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../central/catalogo")));
+        for id in ["arg", "bel", "bra", "eng", "ger", "ita", "sco", "usa"] {
+            let set = rules(Some(&c), &p, Lang::En).into_iter().find(|x| x.0 == id).unwrap().2[0].0;
+            let d = draft(&p, Some(&mut c), 2, &Start::Rules(id.into(), set), 2026, Lang::En).unwrap();
+            let held: Vec<String> = d.findings(Lang::En).into_iter().filter(|f| d.blocks(f)).map(|f| format!("{} {}: {}", f.file, f.path, f.message)).collect();
+            assert!(held.is_empty(), "{id}: {held:?}");
+        }
     }
 
     /// A new division under the last one of a country is a step of its ladder, and the two exchange the same number of clubs.

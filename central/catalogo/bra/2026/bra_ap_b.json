@@ -28,7 +28,7 @@
  "engine": "data",
  "identity": {
   "db": "Brazilian Amapá Série B",
-  "db_aliases": ["Campeonato Amapaense Série B", "Campeonato Amapaense Segunda Divisão"],
+  "db_aliases": ["Campeonato Amapaense Série B", "Campeonato Amapaense Segunda Divisão", "Brazilian Campeonato Amapaense Série B"],
   "nation": "bra",
   "roles": ["nation.state_league"]
  },

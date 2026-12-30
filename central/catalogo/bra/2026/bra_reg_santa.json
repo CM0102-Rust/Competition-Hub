@@ -39,7 +39,7 @@
  "engine": "data",
  "identity": {
   "db": "Brazilian Santa Catarina State Championship",
-  "db_aliases": ["Campeonato Catarinense", "Campeonato Catarinense Série A", "Catarinense"],
+  "db_aliases": ["Campeonato Catarinense", "Campeonato Catarinense Série A", "Catarinense", "Brazilian Campeonato Catarinense"],
   "nation": "bra",
   "roles": ["nation.state_league"]
  },

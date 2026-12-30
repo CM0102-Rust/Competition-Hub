@@ -5,8 +5,8 @@
  "id": "bra_champ_cup",
  "label": "Supercopa do Brasil",
  "about": {
-  "pt": "Um jogo só abre o calendário nacional: o campeão da Série A contra o da Copa do Brasil do ano anterior. Se o mesmo clube ganhou os dois, entra o vice da Série A. O campo é neutro: em 2026 foi o Mané Garrincha, em Brasília, que aqui recebe também o jogo de 2027, ainda sem estádio confirmado pela CBF. O empate vai direto aos pênaltis. A Supercopa existiu em 1990 e 1991 e voltou em 2020; hoje se chama Supercopa Rei.",
-  "en": "One match opens the national calendar: the champion of Série A against the winner of the Copa do Brasil of the year before. If one club won both, the runner-up of Série A comes in. The ground is neutral: in 2026 it was the Mané Garrincha, in Brasília, which here also stages the 2027 match, whose ground the CBF has not confirmed yet. A draw goes straight to penalties. The Supercopa was played in 1990 and 1991 and came back in 2020; today it is called Supercopa Rei.",
+  "pt": "Um jogo só abre o calendário nacional: o campeão da Série A contra o da Copa do Brasil do ano anterior. Se o mesmo clube ganhou os dois, entra o vice da Série A. O campo é neutro: em 2026 foi o Mané Garrincha, em Brasília, que recebe também o jogo de 2027. O empate vai direto aos pênaltis. A Supercopa existiu em 1990 e 1991 e voltou em 2020; hoje se chama Supercopa Rei.",
+  "en": "One match opens the national calendar: the champion of Série A against the winner of the Copa do Brasil of the year before. If one club won both, the runner-up of Série A comes in. The ground is neutral: in 2026 it was the Mané Garrincha, in Brasília, which also stages the 2027 match. A draw goes straight to penalties. The Supercopa was played in 1990 and 1991 and came back in 2020; today it is called Supercopa Rei.",
   "model": "super_cup",
   "regulation": {
    "pt": "Edições de 2026 e 2027, pelo REC do Brasileirão Série A 2026 (CBF), art. 5, e pelas notícias da CBF; o regulamento da Supercopa não foi achado",

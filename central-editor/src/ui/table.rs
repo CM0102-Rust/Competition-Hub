@@ -289,10 +289,11 @@ fn places_said(n: i64, lang: Lang) -> String {
 }
 
 /// What so many clubs of a count of the rules do: "4 go down".
-fn does(band: usize, n: i64, up: bool, lang: Lang) -> String {
+fn does(band: usize, n: i64, table: &Table, lang: Lang) -> String {
     let words = [
-        if up { ("goes up", "go up", "sobe", "sobem") } else { ("goes through", "go through", "passa de fase", "passam de fase") },
-        ("plays for promotion", "play for promotion", "joga o acesso", "jogam o acesso"),
+        if table.up { ("goes up", "go up", "sobe", "sobem") } else { ("goes through", "go through", "passa de fase", "passam de fase") },
+        // (nobody goes up from a cup)
+        if table.up { ("plays for promotion", "play for promotion", "joga o acesso", "jogam o acesso") } else { ("goes to the play-off", "go to the play-off", "joga o play-off", "jogam o play-off") },
         ("plays to stay", "play to stay", "joga para ficar", "jogam para ficar"),
         ("goes down", "go down", "cai", "caem"),
     ][band];
@@ -303,12 +304,12 @@ fn does(band: usize, n: i64, up: bool, lang: Lang) -> String {
 fn agreement(form: &mut Form, ui: &mut Ui, table: &Table, list: &[Json], own: bool, asked: &mut Option<Asked>) {
     let lang = form.lang;
     let t = |en, pt| pick(lang, en, pt);
-    let mut say: Vec<String> = (0..4).filter(|k| table.gives[*k] > 0).map(|k| does(k, table.gives[k], table.up, lang)).collect();
+    let mut say: Vec<String> = (0..4).filter(|k| table.gives[*k] > 0).map(|k| does(k, table.gives[k], table, lang)).collect();
     if table.champion {
         say.insert(0, t("the first is the champion", "o primeiro é o campeão").to_string());
     }
     if table.by_average > 0 {
-        say.push(format!("{} {}", does(3, table.by_average, table.up, lang), t("by the average of the seasons, from any place", "pela média das temporadas, de qualquer posição")));
+        say.push(format!("{} {}", does(3, table.by_average, table, lang), t("by the average of the seasons, from any place", "pela média das temporadas, de qualquer posição")));
     }
     if say.is_empty() {
         say.push(t("nobody goes up or down", "ninguém sobe nem cai").to_string());
@@ -336,7 +337,7 @@ fn agreement(form: &mut Form, ui: &mut Ui, table: &Table, list: &[Json], own: bo
     }
     theme::inner(ui, |ui| ui.horizontal_wrapped(|ui| {
         for w in &wrong {
-            ui.label(RichText::new(format!("⚠ {}", not_the_same(w, table, list, lang))).size(14.0).color(colors(ui).yellow));
+            ui.label(RichText::new(format!("⚠ {}", not_the_same(w, table, list, lang))).size(14.0).color(colors(ui).yellow)); // with its ⚠
         }
         let missing = wrong.iter().all(|w| w.line.is_none());
         if ui.button(if missing { t("Add the line", "Pôr a linha") } else { t("Fix the line", "Acertar a linha") }).on_hover_text(t("It takes the number of the rules, and follows it when it changes", "Ela fica com o número das regras, e o acompanha quando ele mudar")).clicked() {
@@ -349,7 +350,7 @@ fn agreement(form: &mut Form, ui: &mut Ui, table: &Table, list: &[Json], own: bo
 fn not_the_same(w: &Wrong, table: &Table, list: &[Json], lang: Lang) -> String {
     let rules = match w.rules {
         0 => pick(lang, "nobody goes down", "ninguém cai").to_string(),
-        _ => does(w.band, table.gives[w.band], table.up, lang),
+        _ => does(w.band, table.gives[w.band], table, lang),
     };
     let line = w.line.and_then(|(k, _)| Some((list.get(k)?, places_said(model::counts(list, table)[k], lang))));
     match (line, lang) {
@@ -1045,7 +1046,7 @@ fn details(form: &Form, ui: &mut Ui, s: &mut State, table: &Table, list: &[Json]
                 format!("{}: {name}", if main { t("The direct berths", "As vagas diretas") } else { t("The berths", "As vagas") })
             };
             let shown = match now {
-                Json::Str(w) => COUNTS.iter().position(|c| c == w).map_or(w.clone(), |i| format!("{} ({})", t("By the rules", "Pelas regras"), does(i, table.gives[i], table.up, lang))),
+                Json::Str(w) => COUNTS.iter().position(|c| c == w).map_or(w.clone(), |i| format!("{} ({})", t("By the rules", "Pelas regras"), does(i, table.gives[i], table, lang))),
                 v if v.has("cup") => cup(v.get("cup").str().unwrap_or(""), v.has("round")),
                 _ => t("A number of yours", "Um número seu").to_string(),
             };

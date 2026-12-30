@@ -79,7 +79,8 @@ unsafe fn row_at(record: u32) -> Option<u32> {
 /// takes from outside.
 pub(crate) unsafe fn clubs() -> impl Iterator<Item = Club> {
     let known = central_youth::known();
-    (0..(read_i32(G_CLUB_COUNT) - 2 * read_i32(G_NATION_COUNT)).max(0) as i32).map(|k| club_at(k)).filter(move |c| !known.made(read_u32(c.addr()) as u32) || !c.division().is_null())
+    // (nor the two teams the All-Star Game makes up: they are of the country, in no league, and have no players)
+    (0..(read_i32(G_CLUB_COUNT) - 2 * read_i32(G_NATION_COUNT)).max(0) as i32).map(|k| club_at(k)).filter(move |c| (!known.made(read_u32(c.addr()) as u32) || !c.division().is_null()) && !is_all_star_team(*c))
 }
 
 unsafe fn plays_at(club: Club, places: &[Place]) -> bool {
@@ -333,6 +334,15 @@ pub(crate) unsafe fn move_clubs(top: League, play: &Play, levels: &[Level], next
         }
         mark_cups(below, &tables_of(&levels[k - 1]));
     }
+    // the first tables of a season whose places are given by the tables after them have no word: the winner of a tournament may still lose the final
+    for (league, play) in levels.iter().skip(1).flat_map(|l| &l.held).filter_map(|l| Some((League(*l), Play::at(*l)?))) {
+        let goes_up = (0..play.stage_count()).filter_map(|k| play.stage(k)).any(|s| s.value("decides").str() == Some("title") && s.goes_up() > 0);
+        if !goes_up && !settled(league).is_empty() {
+            for row in tables(league).into_iter().flat_map(|t| (0..t.club_count().max(0) as u32).map(move |k| t.table() + k * league_table_row::SIZE)).filter(|r| matches!(read_u8(r + league_table_row::STATUS), 0 | 5)) {
+                write_u8(row + league_table_row::STATUS, table_status::UNDECIDED);
+            }
+        }
+    }
     if !state {
         central_b_teams::mend_marks(levels);
     }
@@ -354,6 +364,14 @@ pub(crate) unsafe fn move_clubs(top: League, play: &Play, levels: &[Level], next
                 write_u8(row + league_table_row::STATUS, table_status::UNDECIDED);
             }
         }
+        // (the ones spared are still owed: with a club that comes up by the final tables, the last of them goes for it, as before)
+        let mut spared: Vec<u32> = Vec::new();
+        if !state && !below.held.is_empty() && pairs(k as u32) {
+            spared = spare_the_best(&upper, &lower);
+            if !spared.is_empty() {
+                play.log(&format!("fewer clubs come up than go down: {} stay", central_mend::names(&spared)));
+            }
+        }
         let mut refused = 0;
         for lower in lower.iter().filter(|_| !state) { // (the game's exchange is of the national divisions)
             for (n, upper) in upper.iter().enumerate() {
@@ -369,7 +387,7 @@ pub(crate) unsafe fn move_clubs(top: League, play: &Play, levels: &[Level], next
         if below.held.is_empty() && !above.held.is_empty() {
             feed(top, play, levels, k as u32, next);
         } else if state || pairs(k as u32) {
-            exchange_again(top, play, above, below, refused);
+            exchange_again(top, play, above, below, refused, &spared);
         }
         to_their_areas(above, below);
     }
@@ -474,6 +492,29 @@ unsafe fn write_final_positions(league: League) {
     }
 }
 
+/// When fewer clubs come up than go down, the best placed of the ones that would go stay, and not the last of the table, whom the game's exchange,
+/// from the top of it, would leave for the end.
+unsafe fn spare_the_best(upper: &[League], lower: &[League]) -> Vec<u32> {
+    let marked = |tables: &[League], of: &[u8]| {
+        let mut rows: Vec<(i32, u32)> = tables.iter().flat_map(|t| (0..t.club_count() as i32).map(move |k| (k, exe::league_get_table_row(*t, k)))).filter(|(_, r)| of.contains(&read_u8(r + league_table_row::STATUS))).collect();
+        rows.sort_by_key(|r| r.0);
+        rows
+    };
+    // (a club has a row in each table of its season: it is one club, by the best of its places)
+    let clubs = |rows: &[(i32, u32)]| {
+        let mut clubs: Vec<u32> = Vec::new();
+        rows.iter().map(|r| read_usize(r.1)).for_each(|c| if !clubs.contains(&c) { clubs.push(c) });
+        clubs
+    };
+    let (down, up) = (marked(upper, &[3]), clubs(&marked(lower, &[0, 5])).len());
+    let going = clubs(&down);
+    let spared: Vec<u32> = going.iter().take(going.len().saturating_sub(up)).copied().collect();
+    for (_, row) in down.iter().filter(|r| spared.contains(&read_usize(r.1))) {
+        write_u8(row + league_table_row::STATUS, 0xfe);
+    }
+    spared
+}
+
 /// Whether a club may not go up to `league` for its ground: `turnover.ground` names the leagues that ask for one
 /// (`constructor.ground_capacity`, `ground_seated`), and the club did not have its own made to their measure.
 unsafe fn no_ground(turnover: &Json, league: League, club: u32) -> bool {
@@ -496,7 +537,7 @@ unsafe fn reprieve(league: League, best: i32, from: u32, club: u32) {
 /// How many clubs two levels still have to exchange, when the marks of their tables sent fewer up than go down: a
 /// play-off nobody decided, a table without its marks. The ones the final tables put first go up and the last ones down. In
 /// a state, whose divisions the game does not exchange, it is the whole of the exchange, the ones with a mark first.
-unsafe fn exchange_again(top: League, play: &Play, above: &Level, below: &Level, refused: u32) {
+unsafe fn exchange_again(top: League, play: &Play, above: &Level, below: &Level, refused: u32, spared: &[u32]) {
     let state = play.by_state();
     // the tables whose places are the season's and a row for each club of the level: parallel tables place by place, the
     // ones a season ends in one after the other (a club of theirs has a row in the first table too)
@@ -516,14 +557,30 @@ unsafe fn exchange_again(top: League, play: &Play, above: &Level, below: &Level,
     let relegated: u32 = upper.iter().map(|t| t.relegated_count() as u32).sum();
     let of_held = |count: unsafe fn(League) -> u32| below.held.iter().map(|l| count(League(*l))).sum::<u32>();
     let by_tables = lower.iter().map(|t| t.promoted_count() as u32).sum::<u32>();
-    let room = by_tables.max(of_held(central_stages::group_promotions)) + of_held(central_stages::won_promotions);
+    let room = by_tables.max(of_held(central_stages::promised)) + of_held(central_stages::won_promotions);
     let promoted = up.iter().filter(|r| state && matches!(status(r), 0 | 5)).count();
-    let more = still_to_move(marked, relegated as usize, room.max(promoted as u32) as usize, gone_up, refused as usize);
+    // (the ones `spare_the_best` kept count as marked: where the level below sends one more by its final tables, the exchange is whole)
+    let owed = marked + spared.len();
+    let more = still_to_move(owed, relegated as usize, room.max(promoted as u32) as usize, gone_up, refused as usize);
     if more == 0 {
         return;
     }
     let turnover = play.value("turnover");
-    let mut out: Vec<(League, u32)> = down.iter().filter(|r| status(r) == 3).chain(down.iter().rev().filter(|r| status(r) != 3)).filter(|r| plays_at(club(r), &above.places)).copied().collect();
+    // Who goes down for each one that still comes up, a club once: the ones with the mark that have not gone, the last first; then the
+    // ones `spare_the_best` kept, themselves and nobody else, the worst placed first (the last rows of parallel tables are not them:
+    // in Romania's second division two clubs of the middle of a group went down for two of the relegated); then, of a table
+    // without its marks, its last ones. Nobody goes for a place more than the ones the tables send down.
+    let kept = |r: &&(League, u32)| spared.contains(&club(r).addr());
+    let lacking = (relegated as usize).saturating_sub(marked + spared.len());
+    let with_the_mark = down.iter().rev().filter(|r| status(r) == 3);
+    let of_the_kept = spared.iter().rev().filter_map(|c| down.iter().find(|r| club(r).addr() == *c));
+    let last_ones = down.iter().rev().filter(|r| status(r) != 3 && !kept(r)).filter(|r| plays_at(club(r), &above.places)).take(lacking);
+    let mut out: Vec<(League, u32)> = Vec::new();
+    for row in with_the_mark.chain(of_the_kept).chain(last_ones).filter(|r| plays_at(club(r), &above.places)) {
+        if !out.iter().any(|o| read_usize(o.1) == read_usize(row.1)) {
+            out.push(*row);
+        }
+    }
     let first = up.iter().filter(|r| matches!(status(r), 0 | 5)).chain(up.iter().filter(|r| !matches!(status(r), 0 | 3 | 5 | 0xfc)));
     let (mut came, mut went) = (Vec::new(), Vec::new());
     for row in first {
@@ -586,9 +643,12 @@ unsafe fn feed(top: League, play: &Play, levels: &[Level], k: u32, next: i32) {
     let never = b_teams == Some("never") || levels[k as usize].places.iter().any(bars);
     let may_come = |c: &Club| {
         let first = central_b_teams::first_team(*c);
+        if first.is_null() {
+            return !(never && central_b_teams::is_second(*c)); // (one known by its name alone has no first team to look for)
+        }
         // a second team: never up ("never", and out of a division that bars them), or never to where its first team is or
         // above ("below_first_team")
-        first.is_null() || !never && (b_teams.is_none() || levels[..(k - 1) as usize].iter().any(|l| plays_at(first, &l.places)))
+        !never && (b_teams.is_none() || levels[..(k - 1) as usize].iter().any(|l| plays_at(first, &l.places)))
     };
     let of_the_country = || clubs().filter(|c| c.nation().addr() == nation).filter(|c| may_come(c));
     let mut pool: Vec<u32> = of_the_country().filter(|c| plays_at(*c, &levels[k as usize].places)).map(|c| c.addr()).collect();
@@ -989,9 +1049,13 @@ pub(crate) unsafe fn keep_second_teams_below(top: Option<League>, levels: &[Leve
 /// there are any. False when it has as many already.
 #[allow(clippy::too_many_arguments)]
 unsafe fn fill(top: Option<League>, record: u32, state: bool, same: &[Place], want: u32, below: &[Place], deeper: &[Place], play: &Play, beside: &[Place]) -> bool {
-    let (lower, nation) = (club_comp_record(read_u32(KEY_CLUB_COMP_A_LOWER_DIVISION) as u32), read_usize(record + competition::NATION));
+    let [premier, lower] = [KEY_CLUB_COMP_A_PREMIER_DIVISION, KEY_CLUB_COMP_A_LOWER_DIVISION].map(|key| club_comp_record(read_u32(key)));
+    let nation = read_usize(record + competition::NATION);
     let division = |c: &Club| read_usize(c.addr() + field(state));
-    let best_first = |list: &mut Vec<Club>, newcomers: i32| list.sort_by_cached_key(|c| (last_place(*c, state).unwrap_or(newcomers), -(c.reputation() as i32)));
+    // a place counts in a league the hub knows: in the names the database has for the countries nobody plays it says nothing, and it is
+    // 0 for a club that has not played yet; of those clubs, the ones of the country's best division come first
+    let placed = |c: &Club| last_place(*c, state).filter(|place| *place > 0 && (state || central::id_of(division(c)).is_some()));
+    let best_first = |list: &mut Vec<Club>, newcomers: i32| list.sort_by_cached_key(|c| (placed(c).unwrap_or(newcomers), !state && division(c) != premier, -(c.reputation() as i32)));
     let mut own: Vec<Club> = clubs().filter(|c| division(c) == record || plays_at(*c, same)).collect();
     if own.len() == (want as usize) {
         return false;
@@ -1016,7 +1080,10 @@ unsafe fn fill(top: Option<League>, record: u32, state: bool, same: &[Place], wa
         central_b_teams::ruled(nation) && !first.is_null() && [beside, below, deeper].iter().any(|level| plays_at(first, level))
     };
     let of_nation = |c: &Club| c.nation().addr() == nation && division(c) != record && !plays_at(*c, same) && if state { !under_its_first(c) } else { !kept_down(*c, record, play.season.year) };
-    let mut pool: Vec<Club> = Vec::new();
+    // a league the database has nobody in: its clubs are in one the database calls something else, and not in the level below
+    let unknown = |c: &Club| !state && own.is_empty() && !matches!(division(c), 0) && division(c) != lower && central::id_of(division(c)).is_none();
+    let mut pool: Vec<Club> = clubs().filter(|c| unknown(c) && of_nation(c)).collect();
+    best_first(&mut pool, i32::MAX);
     for from in 0..2 {
         if pool.len() + own.len() >= (want as usize) {
             break;
@@ -1258,8 +1325,11 @@ pub(crate) unsafe fn begin_after_another(league: League) {
 /// second teams from going up (`table.b_teams`).
 unsafe fn kept_down(club: Club, record: u32, year: i32) -> bool {
     let first = central_b_teams::first_team(club);
-    !first.is_null()
-        && (first.division().addr() == record || Play::of(record, year).is_some_and(|p| central_b_teams::kept_out(club, record, &p)) || Play::of(club.division().addr(), year).is_some_and(|p| p.value("table.b_teams").str() == Some("barred")))
+    let barred = || Play::of(club.division().addr(), year).is_some_and(|p| p.value("table.b_teams").str() == Some("barred"));
+    if first.is_null() {
+        return central_b_teams::is_second(club) && barred(); // (one known by its name alone)
+    }
+    first.division().addr() == record || Play::of(record, year).is_some_and(|p| central_b_teams::kept_out(club, record, &p)) || barred()
 }
 
 /// How many of the relegated keep their place when fewer clubs come up for them: the first ones of the table, as the ones reprieved for a ground.

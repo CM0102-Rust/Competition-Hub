@@ -22,7 +22,7 @@
   ]
  },
  "engine": "data",
- "identity": {"db": "Taça Fares Lopes", "db_aliases": ["Copa Fares Lopes"], "nation": "bra", "roles": []},
+ "identity": {"db": "Taça Fares Lopes", "db_aliases": ["Copa Fares Lopes", "Brazilian Taca Fares Lopes"], "nation": "bra", "roles": []},
  "class": {"type": "group_cup", "modes": {}},
  "optional": true,
  "needs": ["bra_ce_cearense"],

@@ -30,8 +30,8 @@
     "en": "The hosts are always Tonga and Fiji; those from 2028 onwards are not known."
    },
    {
-    "pt": "O clube de cada país é o de maior reputação que não está na OFC Pro League.",
-    "en": "The club of each country is the one with the highest reputation that is not in the OFC Pro League."
+    "pt": "O clube de cada país é o mais bem colocado da liga que não está na OFC Pro League ou, se a carreira não a joga, o de maior reputação.",
+    "en": "The club of each country is the best placed of the league that is not in the OFC Pro League or, when the career does not play it, the one of highest reputation."
    },
    {"pt": "O banco e as substituições não foram encontrados: 9 e 5.", "en": "The bench and substitutions were not found: 9 and 5."}
   ]
@@ -192,58 +192,186 @@
   }
  ],
  "entrants": [
-  {"from": {"nation": "American Samoa"}, "order": "reputation", "count": 1},
-  {"from": {"nation": "Cook Islands"}, "order": "reputation", "count": 1},
-  {"from": {"nation": "Samoa"}, "order": "reputation", "count": 1},
-  {"from": {"nation": "Tonga"}, "order": "reputation", "count": 1},
+  {"from": {"db": "American Samoa First Division"}, "last_season": true, "order": "position", "max_per_nation": 1},
+  {"from": {"nation": "American Samoa"}, "order": "reputation", "max_per_nation": 1},
+  {"from": {"db": "Cook Islands First Division", "db_aliases": ["Cook Islands Round Cup"]}, "last_season": true, "order": "position", "max_per_nation": 1},
+  {"from": {"nation": "Cook Islands"}, "order": "reputation", "max_per_nation": 1},
+  {"from": {"db": "Samoa First Division", "db_aliases": ["Samoa National League"]}, "last_season": true, "order": "position", "max_per_nation": 1},
+  {"from": {"nation": "Samoa"}, "order": "reputation", "max_per_nation": 1},
+  {"from": {"db": "Tonga First Division", "db_aliases": ["Tonga Major League"]}, "last_season": true, "order": "position", "max_per_nation": 1},
+  {"from": {"nation": "Tonga"}, "order": "reputation", "max_per_nation": 1},
   {"from": {"nation": ["American Samoa", "Cook Islands", "Samoa", "Tonga"]}, "order": "reputation", "fill_to": 4},
+  {
+   "from": {"db": "New Zealand First Division", "db_aliases": ["New Zealand National League"]},
+   "last_season": true,
+   "order": "position",
+   "exclude": {
+    "clubs": [
+     "Auckland FC", "South Island United", "Bula FC", "PNG Hekari", "Solomon Kings", "Tahiti United", "Vanuatu United", "Wellington Phoenix FC Reserves",
+     "Auckland FC Reserves"
+    ]
+   },
+   "max_per_nation": 1
+  },
   {
    "from": {"nation": "New Zealand"},
    "order": "reputation",
-   "count": 1,
-   "exclude": {"clubs": ["Auckland FC", "South Island United", "Bula FC", "PNG Hekari", "Solomon Kings", "Tahiti United", "Vanuatu United"]}
+   "exclude": {
+    "clubs": [
+     "Auckland FC", "South Island United", "Bula FC", "PNG Hekari", "Solomon Kings", "Tahiti United", "Vanuatu United", "Wellington Phoenix FC Reserves",
+     "Auckland FC Reserves"
+    ]
+   },
+   "max_per_nation": 1
+  },
+  {
+   "from": {"db": "Fiji Premier League"},
+   "last_season": true,
+   "order": "position",
+   "exclude": {
+    "clubs": [
+     "Auckland FC", "South Island United", "Bula FC", "PNG Hekari", "Solomon Kings", "Tahiti United", "Vanuatu United", "Wellington Phoenix FC Reserves",
+     "Auckland FC Reserves"
+    ]
+   },
+   "max_per_nation": 1
   },
   {
    "from": {"nation": "Fiji"},
    "order": "reputation",
-   "count": 1,
-   "exclude": {"clubs": ["Auckland FC", "South Island United", "Bula FC", "PNG Hekari", "Solomon Kings", "Tahiti United", "Vanuatu United"]}
+   "exclude": {
+    "clubs": [
+     "Auckland FC", "South Island United", "Bula FC", "PNG Hekari", "Solomon Kings", "Tahiti United", "Vanuatu United", "Wellington Phoenix FC Reserves",
+     "Auckland FC Reserves"
+    ]
+   },
+   "max_per_nation": 1
+  },
+  {
+   "from": {"db": "New Caledonia First Division", "db_aliases": ["New Caledonia Super Ligue"]},
+   "last_season": true,
+   "order": "position",
+   "exclude": {
+    "clubs": [
+     "Auckland FC", "South Island United", "Bula FC", "PNG Hekari", "Solomon Kings", "Tahiti United", "Vanuatu United", "Wellington Phoenix FC Reserves",
+     "Auckland FC Reserves"
+    ]
+   },
+   "max_per_nation": 1
   },
   {
    "from": {"nation": "New Caledonia"},
    "order": "reputation",
-   "count": 1,
-   "exclude": {"clubs": ["Auckland FC", "South Island United", "Bula FC", "PNG Hekari", "Solomon Kings", "Tahiti United", "Vanuatu United"]}
+   "exclude": {
+    "clubs": [
+     "Auckland FC", "South Island United", "Bula FC", "PNG Hekari", "Solomon Kings", "Tahiti United", "Vanuatu United", "Wellington Phoenix FC Reserves",
+     "Auckland FC Reserves"
+    ]
+   },
+   "max_per_nation": 1
+  },
+  {
+   "from": {"db": "Tahiti First Division", "db_aliases": ["Tahiti Ligue 1"]},
+   "last_season": true,
+   "order": "position",
+   "exclude": {
+    "clubs": [
+     "Auckland FC", "South Island United", "Bula FC", "PNG Hekari", "Solomon Kings", "Tahiti United", "Vanuatu United", "Wellington Phoenix FC Reserves",
+     "Auckland FC Reserves"
+    ]
+   },
+   "max_per_nation": 1
   },
   {
    "from": {"nation": "Tahiti"},
    "order": "reputation",
-   "count": 1,
-   "exclude": {"clubs": ["Auckland FC", "South Island United", "Bula FC", "PNG Hekari", "Solomon Kings", "Tahiti United", "Vanuatu United"]}
+   "exclude": {
+    "clubs": [
+     "Auckland FC", "South Island United", "Bula FC", "PNG Hekari", "Solomon Kings", "Tahiti United", "Vanuatu United", "Wellington Phoenix FC Reserves",
+     "Auckland FC Reserves"
+    ]
+   },
+   "max_per_nation": 1
+  },
+  {
+   "from": {"db": "Vanuatu Super League"},
+   "last_season": true,
+   "order": "position",
+   "exclude": {
+    "clubs": [
+     "Auckland FC", "South Island United", "Bula FC", "PNG Hekari", "Solomon Kings", "Tahiti United", "Vanuatu United", "Wellington Phoenix FC Reserves",
+     "Auckland FC Reserves"
+    ]
+   },
+   "max_per_nation": 1
   },
   {
    "from": {"nation": "Vanuatu"},
    "order": "reputation",
-   "count": 1,
-   "exclude": {"clubs": ["Auckland FC", "South Island United", "Bula FC", "PNG Hekari", "Solomon Kings", "Tahiti United", "Vanuatu United"]}
+   "exclude": {
+    "clubs": [
+     "Auckland FC", "South Island United", "Bula FC", "PNG Hekari", "Solomon Kings", "Tahiti United", "Vanuatu United", "Wellington Phoenix FC Reserves",
+     "Auckland FC Reserves"
+    ]
+   },
+   "max_per_nation": 1
+  },
+  {
+   "from": {"db": "Solomon Islands First Division", "db_aliases": ["Solomon Islands S-League"]},
+   "last_season": true,
+   "order": "position",
+   "exclude": {
+    "clubs": [
+     "Auckland FC", "South Island United", "Bula FC", "PNG Hekari", "Solomon Kings", "Tahiti United", "Vanuatu United", "Wellington Phoenix FC Reserves",
+     "Auckland FC Reserves"
+    ]
+   },
+   "max_per_nation": 1
   },
   {
    "from": {"nation": "Solomon Islands"},
    "order": "reputation",
-   "count": 1,
-   "exclude": {"clubs": ["Auckland FC", "South Island United", "Bula FC", "PNG Hekari", "Solomon Kings", "Tahiti United", "Vanuatu United"]}
+   "exclude": {
+    "clubs": [
+     "Auckland FC", "South Island United", "Bula FC", "PNG Hekari", "Solomon Kings", "Tahiti United", "Vanuatu United", "Wellington Phoenix FC Reserves",
+     "Auckland FC Reserves"
+    ]
+   },
+   "max_per_nation": 1
+  },
+  {
+   "from": {"db": "Papua New Guinea First Division", "db_aliases": ["Papua New Guinea Premier Soccer League"]},
+   "last_season": true,
+   "order": "position",
+   "exclude": {
+    "clubs": [
+     "Auckland FC", "South Island United", "Bula FC", "PNG Hekari", "Solomon Kings", "Tahiti United", "Vanuatu United", "Wellington Phoenix FC Reserves",
+     "Auckland FC Reserves"
+    ]
+   },
+   "max_per_nation": 1
   },
   {
    "from": {"nation": "Papua New Guinea"},
    "order": "reputation",
-   "count": 1,
-   "exclude": {"clubs": ["Auckland FC", "South Island United", "Bula FC", "PNG Hekari", "Solomon Kings", "Tahiti United", "Vanuatu United"]}
+   "exclude": {
+    "clubs": [
+     "Auckland FC", "South Island United", "Bula FC", "PNG Hekari", "Solomon Kings", "Tahiti United", "Vanuatu United", "Wellington Phoenix FC Reserves",
+     "Auckland FC Reserves"
+    ]
+   },
+   "max_per_nation": 1
   },
   {
    "from": {"nation": ["New Zealand", "Fiji", "New Caledonia", "Tahiti", "Vanuatu", "Solomon Islands", "Papua New Guinea"]},
    "order": "reputation",
    "fill_to": 11,
-   "exclude": {"clubs": ["Auckland FC", "South Island United", "Bula FC", "PNG Hekari", "Solomon Kings", "Tahiti United", "Vanuatu United"]}
+   "exclude": {
+    "clubs": [
+     "Auckland FC", "South Island United", "Bula FC", "PNG Hekari", "Solomon Kings", "Tahiti United", "Vanuatu United", "Wellington Phoenix FC Reserves",
+     "Auckland FC Reserves"
+    ]
+   }
   }
  ],
  "deal": null,

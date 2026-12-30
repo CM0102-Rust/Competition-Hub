@@ -63,8 +63,8 @@
  },
  "transfers": {
   "windows": [
-   {"open": "01/07", "open_moves_to": null, "close": "01/09", "close_moves_to": null},
-   {"open": "01/01", "open_moves_to": null, "close": "01/02", "close_moves_to": null}
+   {"open": "15/06", "close": "03/09", "open_moves_to": null, "close_moves_to": null},
+   {"open": "05/01", "close": "04/02", "open_moves_to": null, "close_moves_to": null}
   ],
   "loans": {"mode": "scotland", "same_division": {"sco_prm": false, "default": true}},
   "loan_end": "any_time",

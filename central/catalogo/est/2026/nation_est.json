@@ -51,5 +51,6 @@
   "age_rule": null,
   "cup_tied": {"mode": "none"},
   "late_signing": null
- }
+ },
+ "b_teams": {"in_cups": true}
 }

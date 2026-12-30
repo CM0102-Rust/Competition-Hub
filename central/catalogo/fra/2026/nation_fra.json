@@ -5,8 +5,8 @@
  "id": "fra",
  "label": "França",
  "about": {
-  "pt": "As regras do futebol francês em 2026/27. A temporada vai de agosto ao começo de junho, quando acabam os play-offs. Os clubes contratam de julho a 1º de setembro e em janeiro; entre as duas janelas, cada um pode comprar mais um jogador, o \"joker\", e quem está sem contrato assina quando quiser. Cinco cartões amarelos dão um jogo de suspensão, somando a liga e as copas.",
-  "en": "The rules of French football in 2026/27. The season runs from August to the beginning of June, when the play-offs end. Clubs sign players from July to the 1st of September and in January; between the two windows each may buy one more player, the \"joker\", and a player without a contract signs at any time. Five yellow cards bring a ban of one match, league and cups added up.",
+  "pt": "As regras do futebol francês em 2026/27. A temporada vai de agosto ao começo de junho, quando acabam os play-offs. Os clubes contratam de 15 de junho a 1º de setembro e em janeiro; entre as duas janelas, cada um pode comprar mais um jogador, o \"joker\", e quem está sem contrato assina quando quiser. Cinco cartões amarelos dão um jogo de suspensão, somando a liga e as copas.",
+  "en": "The rules of French football in 2026/27. The season runs from August to the beginning of June, when the play-offs end. Clubs sign players from the 15th of June to the 1st of September and in January; between the two windows each may buy one more player, the \"joker\", and a player without a contract signs at any time. Five yellow cards bring a ban of one match, league and cups added up.",
   "regulation": {
    "pt": "Regulamento administrativo da LFP e Carta do Futebol Profissional, edição 2024/25; a regra dos cartões é a de 2025/26",
    "en": "LFP administrative regulation and Charter of Professional Football, 2024/25 edition; the cards rule is that of 2025/26"
@@ -46,9 +46,9 @@
  },
  "transfers": {
   "windows": [
-   {"open": "01/07", "open_moves_to": null, "close": "01/09", "close_moves_to": null},
-   {"open": "02/09", "open_moves_to": null, "close": "31/12", "close_moves_to": null},
-   {"open": "01/01", "open_moves_to": null, "close": "01/02", "close_moves_to": null}
+   {"open": "15/06", "close": "01/09", "open_moves_to": null, "close_moves_to": null},
+   {"open": "02/09", "close": "31/12", "open_moves_to": null, "close_moves_to": null},
+   {"open": "01/01", "close": "01/02", "open_moves_to": null, "close_moves_to": null}
   ],
   "loans": {"mode": "window_only", "windows": [1, 3]},
   "loan_end": "window_only",

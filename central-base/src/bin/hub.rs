@@ -190,6 +190,8 @@ fn json_files(paths: &[String]) -> Result<Vec<PathBuf>, String> {
                 found.push(p);
             }
         }
+        // the card of a set of the catalogue ("_pacote.json") says what the set is, and is no file of the game
+        found.retain(|f| f == Path::new(given) || !f.file_name().is_some_and(|n| n.to_string_lossy().starts_with('_')));
         found.sort();
         found.sort_by_key(|f| f.parent() != Some(Path::new(given)));
         out.extend(found);
