@@ -82,6 +82,8 @@ Diga quando a temporada começa e acaba, os dias da semana, o descanso entre as 
 |---|---|---|
 | ![Prévia](docs/images/calendar-made.png) | ![Ajustes](docs/images/calendar-settings.png) | ![Conflitos](docs/images/calendar-clash.png) |
 
+**Começando agora? Veja o [guia do usuário (PDF)](docs/Competition-Hub-User-Guide.pdf)** (em inglês): instalar, incluir um país e mudar as regras dele, passo a passo, com imagens.
+
 [O editor inteiro, tela por tela](docs/COMPETITION_EDITOR.md) (em inglês), no modo claro e no escuro.
 
 ## NickPatcher, dentro do jogo

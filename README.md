@@ -85,6 +85,8 @@ Say when the season starts and ends, the days of the week, the rest between roun
 |---|---|---|
 | ![Preview](docs/images/calendar-made.png) | ![Settings](docs/images/calendar-settings.png) | ![Clashes](docs/images/calendar-clash.png) |
 
+**New here? Start with the [user guide (PDF)](docs/Competition-Hub-User-Guide.pdf)**: install, add a country and change its rules, step by step, with pictures.
+
 [The whole editor, screen by screen](docs/COMPETITION_EDITOR.md), in light mode and [in dark mode](docs/COMPETITION_EDITOR.md#dark-mode).
 
 ## NickPatcher, inside the game
