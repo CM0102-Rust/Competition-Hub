@@ -1470,7 +1470,7 @@ pub(crate) unsafe extern "C" fn club_screen_draw_fixtures_tab(top: i32, bottom: 
     let cancelling = exe::screenmanager_get_screen_param(sm, 0xe);
     let scroll_to_next = exe::screenmanager_get_screen_param(sm, 0xf);
     let header = area(current_human_display(), 0x6e, top as u32, 0x168, (top + 0x14) as u32, 2, 0, 1, 0, 1, 0, u32::MAX);
-    let nation_entry = (key_table() as i32 + exe::key_nation_index_of_club(club) as i8 as i32 * 0x48) as u32;
+    let nation_entry = (key_table() as i32 + exe::key_nation_index_of_club(club) as i32 * 0x48) as u32;
     let fm = read_usize(G_FIXTURE_MANAGER);
     let mut last = get_club_last_fixture_year(fm, club.addr());
     let current_year = read_u16(G_CURRENT_DATE_YEAR);
@@ -7618,7 +7618,7 @@ pub(crate) unsafe fn club_screen_draw_transfers_tab(top: i32, bottom: i32) {
     let mut past = get_screen_param(0x15);
     let mut past_count = get_screen_param(0x16) as i32;
     let mut season_year = get_screen_param(0x17) as u32;
-    let knr = key_table() + exe::key_nation_index_of_club(club) as i8 as i32 as u32 * 0x48;
+    let knr = key_table() + exe::key_nation_index_of_club(club) as i32 as u32 * 0x48;
     let mut title = [0u8; 0xc8];
     let mut current_year: u32;
     let mut ebp = top;

@@ -74,7 +74,7 @@ pub(crate) struct AppealPlan {
 /// Plan of a discipline appeal for person id under a rule: finds the entry and ban, computes reduced matches/days and
 /// whether the ban is lifted.
 pub(crate) unsafe fn appeal_plan(this: u32, id: u32, rule: u32, reduces: u32, minus_games: u32, minus_days: u32, new: u32, days_fixed: u32) -> AppealPlan {
-    let orgao = read_usize(read_usize(this).wrapping_add((rule as i8 as i32 as u32).wrapping_mul(4)));
+    let orgao = ruling_body_of_rule(this, rule as u8);
     let entrada = exe::rulingbody_find_or_add_discipline_entry(orgao, id, 0);
     let mut r = AppealPlan { body: orgao, entry: entrada, suspensao: 0, games: 0, days: 0, solta: false };
     if entrada == 0 || read_i16(entrada + ruling_body_entry::BAN_INDEX) == -1 {
@@ -165,12 +165,16 @@ pub(crate) unsafe extern "thiscall" fn get_slot_text(this: u32, person: u32, slo
     if rule == 0xff {
         return 0;
     }
-    exe::rulingbody_get_ban_text(read_usize(read_usize(this).wrapping_add((rule as i8 as i32 as u32).wrapping_mul(4))), person, out, size)
+    exe::rulingbody_get_ban_text(ruling_body_of_rule(this, rule), person, out, size)
 }
 
-/// Ruling body of rule (signed byte): [[this] + 4 x rule].
+/// Ruling body of rule: [[this] + 4 x rule]; 0 for one the table has no place for (0xff, none). The original reads the byte with a sign, which
+/// stops at 127; the hub's own bodies go to 254 (`cm0102_central::discipline::LAST_BODY`).
 pub(crate) unsafe fn ruling_body_of_rule(this: u32, rule: u8) -> u32 {
-    read_usize(read_usize(this).wrapping_add((rule as i8 as i32 as u32).wrapping_mul(4)))
+    if rule as u32 >= central_discipline::places() {
+        return 0;
+    }
+    read_usize(read_usize(this) + rule as u32 * 4)
 }
 
 /// Person id's 29-byte discipline record in [this+0x14] (4 slots of 5 bytes, history, stored ban count).
@@ -583,9 +587,9 @@ pub(crate) unsafe fn person_discipline_record(this: u32, id: u32) -> u32 {
     read_usize(this + discipline_fields::PERSON_RECORDS).wrapping_add(id.wrapping_mul(29))
 }
 
-/// Ruling body of rule (signed byte): [[this] + 4 x rule].
+/// Ruling body of rule: [[this] + 4 x rule].
 pub(crate) unsafe fn ruling_body_for_rule(this: u32, rule: u8) -> u32 {
-    read_usize(read_usize(this).wrapping_add((rule as i8 as i32 as u32).wrapping_mul(4)))
+    ruling_body_of_rule(this, rule)
 }
 
 /// The person's 14-byte entry in a ruling body (`exe::rulingbody_find_or_add_discipline_entry` without creating; +6 ban index).
@@ -792,11 +796,7 @@ pub(crate) unsafe extern "thiscall" fn discipline_new_season(this: u32, id: *con
     if competition.is_null() {
         return;
     }
-    let k = competition.discipline_rule() as i8;
-    if k == -1 {
-        return;
-    }
-    let rules = *((*(this as u32 as *const u32) as i32 + 4 * k as i32) as u32 as *const u32);
+    let rules = ruling_body_of_rule(this, competition.discipline_rule());
     if rules != 0 {
         central_discipline::new_season(rules);
     }
@@ -851,11 +851,7 @@ pub(crate) unsafe extern "thiscall" fn is_player_suspended(this: u32, player: u3
     if exe::rulingbody_is_player_banned(read_usize(tribunais), player, 1, extra, fixture) != 0 {
         return 1; // the general suspension
     }
-    let t = c.discipline_rule() as i8;
-    if t == -1 {
-        return 0;
-    }
-    let b = read_usize(tribunais.wrapping_add((t as i32 as u32).wrapping_mul(4)));
+    let b = ruling_body_of_rule(this, c.discipline_rule());
     if b == 0 || exe::rulingbody_is_player_banned(b, player, 0, extra, fixture) == 0 { // without the competition suspension
         return 0;
     }
@@ -941,7 +937,7 @@ pub(crate) unsafe extern "thiscall" fn is_one_booking_from_ban(this: u32, person
     if body == 0xff {
         return 0;
     }
-    let o = read_usize(read_usize(this).wrapping_add((body as i8 as i32 as u32).wrapping_mul(4) as u32));
+    let o = ruling_body_of_rule(this, body);
     if o == 0 {
         return 0;
     }
@@ -2030,7 +2026,7 @@ pub(crate) unsafe extern "thiscall" fn get_scope_text(this: u32, rules: u32, out
     } else {
         (world, continental) = (false, false);
     }
-    let body = |s: u8| read_usize(read_usize(this).wrapping_add((s as i8 as i32 as u32).wrapping_mul(4)));
+    let body = |s: u8| ruling_body_of_rule(this, s);
     let own_text = |s: u8| {
         let f: unsafe extern "thiscall" fn(u32, u32, i32, u32) -> u32 = core::mem::transmute((read_usize(read_usize(body(s)) + 0x10)) as usize); // vtable +0x10: the rule's scope text
         f(body(s), out, size, form);
@@ -2481,7 +2477,7 @@ pub(crate) unsafe extern "thiscall" fn handle_referee_assault(this: u32, row: u3
         if rule == 0xff {
             continue;
         }
-        let body = read_usize(read_usize(this + discipline_fields::RULING_BODIES) + 4 * (rule as i8 as i32 as u32));
+        let body = ruling_body_of_rule(this, rule);
         let entry = exe::rulingbody_find_or_add_discipline_entry(body, id, 0);
         if entry != 0 && read_i16(entry + ruling_body_entry::BAN_INDEX) > -1 {
             // the index goes in ax; the high part of eax is that of the entry's address (0x556d00 only reads the word)

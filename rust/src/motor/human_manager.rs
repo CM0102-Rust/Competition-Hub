@@ -493,7 +493,7 @@ pub(crate) unsafe extern "thiscall" fn can_watch_fixture(_this: u32, fixture: u3
     }
     let list_of: unsafe extern "stdcall" fn(u32, u32, u32) -> u32 = core::mem::transmute(FN_FIX_MAN_GET_FIXTURE_LIST_FOR_DATE as usize);
     let mut group = 0u8;
-    while (group as i8) < read_u8(G_KEY_NATION_ACTIVE_COUNT) as i8 {
+    while group < read_u8(G_KEY_NATION_ACTIVE_COUNT) {
         let mut d = [0u8; 8];
         let data = exe::new_date(d.as_mut_ptr() as u32, (fixture.day() as i16) as u16 as u32, (fixture.year() as i16) as u16 as u32);
         // simplification: the original pushes the group as a whole word (the upper bytes are stack leftover); 0x5ae6a0

@@ -44,11 +44,11 @@ pub(crate) unsafe extern "thiscall" fn check_postponement(this: u32, game: u32) 
     if home.division().addr() == 0 {
         return 0;
     }
-    let k: i8 = if !home.is_null() { exe::key_nation_index_of_club(home) as i8  } else { -1 };
+    let k: u8 = if !home.is_null() { exe::key_nation_index_of_club(home) } else { 0xff };
     if game.competition() != home.division() || read_u8(est + stadium::COVERED) != 0 {
         return 0;
     }
-    if (0..key_rows() as i8).contains(&k) {
+    if (0..key_rows() as u8).contains(&k) {
         let e = k as u32 * 0x48;
         let end = read_i16(key_table() + key_nation_record::END_DATE + e);
         let year = read_u16(key_table() + key_nation_record::END_DATE_YEAR + e);

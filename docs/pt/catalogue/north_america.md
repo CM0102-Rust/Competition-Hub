@@ -277,7 +277,7 @@
 
 | Competição | Clubes | Formato | Como funciona |
 |---|---|---|---|
-| **Mexican First Division** | 18 | Apertura e Clausura | Dois torneios curtos, Apertura e Clausura. Em cada um, 18 clubes jogam uma vez entre si; os oito primeiros vão a um mata-mata (liguilla) em ida e volta. Promoção e rebaixamento estão suspensos a partir de 2026/27. |
+| **Mexican First Division** | 18 | Apertura e Clausura | Dois torneios curtos, Apertura e Clausura. Em cada um, 18 clubes jogam uma vez entre si; os oito primeiros vão a um mata-mata (liguilla) em ida e volta. No empate passa o mais bem colocado; só a final tem prorrogação e pênaltis. Promoção e rebaixamento estão suspensos a partir de 2026/27. |
 | **Liga de Expansion MX** | 16 | Apertura e Clausura com final | Dezesseis clubes (Cruz Azul Hidalgo, Durango e Piratas são novos). Dois torneios de turno único com liguilla de oito clubes cada; os dois campeões se enfrentam no Campeão dos Campeões. |
 | **Mexican Third Division** | 18 | Pontos corridos | A Liga Premier foi reestruturada para 2026/27: uma nova categoria de topo, a Primeira Premier, com 18 clubes jogando todos contra todos, e a Premier A (dois grupos de 10) abaixo. Início previsto para 29/08/2026. Caem 2. |
 | **Mexican Champions Cup** | 2 | Supercopa em jogo único | Uma partida entre os campeões do Apertura e do Clausura da Liga MX. O vencedor disputa a Campeones Cup. |

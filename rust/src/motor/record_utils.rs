@@ -792,8 +792,8 @@ pub(crate) unsafe extern "thiscall" fn compare_cancel_unplayable_reserve_fixture
     let expected: Vec<[u8; 0x14]> = unplayable_reserve_fixtures(this).iter().map(|f| f[..0x14].try_into().unwrap()).collect();
     original_fn::<unsafe extern "thiscall" fn(u32)>(IDX_CANCEL_UNPLAYABLE_RESERVE_FIXTURES as u32)(this);
     let mut left = 0;
-    let mut k = 0i8;
-    while k < read_i8(G_KEY_NATION_ACTIVE_COUNT) {
+    let mut k = 0u8;
+    while k < read_u8(G_KEY_NATION_ACTIVE_COUNT) {
         let list = exe::fix_man_get_fixture_list_for_date(read_usize(G_FIXTURE_MANAGER), G_CURRENT_DATE, read_u8(G_CURRENT_DAY_SLICE) as u32, k as u8 as u32);
         if list != 0 {
             write_u32(list + llist::CURSOR, read_u32(list + llist::HEAD));
@@ -961,8 +961,8 @@ pub(crate) unsafe fn reserve_side_ok(club: u32, s: &ReserveSquad, min_young: i8)
 /// Today's reserve fixtures whose clubs cannot field reserve sides, copied (`fixture::SIZE` bytes each), in order.
 pub(crate) unsafe fn unplayable_reserve_fixtures(this: u32) -> Vec<[u8; fixture::SIZE as usize]> {
     let mut out = Vec::new();
-    let mut k = 0i8;
-    while k < read_i8(G_KEY_NATION_ACTIVE_COUNT) {
+    let mut k = 0u8;
+    while k < read_u8(G_KEY_NATION_ACTIVE_COUNT) {
         let list = exe::fix_man_get_fixture_list_for_date(read_usize(G_FIXTURE_MANAGER), G_CURRENT_DATE, read_u8(G_CURRENT_DAY_SLICE) as u32, k as u8 as u32);
         if list != 0 {
             write_u32(list + llist::CURSOR, read_u32(list + llist::HEAD));
@@ -1635,7 +1635,7 @@ pub(crate) unsafe fn stored_fixture(game: u32) -> Fixture {
 pub(crate) unsafe fn reserve_pairs_on(when: &[u8; 8]) -> Vec<(u32, u32)> {
     let record = key_comp_record(KEY_CLUB_COMP_RESERVE);
     let mut v = Vec::new();
-    for k in 0..read_i8(G_KEY_NATION_ACTIVE_COUNT).max(0) as u32 {
+    for k in 0..read_u8(G_KEY_NATION_ACTIVE_COUNT) as u32 {
         for slice in 0..3u32 {
             let l = exe::fix_man_get_fixture_list_for_date(read_usize(G_FIXTURE_MANAGER), when.as_ptr() as u32, slice, k);
             if l == 0 {

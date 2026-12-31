@@ -2,6 +2,7 @@
 //! changed before it goes into the project. What is drawn is a copy of the project (`model/country.rs`).
 
 use super::form::Form;
+use super::home::lack_of_clubs;
 use super::picker::{self, Item, Lists};
 use super::theme::{self, colors, small};
 use super::{pages, wizards, App, Page};
@@ -11,6 +12,7 @@ use crate::hub::schema::nation::SQUAD;
 use crate::hub::validate::{Finding, Level};
 use crate::model::bracket::{bracket, counted};
 use crate::model::catalogue::{Catalogue, Take};
+use crate::model::complete::{self, Lack};
 use crate::model::country::{self, Source, Start};
 use crate::model::project::{clubs, Edit, Project};
 use crate::model::tree::{cited, fold};
@@ -40,7 +42,7 @@ pub struct CountryPage {
     /// The page of the rules of the country that is open.
     block: Option<&'static str>,
     /// What is wrong with it, as of a revision of the copy and what is left out.
-    found: Option<((u64, usize), Vec<Finding>)>,
+    found: Option<((u64, usize), Vec<Finding>, Option<Lack>)>,
 }
 
 /// The pages of a country that are its rules, and the ones of a competition.
@@ -61,6 +63,8 @@ enum Asked {
     /// Another season to see the dates in.
     Year(i32),
     Say(String),
+    /// Its divisions take the clubs the database has for them.
+    Complete,
     Cancel,
     Folder,
 }
@@ -173,6 +177,11 @@ pub fn page(app: &mut App, ui: &mut Ui) {
                 Err(e) => app.say(e, true),
             }
             page.lists.read(d, lang, true);
+        },
+        Some(Asked::Complete) => if let (Some((_, Ok(d))), Some(key)) = (&mut page.made, page.nation) {
+            if let Some(key) = country::key_of_nation(d, key) {
+                complete::set_right(d, &key, lang);
+            }
         },
         Some(Asked::Year(year)) => app.year = year,
         Some(Asked::Say(text)) => app.say(text, false),
@@ -343,20 +352,18 @@ fn body(app: &App, page: &mut CountryPage, mut c: Option<&mut Catalogue>, ui: &m
     let now = (d.revision, out.len());
     if found.as_ref().is_none_or(|f| f.0 != now) {
         let whole = country::without(d, out, from, year, lang);
-        *found = Some((now, whole.findings(lang).into_iter().filter(|f| f.file == key || all.contains(&f.file)).collect()));
+        *found = Some((now, whole.findings(lang).into_iter().filter(|f| f.file == key || all.contains(&f.file)).collect(), complete::lack(&whole, &key)));
     }
-    let found = found.as_ref().map_or(&[][..], |f| &f.1);
+    let (found, lack) = found.as_ref().map_or((&[][..], None), |f| (&f.1[..], f.2.as_ref()));
     competitions(d, c, lists, found, year, lang, &sets, &all, out, open, ui, asked);
     of_the_country(d, lists, found, year, lang, &key, &all, block, ui, asked);
 
     // the end
     theme::card(ui, |ui| {
-        if let Some((asks, has)) = country::short(d, nation, all.iter().filter(|k| !out.contains(*k)).filter_map(|k| d.file(k)), country::first_season(p)) {
-            let few = match lang {
-                Lang::En => format!("⚠ The leagues ask for {asks} clubs, and your database has {has} of this country: the last divisions go short."),
-                Lang::Pt => format!("⚠ As ligas pedem {asks} clubes, e a sua base tem {has} deste país: as últimas divisões ficam incompletas."),
-            };
-            ui.label(RichText::new(few).size(13.5).color(colors(ui).yellow)); // with its ⚠
+        if let Some(lack) = lack {
+            if lack_of_clubs(ui, lack, lang) {
+                *asked = Some(Asked::Complete);
+            }
         }
         let errors: Vec<&Finding> = found.iter().filter(|f| f.level == Level::Error).collect();
         for f in errors.iter().take(4) {

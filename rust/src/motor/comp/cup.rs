@@ -1103,7 +1103,7 @@ pub(crate) unsafe fn cup_key_nation_index_of_comp(comp: u32) -> u8 {
 
 /// True when the competition is its nation's stored main cup ([0xb63d7e + 72 × index]).
 pub(crate) unsafe fn is_main_national_cup(comp: u32) -> bool {
-    read_usize((key_table() + key_nation_record::CUP).wrapping_add((cup_key_nation_index_of_comp(comp) as i8 as i32 * 72) as u32)) == comp
+    read_usize((key_table() + key_nation_record::CUP).wrapping_add((cup_key_nation_index_of_comp(comp) as i32 * 72) as u32)) == comp
 }
 
 /// Whether the cup winner (`cup_update_staff_records_for_status`, outcome 1) earns a UEFA Cup place.

@@ -5507,12 +5507,12 @@ pub(crate) unsafe fn transfer_tab_mood_squad(st: &mut TransferTab) {
     if st.flags() & 0x400 != 0 {
         covered!("tel08_3 transfer tab squad depth");
         let nation = club.nation();
-        let mut k: i8 = 0;
+        let mut k: u8 = 0;
         let mut in_window = false;
         if !nation.is_null() {
             k = exe::key_nation_index_of_nation(nation);
         }
-        if nation.is_null() || (0..key_rows() as i8).contains(&k) {
+        if nation.is_null() || (0..key_rows() as u8).contains(&k) {
             let t = (key_table() + key_nation_record::START_DATE).wrapping_add((k as i32 * 0x48) as u32);
             let day = read_i16(G_CURRENT_DATE);
             let year = read_u16(G_CURRENT_DATE + 2);

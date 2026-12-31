@@ -8020,7 +8020,7 @@ pub(crate) unsafe extern "thiscall" fn get_fixture_rules_scope(_this: u32, fixtu
         *kind = 0xff;
         return;
     }
-    let k = exe::key_nation_index_of_comp(comp) as i8;
+    let k = exe::key_nation_index_of_comp(comp);
     *nation = read_usize((key_table() as i32 + k as i32 * 72) as u32);
     *continent = fixture.competition().continent();
     *kind = match k {
@@ -9342,7 +9342,7 @@ pub(crate) unsafe extern "thiscall" fn update_transfer_window_news(this: u32, to
             exe::date_operator_3d(pd, c.as_mut_ptr() as u32, r);
             let (hd, ha) = (read_i16(today), read_i16(today + cm_date::YEAR));
             let (dd, da, dw) = (read_i16(pd), read_i16(pd + cm_date::YEAR), read_usize(pd + cm_date::YEAR) as u32);
-            let rules = |w: u32| read_usize(central_transfers::rules_slot(this.addr(), read_u8(w) as i8 as u32));
+            let rules = |w: u32| read_usize(central_transfers::rules_slot(this.addr(), read_u8(w) as u32));
             let aviso = |w: u32, code: u32| {
                 let rg = rules(w);
                 let f: unsafe extern "thiscall" fn(u32, u32, u32, u32) = core::mem::transmute((read_usize(read_usize(rg) + transfer_rules_vtable::POST_DEADLINE_NEWS)) as usize);

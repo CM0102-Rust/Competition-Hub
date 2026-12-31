@@ -512,10 +512,10 @@ pub(crate) unsafe extern "C" fn asia_cup_winner_find_club_nation_slot(club: u32,
 pub(crate) unsafe extern "C" fn asia_cup_winner_club_in_club_championship(club: u32) -> u32 {
     let mut champ = read_usize(0xad9c5c); // the Asian Club Championship, found once
     if champ == 0 {
-        let n = read_u8(G_KEY_NATION_ACTIVE_COUNT) as i8 as i16;
+        let n = read_u8(G_KEY_NATION_ACTIVE_COUNT) as i16;
         let mut k: i16 = 0;
         while k < n {
-            let entry = key_nation_entry(k as i8);
+            let entry = key_nation_entry(k as u8);
             let continent = read_usize(entry + 4);
             if continent != 0 && read_usize(continent) == read_usize(KEY_CONTINENT_ASIA) && read_usize(entry) == 0 {
                 covered!("cx03_17 asian club championship found");

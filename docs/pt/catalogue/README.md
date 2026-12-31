@@ -1,8 +1,8 @@
 # O catálogo
 
-1.107 competições de 226 países e torneios, em 33 formatos. Os arquivos têm as regras, não os times: a competição é jogada com os times da sua base.
+1.106 competições de 226 países e torneios, em 33 formatos. Os arquivos têm as regras, não os times: a competição é jogada com os times da sua base.
 
-- [Entre países](international.md): 102
+- [Entre países](international.md): 101
 - [Europa](europe.md): 340
 - [América do Sul](south_america.md): 203
 - [América do Norte, Central e Caribe](north_america.md): 94

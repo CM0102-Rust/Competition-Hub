@@ -19,7 +19,7 @@ What your folder has, what you changed, and where to begin.
 
 ## The catalogue
 
-1,107 competitions as they are, or were, really played. Look for a country, a tournament or a format. Each one says how it works, when it is played, what is not as in reality, and what changes in your game if you use it. Undo takes it all back.
+1,106 competitions as they are, or were, really played. Look for a country, a tournament or a format. Each one says how it works, when it is played, what is not as in reality, and what changes in your game if you use it. Undo takes it all back.
 
 ![catalogue](images/editor/02-catalogue.png)
 

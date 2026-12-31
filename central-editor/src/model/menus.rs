@@ -168,7 +168,7 @@ pub fn name_of(p: &Project, menu: &str, id: &str, lang: Lang) -> String {
     }
 }
 
-/// The row of the original's table of the world for a menu between nations; null for Africa's, which the game does not have.
+/// The row of the original's table of the world for a menu between nations; null for Africa's, which only has the hub's own.
 fn row_of_world(menu: &str) -> &'static Json {
     let rows = original(WORLD).map_or(&Json::Null, |w| w.get("key_rows"));
     let place = BETWEEN.iter().position(|b| *b == menu);
@@ -192,9 +192,9 @@ pub fn listed(p: &Project, menu: &str, lang: Lang) -> Vec<Listed> {
     let own = p.file(menu).filter(|_| original(menu).is_none()).map(|f| f.get("competitions").arr().iter().filter_map(cited).collect::<Vec<_>>());
     let new = |(key, f): &(&String, &Json)| is_comp(key) && original(key).is_none() && match nation {
         Some(n) => own.as_ref().map_or(f.at("identity.nation").str() == Some(n), |ids| ids.contains(&key.as_str())),
-        // one of a continent whose menu the game does not have goes with the clubs of the world
+        // one of no continent goes with the clubs of the world
         None => f.at("identity.nation").is_null() && f.at("class.type").str() != Some("league")
-            && f.at("identity.confederation").str().filter(|c| !row_of_world(c).is_null()).unwrap_or("world_clubs") == menu,
+            && f.at("identity.confederation").str().filter(|c| *c == "caf" || !row_of_world(c).is_null()).unwrap_or("world_clubs") == menu,
     };
     let mut more: Vec<_> = p.files().filter(new).map(|(key, f)| {
         ((f.at("class.type").str() != Some("league"), !f.at("rules.league_above").is_null(), f.at("identity.tier").int().unwrap_or(i64::MAX)), key.as_str())
@@ -754,7 +754,7 @@ mod tests {
         assert_eq!(all, files);
     }
 
-    /// The new ones of the player's: after the game's, the leagues first; of Africa, with the clubs of the world.
+    /// The new ones of the player's: after the game's, the leagues first; Africa's have a menu of their own.
     #[test]
     fn new_competitions_and_groups() {
         let mut p = Project::new();
@@ -770,7 +770,8 @@ mod tests {
         ], None, "");
         let last = |menu: &str, n: usize| listed(&p, menu, Lang::En).into_iter().rev().take(n).map(|l| (l.id, l.name)).collect::<Vec<_>>();
         assert_eq!(last("nation:bra", 2), [("bra_youth".into(), "Copa do Brasil Sub-20".into()), ("bra_rio_b".into(), "Rio 2".into())]);
-        assert_eq!((last("world_clubs", 1)[0].0.as_str(), &last("uefa", 1)[0]), ("caf_cup", &("uefa_new".to_string(), "A League With a Very Long".to_string())));
+        assert!(last("world_clubs", 1)[0].0 != "caf_cup" && listed(&p, MAIN, Lang::En).iter().any(|l| l.id == "caf"));
+        assert_eq!((last("caf", 1)[0].0.as_str(), &last("uefa", 1)[0]), ("caf_cup", &("uefa_new".to_string(), "A League With a Very Long".to_string())));
         let groups = line(&filled(&p, "nation:bra", true, Lang::En));
         assert_eq!(groups, "bra_nat_first bra_nat_second bra_nat_third - Copas/Cups[bra_cup bra_champ_cup] Estaduais/State championships[bra_reg_bahia bra_reg_central bra_reg_gaucho bra_reg_goias \
             bra_reg_minas_gerais bra_reg_north bra_reg_northeast bra_reg_parana bra_reg_pern Brazilian Rio de Janeiro State Championship[bra_reg_rio bra_rio_b] bra_reg_santa bra_reg_sp] bra_youth");

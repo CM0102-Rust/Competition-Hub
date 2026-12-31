@@ -6,6 +6,37 @@ A problem somebody reported says who did, how it showed and what was done. *Foun
 
 Unless a line says otherwise, a change in the rules is for a new career: careers in progress keep the rules they started with.
 
+## 1.0.8 (31 December 2026)
+
+**Reported**
+
+- **A champion after three matches in the Nicaraguan second division.** Reported by Marino Stuparich ([31 December](https://champman0102.co.uk/viewtopic.php?p=176801#p176801)).
+  - *How it showed:* "Nicaraguan Second Division (stage 0) could not be played; the table decides it", and a champion with five points.
+  - *Why:* the file asks for twelve clubs, the database had three or four, and the quarter-finals of eight were cancelled.
+  - *Now:* the game only plays complete divisions, and only offers a new country when its first division is complete. A division without its clubs is left out, with no matches and no champion. The editor tells it on its first page, with a button that fits the divisions to the clubs of your database.
+- **A knockout with fewer clubs than its bracket** is played by the best ones. Before, it was cancelled and the table decided it.
+
+**Changed**
+
+- **The Intercontinental Cup is one competition**, from August to December, as it really is: the African-Asian-Pacific Cup, the Derby of the Americas, the Challenger Cup and the final. The Derby waits for the final of the Libertadores of that year. The African-Asian-Pacific Cup is no longer a file of its own.
+- **The African club cups have a menu of their own**, beside the other continents'.
+- **A place left in a cup** no longer goes to a club that is in a continental cup, where the file leaves those out.
+- In a file, the name of a stage may go without the one of its round (`labels.alone`), and a stage may wait for the winner of a whole cup.
+
+**Found by us**, while checking the seasons of Brazil
+
+- **A league that chooses its clubs every year took the real ones of 2027 in a career that began before.** Now a list of clubs with a year holds for the season the career begins in, and from then on the league is as it was played.
+- **The four regional cups of Brazil** (Nordeste, Norte, Centro-Oeste and Sul-Sudeste) take the clubs of the state championships of the year before, as they really do. They waited for the ones of the same year.
+
+**Found by us**, while putting the files of 201 countries in one career for the reports of Marino Stuparich
+
+- **Countries left out without a word.** A career had room for 92 countries more than the original ones, and the rest were dropped, in the order of their codes: Uruguay, Venezuela and others.
+  - *Why:* the game kept the number of a country in half of a byte.
+  - *Now:* there is room for 219, more than the catalogue has. The Competitions menu, the transfer windows and the calendar take them all.
+- **No suspensions past the 84th new country.** Cards there gave no bans.
+  - *Now:* every country has them. A career already saved keeps the numbers its file has, and goes on as it was.
+- **"Database.cpp 401"** at the start of a career with nearly every country and the largest database size.
+
 ## 1.0.7 (30 December 2026)
 
 **Reported**

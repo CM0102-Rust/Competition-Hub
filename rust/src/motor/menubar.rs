@@ -312,7 +312,7 @@ pub(crate) unsafe extern "C" fn menubar_list_league_nations(area: u32, id: u32, 
     let mut target = order as u32;
     let (mut name, mut spaced) = ([0u8; 0x100], [0u8; 0x100]);
     for k in 0..key_rows() {
-        let nation = read_u8(order + k) as i8 as i32;
+        let nation = read_u8(order + k) as i32;
         let league = Nation(read_usize((key_table() as i32 + nation * 0x48) as u32));
         if league.is_null() {
             continue;
@@ -1790,27 +1790,32 @@ pub(crate) unsafe fn menubar_competitions_menu(area: u32, row: i32) {
     let no_wales = opt_start::welsh_league().is_some();
     let out = |entry: u32| read_usize(entry + key_nation_record::COMP_LIST) == 0 || (no_wales && read_usize(entry) != 0 && read_u32(read_usize(entry)) == read_u32(KEY_NATION_WALES));
     // the hub: the player's own order, names and submenus
-    let shown: Vec<i32> = (0..key_rows()).map(|i| read_i8(order + i) as i32).filter(|c| {
+    let shown: Vec<i32> = (0..key_rows()).map(|i| read_u8(order + i) as i32).filter(|c| {
         let nation = read_usize(key_row(*c));
         !out(key_row(*c)) && (*c < 3 || read_usize(key_row(*c) + key_nation_record::CONTINENT) != 0 || nation != 0 && read_u8(nation + nation::LEAGUE_SELECTED) != 0)
     }).collect();
+    let shown = central_menu::with_africa(shown);
+    let africa_before = shown.iter().position(|c| *c == central_menu::AFRICA).map(|at| shown.get(at + 1).copied()); // (the row it goes before, if any)
     let later = submenus_as_they_open(&shown);
-    if let Some(rows) = central_menu::main(&shown) {
+    if let Some(rows) = central_menu::main(&shown).filter(|_| shown.len() <= MANY_COUNTRIES) {
         return central_menu::put(&rows, comps, &mut |at, what| match what {
             central_menu::Put::One(k, name) => {
                 let named = |name: &[u8]| add_menu_item(SCREEN_MANAGER, at, name.as_ptr() as u32, 0, 0) as u32;
-                let item = name.map_or_else(|| menubar_competitions_title(shown[k as usize] as i8, at), named);
-                menubar_competitions_submenu(shown[k as usize] as i8, item, later);
+                let item = name.map_or_else(|| menubar_competitions_title(shown[k as usize] as u8, at), named);
+                menubar_competitions_submenu(shown[k as usize] as u8, item, later);
                 at
             }
             _ => menubar_put(at, what, 0, 0),
         });
     }
     for i in 0..key_rows() {
-        let c = read_i8(order + i);
+        let c = read_u8(order + i);
         let entry = (key_table() as i32 + c as i32 * 0x48) as u32;
         if out(entry) {
             continue;
+        }
+        if africa_before == Some(Some(c as i32)) {
+            menubar_competitions_submenu(central_menu::AFRICA as u8, menubar_competitions_title(central_menu::AFRICA as u8, comps), later);
         }
         let mut at = comps;
         if c > 2 && read_usize(entry + key_nation_record::CONTINENT) == 0 {
@@ -1833,24 +1838,44 @@ pub(crate) unsafe fn menubar_competitions_menu(area: u32, row: i32) {
                 core::mem::transmute::<usize, MenubarThis3>(0x66a360 as usize)(s, MENUBAR_TEXT, 0x7d0, last as u32);
                 let header = add_menu_item(SCREEN_MANAGER, comps, MENUBAR_TEXT, 0, 0) as u32;
                 part = add_menu_area(SCREEN_MANAGER, header) as u32;
+                if later {
+                    wait_to_open(part, header, Waits::Part(Vec::new()));
+                }
             } else if exe::nation_menu_split_part_count(s) == 1 {
                 part = comps;
             }
             at = part;
+            if later && at != comps {
+                if let Some((_, _, Waits::Part(countries))) = LATE.lock().unwrap_or_else(|e| e.into_inner()).waiting.last_mut() {
+                    countries.push(c);
+                }
+                continue;
+            }
         }
         let item = menubar_competitions_title(c, at);
         menubar_competitions_submenu(c, item, later);
     }
 }
 
-/// The submenus of the Competitions menu that wait to be opened (`fill_submenu`): the address of the area of each, its owner
-/// and the row of its country. And the one filled last, with what its area and the screen had before it.
-struct Late {
-    waiting: Vec<(u32, i16, i8)>,
-    filled: Option<(u32, i16, i8, Vec<u8>, [i16; 3])>,
+/// The most rows the player's own layout of the whole menu may have: it makes the area of every country at once, and a screen
+/// takes 249 areas and refuses the rest without a word, its own among them.
+const MANY_COUNTRIES: usize = 127;
+
+/// What a submenu of the Competitions menu that waits to be opened has in it: the competitions of a row of the table of key nations, or
+/// the countries of a part of them ("Nations A-B"), each with a submenu that waits.
+enum Waits {
+    Country(u8),
+    Part(Vec<u8>),
 }
 
-static LATE: std::sync::Mutex<Late> = std::sync::Mutex::new(Late { waiting: Vec::new(), filled: None });
+/// The submenus that wait to be opened (`fill_submenu`): the address of the area of each, its owner and what goes in. And the ones
+/// filled, each inside the one before it, with what its area and the screen had before.
+struct Late {
+    waiting: Vec<(u32, i16, Waits)>,
+    filled: Vec<(u32, i16, Waits, Vec<u8>, [i16; 3])>,
+}
+
+static LATE: std::sync::Mutex<Late> = std::sync::Mutex::new(Late { waiting: Vec::new(), filled: Vec::new() });
 
 /// Whether some submenu waits (asked at every popup that opens).
 static SOME_LATE: AtomicBool = AtomicBool::new(false);
@@ -1861,59 +1886,75 @@ static SOME_LATE: AtomicBool = AtomicBool::new(false);
 /// below it. (Another machine of a network game has the screen from a packet, whole.)
 unsafe fn submenus_as_they_open(shown: &[i32]) -> bool {
     let mut late = LATE.lock().unwrap_or_else(|e| e.into_inner());
-    (late.waiting, late.filled) = (Vec::new(), None); // of the screen before
+    (late.waiting, late.filled) = (Vec::new(), Vec::new()); // of the screen before
     SOME_LATE.store(false, Relaxed);
-    central::any() && read_u32(MENUBAR_NETWORK_GAME) == 0 && shown.iter().map(|c| 4 + read_i32(key_row(*c) + key_nation_record::COMP_COUNT).max(0)).sum::<i32>() > 300
+    central::any() && read_u32(MENUBAR_NETWORK_GAME) == 0 && shown.iter().filter(|c| **c != central_menu::AFRICA).map(|c| 4 + read_i32(key_row(*c) + key_nation_record::COMP_COUNT).max(0)).sum::<i32>() > 300
 }
 
 /// The submenu of a row of the table of key nations under `item`, filled now or as it opens.
-unsafe fn menubar_competitions_submenu(c: i8, item: u32, later: bool) {
+unsafe fn menubar_competitions_submenu(c: u8, item: u32, later: bool) {
     let add_menu_area: MenubarThis1 = core::mem::transmute(FN_SCREENMANAGER_ADD_MENU_AREA as usize);
     let menu = add_menu_area(SCREEN_MANAGER, item) as u32;
     if !later {
         return menubar_competitions_of(c, menu);
     }
+    wait_to_open(menu, item, Waits::Country(c));
+}
+
+unsafe fn wait_to_open(menu: u32, item: u32, what: Waits) {
     if menu as i16 != -1 {
-        LATE.lock().unwrap_or_else(|e| e.into_inner()).waiting.push((display_area_at(current_human_display(), menu as i16), item as i16, c));
+        LATE.lock().unwrap_or_else(|e| e.into_inner()).waiting.push((display_area_at(current_human_display(), menu as i16), item as i16, what));
         SOME_LATE.store(true, Relaxed);
     }
 }
 
-/// A popup is about to open (`area_open_popup`): one that waits gets its competitions, in the place of the last one that did,
-/// which is closed by then: its items are the last of the screen, and go.
+/// A popup is about to open (`area_open_popup`): one that waits is filled, in the place of the ones filled before it and closed by
+/// then: their items and areas are the last of the screen, and go.
 pub(crate) unsafe fn fill_submenu(area: u32) {
     if !SOME_LATE.load(Relaxed) {
         return;
     }
     let mut late = LATE.lock().unwrap_or_else(|e| e.into_inner());
     let owner = read_i16(area + area_fields::OWNER_ITEM);
-    let Some(at) = late.waiting.iter().position(|w| (w.0, w.1) == (area, owner)).filter(|_| read_i16(area + area_fields::ITEM_COUNT) == 0) else { return };
+    let this = |w: &(u32, i16, Waits)| (w.0, w.1) == (area, owner);
+    if read_i16(area + area_fields::ITEM_COUNT) != 0 || !late.waiting.iter().any(this) {
+        return;
+    }
     let d = current_human_display();
     let counts = [display_list::ITEM_COUNT, display_life::AREA_COUNT, display_list::AREA_ORDER_COUNT].map(|count| d + count);
-    if let Some((last, owner, c, was, had)) = late.filled.take_if(|filled| read_u32(filled.0 + area_fields::IS_OPEN) == 0) {
+    while late.filled.last().is_some_and(|filled| read_u32(filled.0 + area_fields::IS_OPEN) == 0) {
+        let Some((last, owner, what, was, had)) = late.filled.pop() else { break };
+        late.waiting.retain(|w| w.0 < display_area_at(d, had[1])); // the ones inside it
         (had[0]..read_i16(counts[0])).for_each(|k| display_method(0x5eef00, display_item_at(d, k))); // their images
         (had[1]..read_i16(counts[1])).for_each(|a| display_method(0x4031a0, display_area_at(d, a)));
         counts.iter().zip(had).for_each(|(count, had)| write_i16(*count, had));
         core::ptr::copy_nonoverlapping(was.as_ptr(), last as *mut u8, was.len());
-        late.waiting.push((last, owner, c));
+        late.waiting.push((last, owner, what));
     }
-    let (_, _, c) = late.waiting.remove(at);
+    let Some(at) = late.waiting.iter().position(this) else { return };
+    let (_, _, what) = late.waiting.remove(at);
+    drop(late); // (what goes in may wait in its turn)
     let had = counts.map(|count| read_i16(count));
     let was = core::slice::from_raw_parts(area as *const u8, display_list::AREA_SIZE as usize).to_vec();
     let sent = read_u32(DISPLAY_PACKET_BUFFER + network_buffer::POS); // (what the bar's own items leave there goes with the screen's)
-    menubar_competitions_of(c, (area - display_area_at(d, 0)) / display_list::AREA_SIZE);
+    let menu = (area - display_area_at(d, 0)) / display_list::AREA_SIZE;
+    match &what {
+        Waits::Country(c) => menubar_competitions_of(*c, menu),
+        Waits::Part(countries) => countries.iter().for_each(|c| menubar_competitions_submenu(*c, menubar_competitions_title(*c, menu), true)),
+    }
     write_u32(DISPLAY_PACKET_BUFFER + network_buffer::POS, sent);
     area_layout(area);
     (had[1]..read_i16(counts[1])).for_each(|a| area_layout(display_area_at(d, a)));
-    late.filled = Some((area, owner, c, was, had));
+    LATE.lock().unwrap_or_else(|e| e.into_inner()).filled.push((area, owner, what, was, had));
 }
 
 /// The entry of a row of the table of key nations in the menu `at`: "World Cup" (a menu entry), "International",
 /// "Worldwide Club", a continent's adjective or a nation's name.
-unsafe fn menubar_competitions_title(c: i8, at: u32) -> u32 {
+unsafe fn menubar_competitions_title(c: u8, at: u32) -> u32 {
     let text: MenubarSprintf = core::mem::transmute(FN_LANGLIB_SPRINTF as usize);
     let add_menu_item: MenubarThis4 = core::mem::transmute(FN_SCREENMANAGER_ADD_MENU_ITEM as usize);
-    let entry = key_row(c as i32);
+    let entry = if c as i32 == central_menu::AFRICA { 0 } else { key_row(c as i32) };
+    let continent = if entry == 0 { central_rows::continent("caf") } else { read_usize(entry + key_nation_record::CONTINENT) };
     match c {
         0 => {
             menubar_text(0xa16284);
@@ -1923,9 +1964,9 @@ unsafe fn menubar_competitions_title(c: i8, at: u32) -> u32 {
             text(MENUBAR_TEXT, if c == 1 { 0xa16248 } else { 0xa16210 }, MENUBAR_EMPTY);
             add_menu_item(SCREEN_MANAGER, at, MENUBAR_TEXT, 0, 0) as u32
         }
-        _ if read_usize(entry + key_nation_record::CONTINENT) != 0 => {
+        _ if continent != 0 => {
             let mut adjective = [0u8; 100];
-            exe::get_continent_adjective(read_usize(entry + key_nation_record::CONTINENT), adjective.as_mut_ptr(), 100, 0x14);
+            exe::get_continent_adjective(continent, adjective.as_mut_ptr(), 100, 0x14);
             add_menu_item(SCREEN_MANAGER, at, adjective.as_ptr() as u32, 0, 0) as u32
         }
         _ => add_menu_item(SCREEN_MANAGER, at, read_usize(entry) + 4, 0, 0) as u32,
@@ -1951,12 +1992,13 @@ unsafe fn menubar_put(at: u32, what: central_menu::Put, link: u32, record: u32) 
 }
 
 /// What the menu of a row of the table of key nations lists: its competitions, then its awards and the ranking.
-unsafe fn menubar_competitions_of(c: i8, menu: u32) {
+unsafe fn menubar_competitions_of(c: u8, menu: u32) {
     let add_menu_item: MenubarThis4 = core::mem::transmute(FN_SCREENMANAGER_ADD_MENU_ITEM as usize);
     let separator: MenubarThis1 = core::mem::transmute(FN_MENUBAR_ADD_SEPARATOR as usize);
     let find_nation_awards: MenubarThis1 = core::mem::transmute(FN_AWARD_MANAGER_FIND_NATION_AWARDS as usize);
     let awards_of = |w: u32| read_u32(read_usize(read_usize(w + 4)) + 5) as u32;
-    let entry = key_row(c as i32);
+    let of_africa = c as i32 == central_menu::AFRICA; // (no row of the table, no awards)
+    let entry = if of_africa { 0 } else { key_row(c as i32) };
     if let Some((rows, records)) = central_menu::of_row(c as i32) {
         central_menu::put(&rows, menu, &mut |at, what| {
             let record = if let central_menu::Put::One(k, _) = what { records[k as usize] } else { 0 };
@@ -1977,6 +2019,9 @@ unsafe fn menubar_competitions_of(c: i8, menu: u32) {
             }
             k += 1;
         }
+    }
+    if of_africa {
+        return;
     }
     let nation = read_usize(entry);
     if nation != 0 {

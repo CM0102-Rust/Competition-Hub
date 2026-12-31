@@ -1844,7 +1844,7 @@ pub(crate) unsafe fn news_fixture_list(news: u32, body: u32, out: u32) -> u32 {
     let f = news_format();
     let comp = news_comp(read_u32(news + 5));
     let year = read_u16(news + news_item::DATA + 0x8) as i32;
-    let nation = exe::key_nation_index_of_comp(comp) as i8 as i32;
+    let nation = exe::key_nation_index_of_comp(comp) as i32;
     let mut season = [0u8; 0xc8];
     let sp = season.as_mut_ptr() as u32;
     let gs = news_g(comp + competition::SHORT_GENDER_NAME);

@@ -1069,8 +1069,7 @@ pub(crate) unsafe extern "thiscall" fn compare_euro_champ_set_predicted_position
 /// Original: `EuroChamp::create_knockout_stage` (0x57bb40, euro_champ.cpp, thiscall, ret 0).
 pub(crate) unsafe extern "thiscall" fn euro_champ_create_knockout_stage(this: u32) {
     let league = League(this);
-    let rule = league.discipline_rule() as i8 as i32 as u32;
-    let ruling_body = read_usize(read_usize(read_usize(G_DISCIPLINE)) + rule.wrapping_mul(4));
+    let ruling_body = ruling_body_of_rule(read_usize(G_DISCIPLINE), league.discipline_rule());
     exe::rulingbody_reset_bookings_for_club(ruling_body, 0);
     let teams = exe::crt_malloc(0x20);
     if teams == 0 {

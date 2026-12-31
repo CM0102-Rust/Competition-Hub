@@ -110,7 +110,7 @@ unsafe fn block_of(year: i32) -> Option<u32> {
 
 /// Every match of a block, by day.
 unsafe fn each(block: u32, see: &mut dyn FnMut(Fixture)) {
-    let groups = read_i8(G_KEY_NATION_ACTIVE_COUNT).max(0) as u32;
+    let groups = read_u8(G_KEY_NATION_ACTIVE_COUNT) as u32;
     for lists in (0..366 * 3).map(|slot| read_usize(block + 4 * slot)).filter(|l| *l != 0) {
         for list in (0..groups).map(|g| read_usize(lists + 4 * g)).filter(|l| *l != 0) {
             let mut node = Llist(list).head(); // the game's own cursor stays where it is

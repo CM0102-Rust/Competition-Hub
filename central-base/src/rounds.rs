@@ -612,6 +612,28 @@ pub fn fit(table: &mut Vec<u8>, clubs: usize, late: &[usize]) -> Result<(), usiz
     Ok(())
 }
 
+/// Who plays a knockout that is laid out by its `seeds`, two by two as they meet, when there are fewer `clubs` than those, and who meets whom:
+/// the places of the clubs from the best (1), in the order of the draw. The best ones play the round they are enough for, so that nobody waits
+/// for a rival: of eight places the first four are two semi-finals, 4th v 1st and 3rd v 2nd. `winners`: how many the knockout leaves.
+pub fn shorter(seeds: &[u8], clubs: usize, winners: usize) -> Vec<u8> {
+    let mut size = 2 * winners.max(1);
+    while 2 * size <= clubs {
+        size *= 2;
+    }
+    let mut pairs: Vec<u8> = seeds.to_vec();
+    while pairs.len() > size && pairs.len() % 2 == 0 {
+        pairs = pairs.chunks(2).map(|pair| pair[0].min(pair[1])).collect();
+    }
+    let mut whole = pairs.clone();
+    whole.sort();
+    if size > clubs || !whole.iter().copied().eq(1..=size as u8) {
+        let n = size.min(clubs - clubs % 2) as u8; // the best against the worst
+        return (1..=n / 2).flat_map(|k| [n + 1 - k, k]).collect();
+    }
+    let worst_first = seeds.first() > seeds.get(1); // as the file writes its pairs: who is at home first
+    pairs.chunks(2).flat_map(|pair| if (pair[0] > pair[1]) == worst_first { [pair[0], pair[1]] } else { [pair[1], pair[0]] }).collect()
+}
+
 /// The one round of the matches between clubs level on points: every pair is a tie of it, the last included.
 pub fn fit_ties(table: &mut Vec<u8>, clubs: usize) {
     table.truncate(CUP_RECORD);
@@ -624,6 +646,18 @@ pub fn fit_ties(table: &mut Vec<u8>, clubs: usize) {
 mod tests {
     use super::*;
     use crate::library::LIBRARY;
+
+    #[test]
+    fn a_knockout_of_fewer_clubs() {
+        let eight = [8, 1, 5, 4, 7, 2, 6, 3];
+        for clubs in 4..8 {
+            assert_eq!(shorter(&eight, clubs, 1), [4, 1, 3, 2]);
+        }
+        assert_eq!([2, 3].map(|clubs| shorter(&eight, clubs, 1)), [[2, 1], [2, 1]]);
+        assert_eq!(shorter(&[1, 4, 2, 3], 3, 1), [1, 2]); // the best at home first, as the file has it
+        assert_eq!((shorter(&eight, 6, 4), shorter(&eight, 5, 2)), (vec![6, 1, 5, 2, 4, 3], vec![4, 1, 3, 2])); // four go through, and two
+        assert!(shorter(&eight, 1, 1).is_empty() && shorter(&eight, 0, 1).is_empty());
+    }
 
     #[test]
     fn the_rounds_for_the_clubs_there_are() {

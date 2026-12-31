@@ -753,6 +753,7 @@ static PARENT: Kind = Choice(&[("parent", "The same as the competition", "O mesm
 
 pub static LABELS: &[Field] = &[
     f("stage", "Stage", "Fase", "The name of the stage on the screens and in the news; its groups come together under it", "O nome da fase nas telas e nas notícias; os grupos dela aparecem juntos sob ele", TEXT_IN_TWO),
+    f("alone", "Without the round", "Sem a rodada", "The name goes alone, without the one of the round: \"Derby of the Americas\", and not \"Semi Final of the Derby of the Americas\"", "O nome vai sozinho, sem o da rodada: \"Dérbi das Américas\", e não \"Meia Final do Dérbi das Américas\"", Bool),
     f("gender", "Gender of the name", "Gênero do nome", "For \"o\" or \"a\" before the name, in the languages that have them", "Para o \"o\" ou \"a\" antes do nome: o Quadrangular, a Taça Rio", GENDER),
     f("groups", "Groups", "Grupos", "The name of each group, the first one's first", "O nome de cada grupo, a partir do primeiro", List(&TEXT_IN_TWO)),
 ];

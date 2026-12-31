@@ -2383,9 +2383,9 @@ pub(crate) unsafe fn transfer_window_open(person: Staff, club: Club) -> bool {
         exe::key_nation_index_of_nation((c2.nation().addr() as u32) as u32)
     } else {
         // simplification: the original reads the low byte of the slot of the `clube` argument (the pointer), not an index
-        club.addr() as u8 as i8
+        club.addr() as u8
     };
-    if k < 0 || k as u32 >= key_rows() {
+    if k as u32 >= key_rows() {
         return false;
     }
     let t = key_table() + key_nation_record::START_DATE + (k as u32) * 0x48;

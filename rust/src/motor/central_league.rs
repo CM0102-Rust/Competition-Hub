@@ -243,7 +243,7 @@ pub(crate) unsafe fn bar_b_teams(table: League, play: &Play) {
 pub(crate) unsafe extern "thiscall" fn create_table(this: u32) -> u32 {
     let league = League(this);
     let Some(play) = Play::at(this) else { return 0 };
-    if !play.group_cup() && (central_foreign::rests(league.competition().addr()) || central_turnover::waits_for_another(league.competition().addr(), &play)) {
+    if !play.group_cup() && (central_nation::is_short(league.competition().addr()) || central_foreign::rests(league.competition().addr()) || central_turnover::waits_for_another(league.competition().addr(), &play)) {
         central_mend::idle(league);
         return 1;
     }

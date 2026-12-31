@@ -345,7 +345,9 @@ unsafe extern "thiscall" fn create_schedule(this: u32, stage: u32, rounds: *mut 
     if !of_league.is_null() {
         *of_league = 0;
     }
-    *label = play.value("table.label").int().unwrap_or(0) as i16;
+    // (the name its file gives the knockout it begins with, as the stages after it)
+    let said = play.value("table.label");
+    *label = central_labels::of(play.value("stages.0.labels"), said, 0).map_or_else(|| said.int().unwrap_or(0) as i16, |n| n as i16);
     if cup.round_table() != 0 {
         let own = core::slice::from_raw_parts(cup.round_table() as *const u8, (cup.round_count().max(0) as u32 * (rounds::CUP_RECORD as u32)) as usize);
         return give_rounds(own, rounds::CUP_RECORD as u32, rounds);

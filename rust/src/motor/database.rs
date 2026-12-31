@@ -9693,6 +9693,8 @@ pub(crate) unsafe fn trim_resize_tables(size: u32, old_count: i32, kept: i32, pl
     ];
     for (row, (table, p)) in (0x18e..).zip(moved) {
         if p != read_usize(table) {
+            linha(&format!("Database.cpp {}: table {:#x} had to move: {} people of {} kept and {} virtual, {} player sheets, {} non-players, {} preferences", row, table, kept, old_count,
+                virtual_staff, players, non_players, prefs));
             database_fatal_error(row);
         }
     }
@@ -11307,10 +11309,7 @@ pub(crate) unsafe fn load_db_size_linked(text: &[u8], step: &mut i32, extension:
             0x15 => { load_db_add(G_CITY_COUNT, n); b.shared = b.shared.wrapping_add(mul(n, 0x38)); }
             0x16 => {
                 write_i32(LOAD_DB_PREFERENCES_COUNT, n.wrapping_add(spare));
-                // a small database (the one of the legends has 2385 people) grows when its virtual people are added (`trim_resize_tables`),
-                // and the game stops when the table has to move for it
-                let room = if n < 10_000 { 10_000 } else { 0 };
-                load_db_malloc(G_PREFERENCES_TABLE, mul(n.wrapping_add(spare).wrapping_add(room), 0x34), 0xa8c);
+                load_db_malloc(G_PREFERENCES_TABLE, mul(n.wrapping_add(spare).wrapping_add(preferences_room(n)), 0x34), 0xa8c);
             }
             _ => {}
         }
@@ -11480,7 +11479,7 @@ pub(crate) unsafe fn load_db_convert_staff_v1() {
     }
     let n = read_i32(LOAD_DB_STAFF_V1_COUNT);
     write_i32(LOAD_DB_PREFERENCES_COUNT, n.wrapping_add(read_i32(LOAD_DB_RESERVE_MANAGER_ROWS)));
-    load_db_malloc(G_PREFERENCES_TABLE, read_i32(LOAD_DB_PREFERENCES_COUNT).wrapping_mul(0x34), 0xfaa);
+    load_db_malloc(G_PREFERENCES_TABLE, (read_i32(LOAD_DB_PREFERENCES_COUNT) + preferences_room(n)).wrapping_mul(0x34), 0xfaa);
     let copy = |to: u32, from: u32, bytes: u32| core::ptr::copy_nonoverlapping(from as *const u8, to as *mut u8, bytes as usize);
     for k in 0..n.max(0) as u32 {
         let p = Staff(read_usize(G_STAFF_TABLE) + k * staff::SIZE);
@@ -12050,6 +12049,13 @@ pub(crate) const LOAD_DB_STEPS: u32 = 0x2e;
 pub(crate) const LOAD_DB_RESERVE_COMPS: i32 = 0x7f;
 
 pub(crate) const LOAD_DB_FREE_PEOPLE: i32 = 0x59d8;
+
+/// Rows more in the table of preferences, which grows when the virtual people are added (`trim_resize_tables`), and the game stops
+/// ("Database.cpp 401") when it has to move for it: a small database (the one of the legends has 2385 people) and one with the
+/// leagues of nearly every country, which loses almost nobody.
+fn preferences_room(n: i32) -> i32 {
+    if n < 10_000 || central::any() { 10_000 } else { 0 }
+}
 
 /// The free people of a new career, whom `database_generate_extra_non_playing_staff` turns into the staff the clubs lack.
 ///

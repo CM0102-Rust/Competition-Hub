@@ -2206,7 +2206,7 @@ pub(crate) unsafe extern "thiscall" fn staff_contract_set_to_desired_contract(th
         let day = exe::utils_random(0x1c) + 1;
         let mut dmy = [0u16; 4];
         let day_of_year = read_u16(exe::date_date_549f70(&mut dmy, day as u32, month as u32, opt_start::year_or("STAFF_CONTRACT::set_to_desired_contract", 0x7ce, -3) as u32, u32::MAX)); // option start_year: 0x861e36
-        let k = exe::key_nation_index_of_club(club) as i8 as i32;
+        let k = exe::key_nation_index_of_club(club) as i32;
         let mut year = read_u16(G_CURRENT_DATE_YEAR);
         if read_u32((key_table() as i32 + 72 * k) as u32 + key_nation_record::SPLIT_SEASON_FLAG) != 0 {
             year = year.wrapping_add(1);

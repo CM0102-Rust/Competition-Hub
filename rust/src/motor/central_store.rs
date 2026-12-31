@@ -8,7 +8,7 @@
 use super::*;
 use cm0102_central::country;
 use cm0102_central::database::Database;
-use cm0102_central::discipline::{number_bodies, OWN};
+use cm0102_central::discipline::{number_bodies, LAST_BODY, LAST_BODY_BEFORE, OWN};
 use cm0102_central::fit::copied;
 pub(crate) use cm0102_central::discipline::WORLD;
 use cm0102_central::json::{object, Json};
@@ -26,6 +26,9 @@ use std::sync::{Arc, Mutex, MutexGuard, OnceLock};
 const VERSION: i64 = 2;
 /// In the state of a career: whether the competitions turned off are the last to get a ruling body.
 const LAST_THE_ONES_OFF: &str = "off_last";
+/// In the state of a career: whether its ruling bodies go to `LAST_BODY`. One of before has them to `LAST_BODY_BEFORE`, and its save has the
+/// lists of those alone, one after the other: with more of them, each would read another's.
+const MANY_BODIES: &str = "many_bodies";
 
 /// A file of the player's.
 struct Edited {
@@ -208,7 +211,8 @@ impl Store {
         let mut order: Vec<usize> = (0..files.len()).collect();
         order.sort_by_key(place);
         let mut sorted: Vec<(&str, Json)> = order.iter().map(|k| core::mem::replace(&mut files[*k], ("", Json::Null))).collect();
-        number_bodies(&mut sorted).into_iter().for_each(announce);
+        let most = if self.state.get(MANY_BODIES).bool() == Some(true) { LAST_BODY } else { LAST_BODY_BEFORE };
+        number_bodies(&mut sorted, most).into_iter().for_each(announce);
         order.into_iter().zip(sorted).for_each(|(k, f)| files[k] = f);
         self.edited.iter_mut().zip(files).for_each(|(e, (_, file))| e.file = Arc::new(file));
         self
@@ -463,7 +467,7 @@ fn from_folder() -> Store {
         s.add(&doc, &name).unwrap_or_else(|e| announce(format!("central: {} left out: {}", name, e)));
     }
     s.own_cards();
-    s.state = object([(LAST_THE_ONES_OFF, true.into())]); // (of a pack taken from a save: the memory of another career)
+    s.state = object([(LAST_THE_ONES_OFF, true.into()), (MANY_BODIES, true.into())]); // (of a pack taken from a save: the memory of another career)
     s.numbered()
 }
 
@@ -955,6 +959,23 @@ mod tests {
         s.add(&Json::parse(r#"{"format": "cm0102-central", "kind": "competition", "id": "x_gold_cup", "class": {"type": "group_cup"}, "rules": {"club_type": 4}}"#).unwrap(), "test").unwrap();
         s.own_cards();
         assert_eq!(bodies(&s.numbered()), (Some(0), None));
+    }
+
+    /// A career of before keeps the numbers of its bodies, which its save has; a new one has them for every country of the catalogue.
+    #[test]
+    fn the_bodies_of_a_career_of_before_stay() {
+        let last = |state: &str| {
+            let files: Vec<String> = (0..100).map(|k| format!(r#"{{"format": "cm0102-central", "kind": "competition", "id": "eng_x{k}", "identity": {{"nation": "eng"}}, "class": {{"type": "cup"}}, "constructor": {{"discipline": "own"}}}}"#)).collect();
+            let mut s = Store::new();
+            s.add(&Json::parse(&format!(r#"{{"format": "cm0102-central", "kind": "pack", "files": [{}]{state}}}"#, files.join(","))).unwrap(), "test").unwrap();
+            let s = s.numbered();
+            let mut back = Store::new();
+            back.add(&s.pack(), "test").unwrap();
+            let of = |s: &Store| s.edited.iter().filter_map(|e| e.file.at("discipline.rule_set").int()).max();
+            assert_eq!(of(&s), of(&back.numbered()), "the save gives the same");
+            of(&s)
+        };
+        assert_eq!((last(""), last(r#", "state": {"many_bodies": true}"#)), (Some(127), Some(142)));
     }
 
     /// A competition the database lacks goes into the save with the reputation worked out; one whose file says it keeps the file's, and one the

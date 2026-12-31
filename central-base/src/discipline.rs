@@ -15,7 +15,10 @@ pub const WORLD: &str = "world";
 /// The rule set of the first body of the hub's own, after the game's 43, and the last one there may be: the game reads it as
 /// a signed byte.
 pub const OWN_BODIES: i64 = 43;
-const LAST_BODY: i64 = 127;
+/// The last number a body may have: the game keeps it in a byte, and 0xff is none.
+pub const LAST_BODY: i64 = 254;
+/// The last one of the careers of before (1.0.7), which read that byte with a sign.
+pub const LAST_BODY_BEFORE: i64 = 127;
 /// What a competition whose cards count in it alone says in `constructor.discipline`.
 pub const OWN: &str = "own";
 
@@ -864,13 +867,13 @@ fn number_of(bodies: &[Json], id: &str) -> Option<i64> {
 /// alone ("discipline": "own"; `body_of_its_own`). A competition that names a body of its nation ("discipline": "national") gets
 /// the number; a new one that names none, or that found no number left, goes by the nation's. Between nations the bodies are
 /// the world's, and it goes by its continent's: with none, as the ones of North America, of Africa and of the world, its cards
-/// give no bans, as in the original's. Returns what the log is to say.
-pub fn number_bodies(files: &mut [(&str, Json)]) -> Vec<String> {
+/// give no bans, as in the original's. `last` is the last number of the career. Returns what the log is to say.
+pub fn number_bodies(files: &mut [(&str, Json)], last: i64) -> Vec<String> {
     let comps: Vec<String> = LIBRARY.iter().map(|x| x.0).chain(files.iter().map(|f| f.0)).map(String::from).collect();
     let comps: Vec<&str> = comps.iter().map(String::as_str).collect();
     let given = |f: &(&str, Json)| f.1.get("discipline").arr().iter().filter_map(|b| b.get("rule_set").int()).collect::<Vec<_>>();
     let taken: Vec<i64> = files.iter().flat_map(given).collect(); // the numbers a nation's file gives by itself
-    let mut free = (OWN_BODIES..=LAST_BODY).filter(|n| !taken.contains(n));
+    let mut free = (OWN_BODIES..=last).filter(|n| !taken.contains(n));
     let mut owners = Vec::new();
     for (key, file) in files.iter_mut().filter(|(key, f)| (key.starts_with("nation:") || *key == WORLD) && !f.get("discipline").arr().is_empty()) {
         for body in file.at_mut("discipline").and_then(Json::arr_mut).into_iter().flatten().filter(|b| *key != WORLD && b.get("rule_set").is_null()) {
@@ -901,7 +904,7 @@ pub fn number_bodies(files: &mut [(&str, Json)]) -> Vec<String> {
                 file.set("discipline", body);
                 file.set("constructor.discipline", next);
             } else {
-                said.push(format!("central: {}: there are {} ruling bodies already: its cards count with the ones of its country or continent", key, LAST_BODY + 1));
+                said.push(format!("central: {}: there are {} ruling bodies already: its cards count with the ones of its country or continent", key, last + 1));
                 file.remove("discipline");
                 file.set("constructor.discipline", library(key).map_or(Json::Null, |f| f.at("constructor.discipline").clone()));
             }
@@ -971,8 +974,8 @@ pub fn edited_rules(files: &[(&str, &Json)], comps: &[&str]) -> (Vec<(u8, Rule)>
     }
     for (key, body) in files.iter().flat_map(|(key, f)| bodies(f).iter().map(move |b| (key, b))) {
         let name = format!("central: {} discipline {}", key, body.get("id").str().unwrap_or("?"));
-        let Some(set) = body.get("rule_set").int().filter(|n| (0..0x80).contains(n)) else { // the game reads it as a signed byte
-            said.push(format!("{}: no \"rule_set\" from 0 to 127, left out", name));
+        let Some(set) = body.get("rule_set").int().filter(|n| (0..=LAST_BODY).contains(n)) else {
+            said.push(format!("{}: no \"rule_set\" from 0 to {}, left out", name, LAST_BODY));
             continue;
         };
         let (owner, was) = library.iter().find(|(_, b)| b.get("rule_set").int() == Some(set)).map_or((*key, &Json::Null), |(k, b)| (*k, b));
@@ -1155,7 +1158,7 @@ mod tests {
             ("caf_new", file(r#"{"kind": "competition", "identity": {"confederation": "caf"}, "class": {"type": "cup"}}"#)),
             ("fifa_new", file(r#"{"kind": "competition", "identity": {"confederation": "fifa"}, "class": {"type": "cup"}}"#)),
         ];
-        let said = number_bodies(&mut files);
+        let said = number_bodies(&mut files, LAST_BODY_BEFORE);
         assert_eq!(said, ["central: aut_league: nation:aut has no ruling body \"cup\": the matches give no bans"]);
         let at = |k: usize, path: &str| files[k].1.at(path).int();
         assert_eq!([at(0, "discipline.0.rule_set"), at(2, "discipline.0.rule_set"), at(2, "discipline.1.rule_set")], [Some(43), Some(44), Some(45)]);
@@ -1191,7 +1194,7 @@ mod tests {
             ("caf_new", comp(r#""confederation": "caf""#, "cup", "")),
             ("eng_stage", Json::parse(r#"{"kind": "competition", "identity": {"nation": "eng"}, "constructor": {"discipline": "national"}, "stages": [{"discipline": "own"}]}"#).unwrap()),
         ];
-        let said = number_bodies(&mut files);
+        let said = number_bodies(&mut files, LAST_BODY_BEFORE);
         assert_eq!(said, ["central: eng_bad: discipline: mode \"by_magic\" is not one of: per_yellows, points, match_window: the rule of its country or continent holds",
             "central: eng_stage: nation:eng has no ruling body \"own\": the matches give no bans"]);
         for (k, (key, file)) in files[1..9].iter().enumerate() {
@@ -1214,7 +1217,7 @@ mod tests {
         assert!(rules.iter().filter(|r| r.0 >= 43).all(|r| r.1.red.league_points.is_none()));
 
         let mut many: Vec<_> = (0..87).map(|_| ("eng_many", comp(eng, "cup", r#", "stages": [{"discipline": "own"}]"#))).collect();
-        let said = number_bodies(&mut many);
+        let said = number_bodies(&mut many, LAST_BODY_BEFORE);
         assert_eq!(said, ["central: eng_many: there are 128 ruling bodies already: its cards count with the ones of its country or continent"; 2]);
         for path in ["constructor.discipline", "stages.0.discipline"] {
             assert_eq!([84, 85, 86].map(|k| many[k].1.at(path).int()), [Some(127), Some(9), Some(9)], "{path}");
@@ -1226,7 +1229,7 @@ mod tests {
         let stray = Json::parse(&format!(r#"{{"kind": "competition", "identity": {{{eng}}}, "constructor": {{"discipline": "national"}}, "discipline": {}}}"#, PLAIN)).unwrap();
         let mut files = [("nation:aut", aut), ("eng_a", comp(eng, "cup", "")), ("eng_stray", stray), ("eng_b", comp(eng, "cup", ""))];
         files[2].1.set("discipline.rule_set", 43i64);
-        number_bodies(&mut files);
+        number_bodies(&mut files, LAST_BODY_BEFORE);
         assert_eq!([1, 2, 3].map(|k| files[k].1.at("constructor.discipline").int()), [Some(43), Some(9), Some(45)]);
         assert_eq!([1, 2, 3].map(|k| files[k].1.at("discipline.rule_set").int()), [Some(43), None, Some(45)]);
     }
@@ -1262,8 +1265,8 @@ mod tests {
         }
         // the number of another file's body, or none
         assert!(edit("nation:ger", &[("discipline.0.rule_set", "9")]).1[0].ends_with("rule set 9 is of nation:eng, left out"));
-        for none in ["-1", "128", "null"] {
-            assert!(edit("nation:ger", &[("discipline.0.rule_set", none)]).1[0].ends_with("no \"rule_set\" from 0 to 127, left out"));
+        for none in ["-1", "255", "null"] {
+            assert!(edit("nation:ger", &[("discipline.0.rule_set", none)]).1[0].ends_with("no \"rule_set\" from 0 to 254, left out"));
         }
         let twice = edit("nation:ger", &[("discipline.0.scale", "20"), ("discipline.1.rule_set", "13")]);
         assert_eq!((twice.0.len(), twice.0[0].1.scale, twice.1[1].as_str()), (1, 20, "central: nation:ger discipline cup: rule set 13 again, left out"));

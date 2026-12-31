@@ -95,7 +95,40 @@ impl Made {
     }
 }
 
-/// The nations of the player's files that go in the table: the ones this database has, the game's own left out.
+/// In the state of a career: the nations and the divisions its database has too few clubs for (`mend::without_clubs`), by the keys of their files.
+/// They are said when a career begins and hold for all of it; a career of before has none.
+const WITHOUT_CLUBS: &str = "without_clubs";
+
+fn has_no_clubs(key: &str) -> bool {
+    central_store::with_state(WITHOUT_CLUBS, |list| list.arr().iter().any(|k| k.str() == Some(key)))
+}
+
+/// Whether a division of a new country is not played in this career, for want of clubs: it rests every season, and no menu has it.
+pub(crate) unsafe fn is_short(record: u32) -> bool {
+    central::any() && central::id_of(record).is_some_and(has_no_clubs)
+}
+
+impl Made {
+    /// Its divisions without clubs in this database, and the nation itself when the first one is of them.
+    unsafe fn without_clubs(&self) -> Vec<&'static str> {
+        let year = read_u16(G_CURRENT_DATE_YEAR) as i32;
+        let plays = self.competitions().into_iter().filter_map(|record| central_play::Play::of(record, year));
+        let leagues: Vec<(&'static str, i64)> = plays.filter(|p| (p.is_division() || p.value("class.type").str() == Some("league")) && !p.by_state()).map(|p| (p.id, p.clubs() as i64)).collect();
+        let clubs = central_turnover::clubs().filter(|c| !c.nation().is_null() && read_u32(c.nation().addr()) == self.row && !central_b_teams::is_second(*c)).count() as i64;
+        let short = cm0102_central::mend::without_clubs(&leagues.iter().map(|l| l.1).collect::<Vec<_>>(), clubs);
+        let mut out: Vec<&'static str> = leagues.iter().zip(&short).filter(|(_, short)| **short).map(|(l, _)| l.0).collect();
+        if short.first() == Some(&true) {
+            out.insert(0, self.key);
+        }
+        if !out.is_empty() {
+            central::announce(format!("central: {}: the database has {} clubs, and its divisions take {}: not played: {}", self.key, clubs, leagues.iter().map(|l| l.1.to_string()).collect::<Vec<_>>().join(" + "), out.join(", ")));
+        }
+        out
+    }
+}
+
+/// The nations of the player's files that go in the table: the ones this database has, the game's own left out, and the ones without the
+/// clubs for their first division.
 unsafe fn made() -> Vec<Made> {
     if !central::any() {
         return Vec::new();
@@ -118,6 +151,14 @@ unsafe fn made() -> Vec<Made> {
             Some(row) => out.push(Made { key, file, row }),
         }
     }
+    if central_rows::fresh() {
+        let mut without: Vec<Json> = Vec::new();
+        for made in &out {
+            without.extend(made.without_clubs().into_iter().map(Json::from));
+        }
+        central_store::set_state(WITHOUT_CLUBS, without.into());
+    }
+    out.retain(|m| !has_no_clubs(m.key));
     out.sort_by_key(|m| m.key); // the same order in every career with the same files
     out.truncate((KEY_ROWS_MAX - ORIGINAL_ROWS) as usize);
     out

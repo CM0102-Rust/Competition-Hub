@@ -172,7 +172,7 @@ pub(crate) unsafe extern "C" fn job_information_screen_build() {
     // the original's part area starts uninitialised; it is always set before use when the split has 1 or 2 parts
     let mut part_area: u32 = 0;
     for i in 0..key_rows() {
-        let n = Nation(read_usize((key_table() as i32 + read_u8(order + i) as i8 as i32 * 0x48) as u32));
+        let n = Nation(read_usize((key_table() as i32 + read_u8(order + i) as i32 * 0x48) as u32));
         if n.is_null() || n.league_selected() & 3 == 0 {
             continue;
         }
@@ -1417,7 +1417,7 @@ pub(crate) unsafe fn manager_stats_nation_menu(nation: i32, cols: &mut [u8; 8]) 
     exe::new_nation_menu_split(sp, 0, order, 1);
     let mut part_area = 0u32; // ponytail: uninitialised in the original, always set before use
     for k in 0..key_rows() {
-        let e = Nation(read_usize(key_table() + (read_i8(order + k) as i32 * 0x48) as u32));
+        let e = Nation(read_usize(key_table() + (read_u8(order + k) as i32 * 0x48) as u32));
         if e.is_null() || e.league_selected() & 3 == 0 {
             continue;
         }

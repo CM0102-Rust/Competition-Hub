@@ -184,7 +184,7 @@ mod tests {
     /// Brazil with 60 clubs, from 8000 down by 100, and `leagues` leagues of ten clubs somewhere else, each 500 above the one before
     /// and one level up.
     fn database(leagues: i32) -> Database {
-        let f = folder(&format!("standing_{leagues}"), CLUBS);
+        let f = folder(&format!("standing_{leagues}_{:?}", std::thread::current().id()), CLUBS); // (two tests at once ask for the same leagues)
         let mut db = Database::open(&f.0).unwrap();
         let (club, comp) = (db.clubs[0].clone(), db.comps[0].clone());
         db.clubs.retain(|c| c.name == "Brazil"); // the national team, which is no club

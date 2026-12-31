@@ -2398,7 +2398,7 @@ pub(crate) unsafe extern "stdcall" fn friendly_is_club_free_on_date(data: u32, c
     exe::date_operator_3d(pb, p0, r);
     let nation = Nation((club.nation().addr() as u32) as u32);
     if k != 0 && exe::database_is_national_team(club) == 0 && !nation.is_null() && nation.league_selected() != 0 {
-        let reg = ((exe::key_nation_index_of_nation(nation) as u32) as u8 as i8 as i32 * 72) as u32;
+        let reg = exe::key_nation_index_of_nation(nation) as u32 * 72;
         let start = (key_table() + key_nation_record::START_DATE).wrapping_add(reg); // the key nation’s season
         let (iano, idia) = (read_u16(start + 2), read_u16(start + 0) as i16);
         if iano < read_u16(pb + 2) || (iano == read_u16(pb + 2) && idia < read_u16(pb + 0) as i16) {

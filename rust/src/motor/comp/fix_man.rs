@@ -77,9 +77,9 @@ pub(crate) unsafe extern "thiscall" fn fix_man_daily_update(this: u32) {
             let ontem = read_i16(exe::date_sub_days(G_CURRENT_DATE, pc, 1)) as u16 as u32;
             for fatia in 0..3u32 {
                 let lists = read_usize(this + (ontem * 3 + fatia) * 4);
-                let mut k: i8 = 0;
-                while k < read_u8(G_KEY_NATION_ACTIVE_COUNT) as i8 {
-                    let list = read_usize(lists + k as i32 as u32 * 4);
+                let mut k: u8 = 0;
+                while k < read_u8(G_KEY_NATION_ACTIVE_COUNT) {
+                    let list = read_usize(lists + k as u32 * 4);
                     let mut in_the = read_usize(list + 6);
                     write_usize(list + llist::CURSOR, in_the);
                     while in_the != 0 {
@@ -158,7 +158,7 @@ pub(crate) unsafe extern "thiscall" fn get_fixture_list(this: u32, year: u32, da
         b = read_usize(b + fixture_manager::OTHER_YEAR);
     }
     let i = (day & 0xffff) as u32 * 3 + (slice & 0xff) as u32;
-    read_usize(read_usize(b + i * 4) + (kind as u8 as i8) as i32 as u32 * 4)
+    read_usize(read_usize(b + i * 4) + kind as u8 as u32 * 4)
 }
 
 /// Reads fixtures_<year>.tmp: each 0x4f-byte fixture gets its club, competition and stadium pointers and goes into the
@@ -226,7 +226,7 @@ pub(crate) unsafe extern "thiscall" fn load_fixtures(this: u32) {
             0
         };
         j.set_stadium(stadium);
-        let k = exe::comp_active_key_nation_of_fixture(comp, j) as i8;
+        let k = exe::comp_active_key_nation_of_fixture(comp, j);
         let day = (j.day() as i16) as u16 as u32; // cqd6: the day of the loaded match
         let list = read_usize(read_usize(this + (day * 3 + j.time_slice() as u32) * 4) + k as i32 as u32 * 4);
         covered!("cqd_6 match loaded");
@@ -533,8 +533,8 @@ pub(crate) unsafe extern "thiscall" fn find_fixture_clashes(this: u32, game: u32
     for k in 0..7 {
         a[k] = k as u8;
     }
-    let key = exe::comp_active_key_nation_of_fixture(game.competition(), game) as i8;
-    a[7] = key as u8;
+    let key = exe::comp_active_key_nation_of_fixture(game.competition(), game);
+    a[7] = key;
     let mut n: u32 = 8;
     let home = game.home_club();
     if !home.is_null() && home.division().addr() != 0 {
@@ -565,7 +565,7 @@ pub(crate) unsafe extern "thiscall" fn find_fixture_clashes(this: u32, game: u32
     }
     for i in 0..n.saturating_sub(1) {
         for j in i + 1..n {
-            if (a[i as usize] as i8) > -1 && a[i as usize] == a[j as usize] {
+            if a[i as usize] != 0xff && a[i as usize] == a[j as usize] {
                 a[j as usize] = 0xff;
             }
         }
@@ -973,9 +973,9 @@ pub(crate) unsafe extern "thiscall" fn add_fixture(this: u32, game: u32, clear: 
         }
     }
     let year = game.year();
-    let mut key: i8 = 0;
+    let mut key: u8 = 0;
     if year == read_u16(this + fixture_manager::YEAR) {
-        key = exe::comp_active_key_nation_of_fixture(game.competition().addr(), game) as i8;
+        key = exe::comp_active_key_nation_of_fixture(game.competition().addr(), game);
         exe::fixture_manager_add_away_trip_illness_risk(this, game);
         if exe::database_is_national_team(game.home_club().addr()) != 0 && exe::database_is_national_team(game.away_club().addr()) != 0 && (game.home_goals() as u8) == 0xff {
             let c = game.competition().addr();
@@ -1058,7 +1058,7 @@ pub(crate) unsafe extern "thiscall" fn set_year(this: u32, year: u32) -> u32 {
             exe::fixture_manager_set_year(other, vizinho as u32);
         }
     }
-    let n = || read_u8(G_KEY_NATION_ACTIVE_COUNT) as i8;
+    let n = || read_u8(G_KEY_NATION_ACTIVE_COUNT);
     for day in 0..0x16eu32 {
         if n() > 0 {
             let base = this + 8 + day * 0xc;
@@ -1696,7 +1696,7 @@ pub(crate) unsafe fn calendar_year_block(fm: u32, f: Fixture) -> u32 {
 
 /// Fixture list in block b for the fixture's day (+0x2a), time slice (+0x3f) and key nation.
 pub(crate) unsafe fn fixture_list_in_block(b: u32, f: Fixture) -> u32 {
-    let n = (exe::comp_active_key_nation_of_fixture(f.competition(), f) as i8) as i32;
+    let n = exe::comp_active_key_nation_of_fixture(f.competition(), f) as i32;
     let k = f.day() as u32 * 3 + f.time_slice() as u32;
     read_usize((read_usize(b + k * 4) as i32 + n * 4) as u32)
 }
@@ -2127,7 +2127,7 @@ pub(crate) unsafe extern "thiscall" fn is_stadium_in_use(this: u32, stadium: u32
     let mut groups = [0u8, 1, 2, 3, 4, 5, 6, 7, (exe::comp_active_key_nation_of_stadium(stadium) as u32) as u8];
     for i in 0..8 {
         for j in i + 1..9 {
-            if groups[i] as i8 >= 0 && groups[i] == groups[j] {
+            if groups[i] != 0xff && groups[i] == groups[j] {
                 groups[j] = 0xff;
             }
         }
@@ -2343,7 +2343,7 @@ pub(crate) unsafe extern "thiscall" fn new_fixture_manager(this: u32, year: u32,
     }
     write_u16(this + fixture_manager::YEAR, year as u16);
     write_u8(this + fixture_manager::LEAP_YEAR, (exe::date_is_leap_year(year) != 0) as u8);
-    let nations = || read_i8(G_KEY_NATION_ACTIVE_COUNT) as i32;
+    let nations = || read_u8(G_KEY_NATION_ACTIVE_COUNT) as i32;
     for day in 0..0x16e {
         let slices = this + fixture_manager::DAY_LISTS + day * 0xc;
         for j in 0..3 {
@@ -2388,7 +2388,7 @@ pub(crate) unsafe extern "thiscall" fn drop_fixture_manager(this: u32) {
     for day in 0..0x16e {
         let slices = this + fixture_manager::DAY_LISTS + day * 0xc;
         let mut k: i16 = 0;
-        while (k as i32) < read_i8(G_KEY_NATION_ACTIVE_COUNT) as i32 {
+        while (k as i32) < read_u8(G_KEY_NATION_ACTIVE_COUNT) as i32 {
             for j in 0..3 {
                 let slot = read_usize(slices + j * 4) + k as u32 * 4;
                 let list = read_usize(slot);
@@ -2446,7 +2446,7 @@ pub(crate) unsafe extern "thiscall" fn save_fixtures(this: u32, save_all: u32) -
     for day in 0..0x16e {
         let slices = this + fixture_manager::DAY_LISTS + day * 0xc;
         let mut k = 0;
-        while k < read_i8(G_KEY_NATION_ACTIVE_COUNT) as i32 {
+        while k < read_u8(G_KEY_NATION_ACTIVE_COUNT) as i32 {
             for j in 0..3 {
                 let list = read_usize(read_usize(slices + j * 4) + k as u32 * 4);
                 let mut fixture = list_first(list);
@@ -2704,7 +2704,7 @@ pub(crate) unsafe fn scan_fixtures_nations(comp: i32, club_a: i32, club_b: i32) 
     }
     for i in 0..nations.len().saturating_sub(1) {
         for j in i + 1..nations.len() {
-            if (nations[i] as i8) > -1 && nations[i] == nations[j] {
+            if nations[i] != 0xff && nations[i] == nations[j] {
                 nations[j] = 0xff;
             }
         }

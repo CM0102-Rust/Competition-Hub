@@ -4,6 +4,7 @@ use super::theme::{self, colors, small};
 use super::{side, App, Page};
 use crate::hub::lang::{pick, Lang};
 use crate::model::bracket::counted;
+use crate::model::complete::{Lack, FEWEST};
 use crate::model::exchange::titled;
 use crate::model::project::{clubs, Status};
 use crate::model::say::grouped;
@@ -17,6 +18,8 @@ pub enum Asked {
     Mine,
     /// Something of an older catalogue, by its place among them.
     Renew(usize),
+    /// A country with fewer clubs than its divisions ask for is set right.
+    Complete(String),
 }
 
 /// The most names the page has of what the player changed.
@@ -29,6 +32,17 @@ fn count(ui: &mut Ui, n: usize, what: &str, lang: Lang) {
         ui.label(theme::title(grouped(n as i64, lang), 21.0));
         ui.add(egui::Label::new(small(ui, what)).extend());
     });
+}
+
+/// What a country lacks and the button that sets it right; whether it was pressed.
+pub fn lack_of_clubs(ui: &mut Ui, lack: &Lack, lang: Lang) -> bool {
+    ui.label(RichText::new(format!("⚠ {}", lack.said(lang))).color(colors(ui).yellow));
+    ui.horizontal_wrapped(|ui| {
+        let can = lack.clubs >= FEWEST;
+        let pressed = can && ui.button(pick(lang, "Fit it to the clubs of the database", "Ajustar aos clubes da base")).clicked();
+        ui.label(small(ui, lack.or_else(lang)));
+        pressed
+    }).inner
 }
 
 pub fn page(app: &App, ui: &mut Ui) -> Option<Asked> {
@@ -92,6 +106,11 @@ pub fn page(app: &App, ui: &mut Ui) -> Option<Asked> {
                 asked = Some(Asked::Renew(i));
             }
         }));
+    }
+    for lack in app.lacking.iter().flat_map(|l| &l.1) {
+        theme::card(ui, |ui| if lack_of_clubs(ui, lack, lang) {
+            asked = Some(Asked::Complete(lack.nation.clone()));
+        });
     }
     theme::card(ui, |ui| {
         ui.label(theme::title(t("What to do", "O que fazer"), 17.0));

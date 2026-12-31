@@ -720,6 +720,11 @@ pub(crate) unsafe extern "C" fn create_game_from_setup_file(cfg: *const u8, qst:
                 }
                 league += 0x48;
             }
+            // our version: the first one named may be a country the career does not offer (`central_nation`): the first that was found is it
+            if u(G_MAIN_NATION) == 0 {
+                let found = (0..key_rows() as i32).map(|k| read_usize(key_row(k))).find(|n| *n != 0 && read_u8(*n + nation::LEAGUE_SELECTED) != 0);
+                write_u32(G_MAIN_NATION, found.unwrap_or(0));
+            }
         } else if exe::at_947120(b, 0xa812e8, 0x13) == 0 {
             // BACKGROUND_LEAGUES=
             if u(G_NATION_TABLE) == 0 {
@@ -6646,7 +6651,7 @@ pub(crate) unsafe fn setup_league_memory_limit() -> i32 {
 
 /// The league entry (0x48 bytes in `G_LEAGUE_TABLE`) at position `k` of the key nation order `order`.
 pub(crate) unsafe fn setup_league_entry(order: u32, k: u32) -> u32 {
-    key_table() + (read_i8(order + k) as i32 * 0x48) as u32
+    key_table() + read_u8(order + k) as u32 * 0x48
 }
 
 /// The memory check before one more league is loaded: unless the command line says "-dontcheckram" or the memory

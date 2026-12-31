@@ -43,7 +43,7 @@
  "constructor": {"year": "start_plus4_weeks", "discipline": "own", "importance": 15, "stages": 4},
  "rules": {"bench": 9, "subs": 5, "club_type": 1},
  "table": {"clubs": 12, "prize_fund": 0, "show": {"groups": "one"}},
- "dates": {"setup": "15/03", "start": "25/03", "end": "07/06"},
+ "dates": {"setup": "14/01", "start": "25/03", "end": "07/06"},
  "stages": [
   {
    "type": "groups",

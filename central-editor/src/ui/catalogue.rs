@@ -1062,6 +1062,8 @@ fn goes(app: &App, c: &Catalogue, open: &Open, made: &Made, ui: &mut Ui, asked: 
         if p.db.is_some() && !plan.goes.is_empty() {
             if let Some((asked, here)) = made.here.short {
                 let few = match lang {
+                    Lang::En if made.here.new_country => format!("⚠ The leagues of this country ask for {asked} clubs, and your database has {here} of it. The game only plays complete divisions, and only offers a country with its first one complete. Once it is in your game, the first page fits it to your clubs with a button."),
+                    Lang::Pt if made.here.new_country => format!("⚠ As ligas deste país pedem {asked} clubes, e a sua base tem {here} dele. O jogo só joga divisões completas, e só oferece o país com a primeira completa. Depois que ele estiver no seu jogo, a primeira página o ajusta aos seus clubes com um botão."),
                     Lang::En => format!("⚠ The leagues of this country ask for {asked} clubs, and your database has {here} of it: the last divisions go short."),
                     Lang::Pt => format!("⚠ As ligas deste país pedem {asked} clubes, e a sua base tem {here} dele: as últimas divisões ficam incompletas."),
                 };

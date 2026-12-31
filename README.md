@@ -22,7 +22,7 @@ Every release brings the two together, and may fix either one. Always update all
 ![The competition editor](docs/images/editor/04-catalogue-competition.png)
 
 - **An editor of competitions.** Rules, clubs, stages, dates, prizes, cards, transfer windows, promotion and relegation.
-- **A catalogue of 1,107 competitions**: 218 countries, the continental cups and the national teams, in 33 formats and several seasons. [The whole list](docs/catalogue/README.md).
+- **A catalogue of 1,106 competitions**: 218 countries, the continental cups and the national teams, in 33 formats and several seasons. [The whole list](docs/catalogue/README.md).
 - **New playable nations**, made from the clubs your database already has.
 - **Lines and symbols in the league tables**: champion, qualified, play-off, relegated, in your colours.
 - **Your own Competitions menus**, with submenus.

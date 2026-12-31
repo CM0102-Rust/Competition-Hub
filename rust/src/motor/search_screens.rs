@@ -1698,7 +1698,7 @@ pub(crate) unsafe fn finder_build_menu(b: &mut FinderBuild) {
             let n_item = finder_entry(2, true, JOB_TEXT, 0, 0, sub);
             let nations = finder_popup(0x30, n_item);
             for _ in 0..key_rows() {
-                let n = Nation(read_usize((key_table() as i32 + read_i8(order) as i32 * 0x48) as u32));
+                let n = Nation(read_usize((key_table() as i32 + read_u8(order) as i32 * 0x48) as u32));
                 let mgr = Staff(b.mgr);
                 let shown = (!n.is_null() && ((n.league_standard() as i8) > 8 || n.league_selected() != 0))
                     || {
@@ -3845,7 +3845,7 @@ pub(crate) unsafe fn filters_screen_nationality_row(b: &FiltersBuild, row: u32) 
     let list = order(0);
     let mut buf = [0u8; 0xc8];
     for k in 0..key_rows() {
-        let n = read_usize((key_table() as i32 + read_i8(list + k) as i32 * FILTERS_KEY_NATION_SIZE as i32) as u32);
+        let n = read_usize((key_table() as i32 + read_u8(list + k) as i32 * FILTERS_KEY_NATION_SIZE as i32) as u32);
         if n == 0 || read_i8(n + FILTERS_NATION_LEVEL) <= 8 {
             continue;
         }
@@ -3965,7 +3965,7 @@ pub(crate) unsafe fn filters_screen_based_row(b: &FiltersBuild, row: u32) {
     let order: unsafe extern "C" fn(u32) -> u32 = core::mem::transmute(FILTERS_FN_KEY_NATION_SORTED_ORDER as usize);
     let list = order(0);
     for k in 0..key_rows() {
-        let n = Nation(read_usize((key_table() as i32 + read_i8(list + k) as i32 * FILTERS_KEY_NATION_SIZE as i32) as u32));
+        let n = Nation(read_usize((key_table() as i32 + read_u8(list + k) as i32 * FILTERS_KEY_NATION_SIZE as i32) as u32));
         if n.is_null() || read_i8(n.addr() + FILTERS_NATION_LEVEL) <= 8 {
             continue;
         }

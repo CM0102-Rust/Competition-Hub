@@ -715,7 +715,7 @@ pub(crate) unsafe extern "C" fn comp_util_write_fixture_to_news_slots(game: u32,
 /// relegation, 1112 of the promotion). Our version: a file names both, and the title was "Playoff of the Promotion Playoff"; no
 /// competition of the original has the two.
 fn said_once(stage: u32, round: u32) -> u32 {
-    if round as u16 == 160 && matches!(stage as u16, 160 | 1106 | 1112) { 0 } else { round }
+    if round as u16 == 160 && matches!(stage as u16, 160 | 1106 | 1112) || central_labels::alone(stage as u16 as i32) { 0 } else { round }
 }
 
 /// Writes the stage and round names (with their genders, through template 0x9a7cfc), or just one of them; without an

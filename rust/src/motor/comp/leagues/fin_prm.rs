@@ -76,7 +76,7 @@ pub(crate) unsafe extern "thiscall" fn fin_prm_end_season_for_nation(this: u32, 
         if !nation.is_null() && (read_usize(club + club::DIVISION) != 0 || central_clubs::human_in_its_state(Club(club))) {
             let active = nation.league_selected() != 0;
             if active || read_i16(club + club::REPUTATION) >= 0x1388 { // cqc1: the club of an inactive nation by reputation
-                let l = exe::key_nation_index_of_club(club) as i8 as i32;
+                let l = exe::key_nation_index_of_club(club) as i32;
                 if key_row(l as i32) == entry {
                     if !active && read_i16(club + club::REPUTATION) < 0x1770 {
                         covered!("cqc_1 inactive nation below 6000");
@@ -1845,8 +1845,8 @@ pub(crate) unsafe extern "thiscall" fn refresh_all_wage_bills(this: u32) {
 /// Original: `finance_get_days_to_season_start` (0x59b4c0, finance.cpp, thiscall, ret 8 (o ecx não é lido)).
 pub(crate) unsafe extern "thiscall" fn finance_get_days_to_season_start(_this: u32, club: u32, passed: *mut u32) -> i32 {
     *passed = 0;
-    let k = exe::key_nation_index_of_club(club) as i8;
-    if k < 0 {
+    let k = exe::key_nation_index_of_club(club);
+    if k == 0xff {
         show_error_at(0x9c8784, 0x1185);
         return 0;
     }

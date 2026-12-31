@@ -75,8 +75,8 @@ pub(crate) unsafe extern "C" fn compare_comp_active_key_nation_of_stadium(stadiu
 }
 
 /// Comparer for `comp_key_nation_entry_from_active_index`.
-pub(crate) unsafe extern "C" fn compare_comp_key_nation_entry_from_active_index(active: i8) -> i32 {
-    let o = original_fn::<unsafe extern "C" fn(i8) -> i32>(IDX_COMP_KEY_NATION_ENTRY_FROM_ACTIVE_INDEX as u32);
+pub(crate) unsafe extern "C" fn compare_comp_key_nation_entry_from_active_index(active: u8) -> i32 {
+    let o = original_fn::<unsafe extern "C" fn(u8) -> i32>(IDX_COMP_KEY_NATION_ENTRY_FROM_ACTIVE_INDEX as u32);
     if key_nation_by_active_index(active).is_none() {
         return o(active); // simplification: the box does not run twice
     }

@@ -5627,19 +5627,6 @@
    "en": "The yearly World Cup of seven clubs, in December, in a single country: in 2010, the United Arab Emirates. The champion of Oceania and the club of the host country open it. The winner and the champions of Asia, Africa and CONCACAF play the quarter-finals, drawn. The ones of Europe and South America come in at the semi-finals, on opposite sides. All are single matches, with extra time and penalties; the matches for the fifth and the third place go straight to penalties."
   },
   {
-   "id": "fifa_african_asian_pacific_cup",
-   "in": "fifa/2026",
-   "era": "2026",
-   "name": "FIFA African-Asian-Pacific Cup",
-   "nation": null,
-   "confederation": "fifa",
-   "type": "cup",
-   "clubs": 3,
-   "model": "world_cup_of_clubs",
-   "pt": "É a primeira parte da Copa Intercontinental, em dois jogos únicos, cada um na casa de um dos campeões. Em agosto o campeão da Oceania visita o da Ásia, nos anos pares, ou o da África, nos ímpares. Em setembro o vencedor visita o outro dos dois. Quem ganha leva uma taça e a vaga na Copa Challenger, em dezembro. O empate leva à prorrogação e aos pênaltis.",
-   "en": "It is the first part of the Intercontinental Cup, in two single matches, each on the ground of one of the champions. In August the champion of Oceania visits the one of Asia, in even years, or of Africa, in odd ones. In September the winner visits the other of the two. The winner gets a trophy and the place in the Challenger Cup, in December. A draw goes to extra time and penalties."
-  },
-  {
    "id": "fifa_club_world_championship",
    "in": "fifa/2026",
    "era": "2026",
@@ -5660,10 +5647,10 @@
    "nation": null,
    "confederation": "fifa",
    "type": "cup",
-   "clubs": 4,
+   "clubs": 3,
    "model": "world_cup_of_clubs",
-   "pt": "É a parte de dezembro da copa dos seis campeões continentais, em três jogos únicos no Catar. O campeão da Libertadores do mesmo ano enfrenta o da Concacaf no Dérbi das Américas. O vencedor joga a Copa Challenger com o da Copa África-Ásia-Pacífico, que reúne em agosto e setembro os campeões da África, da Ásia e da Oceania. Quem passa decide o título com o campeão da Europa. O empate leva à prorrogação e aos pênaltis.",
-   "en": "It is the December part of the cup of the six champions of the continents, in three single matches in Qatar. The winner of the Libertadores of the same year plays the champion of CONCACAF in the Derby of the Americas. The winner meets in the Challenger Cup the one of the African-Asian-Pacific Cup, which brings together in August and September the champions of Africa, Asia and Oceania. Whoever goes through plays the champion of Europe for the title. A draw goes to extra time and penalties."
+   "pt": "A copa dos seis campeões continentais, em cinco jogos únicos, de agosto a dezembro, com quatro taças. Em agosto o campeão da Oceania visita o da Ásia, nos anos pares, ou o da África, nos ímpares, e em setembro o vencedor visita o outro dos dois: é a Copa África-Ásia-Pacífico. Em dezembro, no Catar, o campeão da Libertadores do mesmo ano enfrenta o da Concacaf no Dérbi das Américas; o vencedor joga a Copa Challenger com o da Copa África-Ásia-Pacífico, e quem passa decide o título com o campeão da Europa. O empate leva à prorrogação e aos pênaltis.",
+   "en": "The cup of the six champions of the continents, in five single matches from August to December, with four trophies. In August the champion of Oceania visits the one of Asia, in even years, or of Africa, in odd ones, and in September the winner visits the other of the two: it is the African-Asian-Pacific Cup. In December, in Qatar, the winner of the Libertadores of the same year plays the champion of CONCACAF in the Derby of the Americas; the winner meets the one of the African-Asian-Pacific Cup in the Challenger Cup, and whoever goes through plays the champion of Europe for the title. A draw goes to extra time and penalties."
   },
   {
    "id": "fij_cup",

@@ -809,7 +809,12 @@ impl Stage<'_> {
 
     /// Whether it still waits for another competition, one its clubs come from whose places are not known yet.
     unsafe fn waits(&self, league: League) -> bool {
-        self.words().into_iter().filter_map(|name| known(name)).any(|(other, known)| !known && central_watch::waits(league, Some(other)))
+        // (the winner of a cup, of the season it is in: `{"from", "winner", "places"}`. Its own table is over long before its final)
+        let to_be_won = |side: &&Json| side.get("winner").bool() == Some(true);
+        let cups = self.sides().arr().iter().filter(to_be_won).flat_map(sides::names).filter_map(|name| league_of(Side::read(name)?.of?));
+        let to_come = |cup: League| cup.active() != 0 && !(is_over(cup) && (0..cup.stage_count() as i32).all(|k| stage_object(cup, k as u32).is_some_and(|s| is_over(League(s)))));
+        cups.into_iter().any(|cup| to_come(cup) && central_watch::waits(league, Some(cup)))
+            || self.words().into_iter().filter_map(|name| known(name)).any(|(other, known)| !known && central_watch::waits(league, Some(other)))
     }
 
     /// The other competitions its clubs come from, each with the table they are counted in.
@@ -1057,7 +1062,25 @@ impl Stage<'_> {
         }
     }
 
+    /// The clubs of a knockout that lists its seeds, and those, when the database has too few for it (`rounds::shorter`); `None` when all are
+    /// there. A club that took another's place comes after the ones the sides name.
+    unsafe fn fewer(&self, league: League, clubs: &[u32], seeds: &[u8]) -> Option<(Vec<u32>, Vec<u8>)> {
+        let sides = self.sides().arr();
+        if clubs.len() >= seeds.len() || sides.len() != seeds.len() {
+            return None;
+        }
+        let named: Vec<(Option<u32>, u8)> = sides.iter().zip(seeds).map(|(side, seed)| (side.str().and_then(|name| self.list_of(league, name, true)).and_then(|(list, nth)| list.get(nth as usize).copied()), *seed)).collect();
+        let mut best: Vec<(u8, u32)> = clubs.iter().map(|club| (named.iter().filter(|n| n.0 == Some(*club)).map(|n| n.1).min().unwrap_or(u8::MAX), *club)).collect();
+        best.sort_by_key(|b| b.0);
+        let places = rounds::shorter(seeds, clubs.len(), self.winners() as usize);
+        self.play.log(&format!("stage {}: {} clubs for its {} places: {} play it", self.in_file, clubs.len(), seeds.len(), places.len()));
+        (places.len() > 1).then(|| (places.iter().map(|place| best[*place as usize - 1].1).collect(), places))
+    }
+
     unsafe fn make_knockout(&self, league: League, clubs: &[u32]) -> Result<u32, String> {
+        let listed: Vec<u8> = self.value("seeds").arr().iter().filter_map(|s| s.int().map(|n| n as u8)).collect();
+        let fewer = self.fewer(league, clubs, &listed);
+        let clubs = fewer.as_ref().map_or(clubs, |f| &f.0[..]);
         let mut table = self.rounds()?;
         if self.is_ties() {
             rounds::fit_ties(&mut table, clubs.len());
@@ -1070,7 +1093,7 @@ impl Stage<'_> {
         }
         let seeds: Vec<u8> = match Campaign::read(self.value("seeds")) {
             Some(by) => self.seeds(league, clubs, &by),
-            None => self.value("seeds").arr().iter().filter_map(|s| s.int().map(|n| n as u8)).collect(),
+            None => fewer.as_ref().map_or(listed, |f| f.1.clone()),
         };
         if !seeds.is_empty() && seeds.len() != clubs.len() {
             return Err(format!("{} seeds for {} clubs", seeds.len(), clubs.len()));

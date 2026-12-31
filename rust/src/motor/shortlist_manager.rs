@@ -3818,7 +3818,7 @@ pub(crate) unsafe extern "thiscall" fn try_loan_offer_for_player(this: u32, play
     if c == 0 || contract_manager_date_is_before(c + contract::CONTRACT_EXPIRES, v) {
         return -1;
     }
-    let k = (exe::key_nation_index_of_club(club) as i8) as i32;
+    let k = exe::key_nation_index_of_club(club) as i32;
     let window = key_row(k as i32) + key_nation_record::START_DATE;
     let mut t = [0u16; 4];
     let r = exe::date_sub_weeks(v, (&mut t) as *mut [u16; 4] as *mut [u8; 8], 4);
@@ -6653,7 +6653,7 @@ pub(crate) unsafe fn fill_shortlist_slot_body(this: u32, slot: u32, club: Club, 
     let mut in_season = true;
     if job != 0xb {
         in_season = false;
-    } else if (0..key_rows() as i8).contains(&row) {
+    } else if (0..key_rows() as u8).contains(&row) {
         let off = row as u32 * 0x48;
         let mut d = [0u8; 8];
         let start = exe::date_sub_days(key_table() + key_nation_record::START_DATE + off, d.as_mut_ptr() as u32, 0x1c);

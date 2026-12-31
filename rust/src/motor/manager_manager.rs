@@ -4397,11 +4397,7 @@ pub(crate) unsafe fn comp_tribunal(this: u32, id: i32) -> Option<u32> {
     if comp.is_null() {
         return None;
     }
-    let t = comp.discipline_rule() as i8;
-    if t == -1 {
-        return None;
-    }
-    let b = read_usize(read_usize(this).wrapping_add((t as i32 as u32).wrapping_mul(4)));
+    let b = ruling_body_of_rule(this, comp.discipline_rule());
     (b != 0).then_some(b)
 }
 
@@ -8635,7 +8631,7 @@ pub(crate) unsafe extern "thiscall" fn compare_post_match_rescheduled_news(this:
 /// the club's reputation beats 4750 + random(1250): the fixture is moved (removed, a new date, added again) with the
 /// reply (outcome 0) and the rescheduling news; otherwise outcome 1.
 pub(crate) unsafe fn fa_postponement_request(this: u32, club: Club, request: i8, list: u32, date: u32) {
-    let key = exe::key_nation_index_of_club(club) as i8;
+    let key = exe::key_nation_index_of_club(club);
     let (mut a, mut b) = ([0u8; 8], [0u8; 8]);
     let year = read_u16(exe::date_add_weeks(G_CURRENT_DATE, &mut a, 8) + 2);
     let day = read_u16(exe::date_add_weeks(G_CURRENT_DATE, &mut b, 8));
@@ -8682,7 +8678,7 @@ pub(crate) unsafe fn fa_postponement_request(this: u32, club: Club, request: i8,
     if fixture.competition() != club.division() {
         return fa_request_reply(this, club, request, 6, 0);
     }
-    if (0..key_rows() as i8).contains(&key) {
+    if (0..key_rows() as u8).contains(&key) {
         let e = KeyNationRecord(key_table() + key as u32 * 0x48);
         let end = e.end_date();
         if e.end_date_year() as u16 == this_year && if end > 0x3c { (end as i32 - 0x3c) < today as i32 } else { today > 0x154 } {
@@ -11638,7 +11634,7 @@ pub(crate) unsafe fn board_request_reply(this: u32, club: Club, request: u32, re
 pub(crate) unsafe fn board_request_in_season(club: Club) -> bool {
     let nation = club.nation().addr();
     let k = if nation != 0 { exe::key_nation_index_of_nation(nation) } else { 0 };
-    if !(0..key_rows() as i8).contains(&k) {
+    if !(0..key_rows() as u8).contains(&k) {
         return false;
     }
     let t = key_table() + key_nation_record::START_DATE + k as u32 * 0x48;

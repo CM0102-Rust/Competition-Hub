@@ -399,7 +399,7 @@ unsafe fn own_bodies() -> Vec<(RulingBodyClass, u32, u32)> {
 
 /// The size of the table of bodies of a career about to start or to load.
 pub(crate) unsafe fn size_table() -> u32 {
-    PLACES.store(if own_bodies().is_empty() { RULE_SETS.len() as u32 } else { 0x80 }, Relaxed);
+    PLACES.store(if own_bodies().is_empty() { RULE_SETS.len() as u32 } else { 0x100 }, Relaxed);
     places() as u32
 }
 

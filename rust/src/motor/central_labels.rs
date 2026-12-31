@@ -66,9 +66,20 @@ pub(crate) fn of(labels: &Json, label: &Json, group: u32) -> Option<u32> {
     numbered(labels, label, group, &mut number)
 }
 
+/// Whether a stage goes by its own name alone, without the one of its round (`labels.alone`): "Derby of the Americas".
+pub(crate) fn alone(id: i32) -> bool {
+    with(id, |one| one.at("text.alone").bool() == Some(true)) == Some(true)
+}
+
 fn numbered(labels: &Json, label: &Json, group: u32, number: &mut dyn FnMut(&Json, Option<&str>, Option<u32>) -> u32) -> Option<u32> {
     let said = |v: &Json| menu::texts(v).next().is_some();
-    let stage = [labels.get("stage"), label].into_iter().find(|v| said(v)).map(|v| number(v, labels.get("gender").str(), None));
+    // (kept with the text: the names of a career of before have no such word)
+    let own_way = |v: &Json| if labels.get("alone").bool() == Some(true) {
+        let mut text = v.str().map_or_else(|| v.clone(), |s| object([("en", s.into())]));
+        text.set("alone", true);
+        text
+    } else { v.clone() };
+    let stage = [labels.get("stage"), label].into_iter().find(|v| said(v)).map(|v| number(&own_way(v), labels.get("gender").str(), None));
     let under = stage.or(u32::try_from(label.int().unwrap_or(GROUP_STAGE)).ok());
     let own = labels.get("groups").arr().get(group as usize).filter(|v| said(v)).map(|v| number(v, None, under));
     own.or(stage)
@@ -93,6 +104,9 @@ mod tests {
         assert_eq!((of(&alone, &Json::Null, 1), of(&alone, &v("1055"), 0)), (Some(4), Some(5)));
         let said = |k: u32| (all[k as usize].get("gender").str().map(str::to_string), all[k as usize].get("of").int());
         assert_eq!([said(0), said(2), said(4), said(5)], [(Some("f".to_string()), None), (None, Some(0)), (None, Some(GROUP_STAGE)), (None, Some(1055))]);
-        assert_eq!((gender(1052), parent(1052)), (None, None), "the game's own numbers");
+        assert_eq!((gender(1052), parent(1052), super::alone(1052)), (None, None, false), "the game's own numbers");
+        let mut kept_as = Json::Null;
+        numbered(&v(r#"{"stage": "Derby", "alone": true}"#), &Json::Null, 0, &mut |text, _, _| { kept_as = text.clone(); 0 });
+        assert_eq!((kept_as.get("en").str(), kept_as.get("alone").bool()), (Some("Derby"), Some(true)));
     }
 }

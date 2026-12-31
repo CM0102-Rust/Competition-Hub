@@ -401,14 +401,14 @@ pub(crate) unsafe extern "thiscall" fn get_current_stage(this: u32) -> u32 {
 }
 
 /// Address of entry k (72 bytes) of the 35 key nations table at 0xb63d60 (+0 nation, +0x14 active index).
-pub(crate) fn key_nation_entry(k: i8) -> u32 {
-    key_table() + k as i32 as u32 * 72
+pub(crate) fn key_nation_entry(k: u8) -> u32 {
+    key_table() + k as u32 * 72
 }
 
 /// Index k of the nation in the key nations table (active nation entry), or None.
-pub(crate) unsafe fn find_key_nation_index(nation: u32) -> Option<i8> {
-    let mut k: i8 = 0;
-    while k < key_rows() as i8 {
+pub(crate) unsafe fn find_key_nation_index(nation: u32) -> Option<u8> {
+    let mut k: u8 = 0;
+    while k < key_rows() as u8 {
         let e = Nation(read_usize(key_nation_entry(k)));
         if !e.is_null() && e.league_selected() != 0 && e.addr() == nation {
             return Some(k);
@@ -456,13 +456,13 @@ pub(crate) unsafe extern "C" fn comp_active_key_nation_of_stadium(stadium: u32) 
 }
 
 /// Index of the key nations entry whose active index (+0x14) is ativo, if any.
-pub(crate) unsafe fn key_nation_by_active_index(active: i8) -> Option<i8> {
-    (0..key_rows() as i8).find(|&k| read_i8(key_nation_entry(k) + key_nation_record::ACTIVE_INDEX) == active)
+pub(crate) unsafe fn key_nation_by_active_index(active: u8) -> Option<u8> {
+    (0..key_rows() as u8).find(|&k| read_u8(key_nation_entry(k) + key_nation_record::ACTIVE_INDEX) == active)
 }
 
 /// the first key nation table entry with that active index; none, the error box and 3
 /// Original: `comp_key_nation_entry_from_active_index` (0x48dcd0, comp.cpp, cdecl).
-pub(crate) unsafe extern "C" fn comp_key_nation_entry_from_active_index(active: i8) -> i32 {
+pub(crate) unsafe extern "C" fn comp_key_nation_entry_from_active_index(active: u8) -> i32 {
     match key_nation_by_active_index(active) {
         Some(k) => k as i32,
         None => {

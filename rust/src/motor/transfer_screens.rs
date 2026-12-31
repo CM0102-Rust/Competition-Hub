@@ -2864,7 +2864,7 @@ pub(crate) unsafe extern "C" fn transfer_screens_build_transfers_screen() {
     // has one or two parts
     let mut part_area = by_month;
     for i in 0..key_rows() {
-        let n = Nation(read_usize((key_table() as i32 + read_i8(order + i) as i32 * 0x48) as u32));
+        let n = Nation(read_usize((key_table() as i32 + read_u8(order + i) as i32 * 0x48) as u32));
         if n.is_null() || n.league_selected() == 0 {
             continue;
         }

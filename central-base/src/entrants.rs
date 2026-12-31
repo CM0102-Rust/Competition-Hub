@@ -817,8 +817,10 @@ pub fn entrants(file: &Json, season: &Season, world: &dyn World) -> (Vec<Entrant
         let confederation = value(file, "identity.confederation", season).and_then(Json::str).filter(|_| nation.is_none());
         let states = of_states(file, season, world);
         // a cup whose sources leave the second teams out does not fill its places with them
-        let no_second = sources.iter().any(|s| one_or_more(s.get("exclude")).iter().any(|e| e.str() == Some("b_teams")));
-        let here = |k: usize| !world.out(k) && (states.is_empty() || states.contains(&world.club(k).section)) && confederation.map_or(Some(world.club(k).nation) == nation && !(no_second && world.b_team(k)), |c| world.in_confederation(k, c) && !world.b_team(k));
+        let leaves_out = |what: &str| sources.iter().any(|s| one_or_more(s.get("exclude")).iter().any(|e| e.str() == Some(what)));
+        // (nor with a club of a continental cup, where they leave those out: Flamengo, in the Libertadores, had the last place of the Copa Sul-Sudeste)
+        let (no_second, no_continental) = (leaves_out("b_teams"), leaves_out("european"));
+        let here = |k: usize| !world.out(k) && !(no_continental && world.club(k).continental != u32::MAX) && (states.is_empty() || states.contains(&world.club(k).section)) && confederation.map_or(Some(world.club(k).nation) == nation && !(no_second && world.b_team(k)), |c| world.in_confederation(k, c) && !world.b_team(k));
         let mut out: Vec<usize> = world.rows().filter(|k| here(*k) && !banned(*k) && !refused.contains(k) && list.iter().chain(&taken).all(|e| e.club != *k)).collect();
         world.order(&mut out, "reputation", None);
         if confederation.is_some() {

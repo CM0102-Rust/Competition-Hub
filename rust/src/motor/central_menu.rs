@@ -64,18 +64,45 @@ unsafe fn trees() -> Arc<Vec<(i32, Json)>> {
     trees
 }
 
+/// The row of Africa in the menus. The game's table of key nations has none, and the hub's cups of Africa's clubs are in the one of the world's
+/// clubs (`key_nation_index_of_comp`): the menus take them out of it.
+pub(crate) const AFRICA: i32 = 0xfe;
+/// The row that has them.
+const WORLD_CLUBS: i32 = 2;
+
+/// Whether a competition of the row of the world's clubs is Africa's.
+pub(crate) unsafe fn of_africa(record: u32) -> bool {
+    let africa = central_rows::continent("caf");
+    africa != 0 && Competition(record).nation().is_null() && Competition(record).continent() == africa
+}
+
+/// The rows of the menu in the game's order, with Africa's among the other continents' when this career has cups of its clubs.
+pub(crate) unsafe fn with_africa(mut rows: Vec<i32>) -> Vec<i32> {
+    let africa = central_rows::continent("caf");
+    if africa != 0 && rows.contains(&WORLD_CLUBS) && !records_of(AFRICA).is_empty() {
+        let continent = |row: i32| read_usize(key_row(row) + key_nation_record::CONTINENT);
+        let after = |row: i32| row > WORLD_CLUBS && (continent(row) == 0 || exe::utils_string_compare((africa + 4) as *const u8, (continent(row) + 4) as *const u8, 1, 0) < 0);
+        let at = rows.iter().position(|row| after(*row)).unwrap_or(rows.len());
+        rows.insert(at, AFRICA);
+    }
+    rows
+}
+
 /// The row of a menu between nations: the first three have their place, a continent's has its record.
 unsafe fn between(name: &str) -> Option<i32> {
     let k = BETWEEN.iter().position(|b| *b == name)?;
     let continent = central_rows::continent(name);
-    if k < 3 { Some(k as i32) } else { (0..key_rows() as i32).find(|k| continent != 0 && read_usize(key_row(*k) + key_nation_record::CONTINENT) == continent) }
+    if k < 3 {
+        return Some(k as i32);
+    }
+    (0..key_rows() as i32).find(|k| continent != 0 && read_usize(key_row(*k) + key_nation_record::CONTINENT) == continent).or((name == "caf").then_some(AFRICA))
 }
 
 /// The records of the competitions a row of the table of key nations has in this career, and how the player lays them
 /// out; `None` for the game's own list.
 pub(crate) unsafe fn of_row(row: i32) -> Option<(Vec<Row>, Vec<u32>)> {
     let (trees, mut records, out) = (trees(), records_of(row), central_screens::in_anothers_menu());
-    let (tree, all) = (trees.iter().find(|(k, _)| *k == row), records.len());
+    let (tree, all) = (trees.iter().find(|(k, _)| *k == row), if row == AFRICA { usize::MAX } else { all_of(row).len() });
     records.retain(|record| !out.contains(record));
     (tree.is_some() || records.len() < all).then(|| laid_out(tree.map_or(&[][..], |(_, tree)| tree.arr()), records))
 }
@@ -86,7 +113,17 @@ pub(crate) unsafe fn of_those(row: i32, wanted: &dyn Fn(u32) -> bool) -> (Vec<Ro
     laid_out(trees().iter().find(|(k, _)| *k == row).map_or(&[][..], |(_, tree)| tree.arr()), records)
 }
 
+/// The competitions of a row of the menus: Africa's are in the row of the world's clubs, which goes without them. A division without clubs
+/// (`central_nation::is_short`) is in none.
 unsafe fn records_of(row: i32) -> Vec<u32> {
+    match row {
+        AFRICA => all_of(WORLD_CLUBS).into_iter().filter(|r| of_africa(*r)).collect(),
+        WORLD_CLUBS => all_of(row).into_iter().filter(|r| !of_africa(*r)).collect(),
+        _ => all_of(row).into_iter().filter(|r| !central_nation::is_short(*r)).collect(),
+    }
+}
+
+unsafe fn all_of(row: i32) -> Vec<u32> {
     let list = read_usize(key_row(row) + key_nation_record::COMP_LIST);
     let count = if list == 0 { 0 } else { read_i32(key_row(row) + key_nation_record::COMP_COUNT).max(0) as u32 };
     let objects = (0..count).map(|k| read_usize(list + 4 * k)).filter(|o| *o != 0);
@@ -108,7 +145,7 @@ pub(crate) unsafe fn main(shown: &[i32]) -> Option<Vec<Row>> {
             Some(row) => row,
             None => {
                 let nation = central::nation_row(name)?;
-                *shown.iter().find(|k| read_usize(key_row(**k)) != 0 && read_u32(read_usize(key_row(**k))) == nation)?
+                *shown.iter().filter(|k| **k != AFRICA).find(|k| read_usize(key_row(**k)) != 0 && read_u32(read_usize(key_row(**k))) == nation)?
             }
         };
         shown.iter().position(|k| *k == row)

@@ -921,6 +921,8 @@ pub struct Here {
     pub clubs: Vec<String>,
     /// How many clubs the leagues of the country ask for and how many there are, when those are fewer.
     pub short: Option<(i64, i64)>,
+    /// The country is not one of the game's: it plays complete divisions alone.
+    pub new_country: bool,
 }
 
 pub fn in_the_database(p: &Project, import: &Import, year: i32) -> Here {
@@ -939,7 +941,8 @@ pub fn in_the_database(p: &Project, import: &Import, year: i32) -> Here {
     clubs.dedup();
     let nation = import.files.iter().find(|(k, _)| !is_comp(k)).and_then(|(_, f)| names(f).find_map(|n| db.nation(n))).map(|n| n.id);
     let short = nation.and_then(|n| super::country::short(p, n, import.files.iter().filter(|(k, _)| is_comp(k)).map(|x| &x.1), year));
-    Here { no_country, sizes, clubs, short }
+    let new_country = import.files.iter().any(|(k, _)| !is_comp(k) && original(k).is_none());
+    Here { no_country, sizes, clubs, short, new_country }
 }
 
 #[cfg(test)]

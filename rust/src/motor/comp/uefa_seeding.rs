@@ -583,7 +583,7 @@ pub(crate) unsafe extern "thiscall" fn assign_uefa_cup_places(this: u32, clubs: 
                         if nation.league_selected() == 0 {
                             um()
                         } else {
-                            let cup = read_u32(key_table() + key_nation_record::CUP + (((exe::key_nation_index_of_nation(nation) as u32) as i8) as i32 * 0x48) as u32) as u32;
+                            let cup = read_u32(key_table() + key_nation_record::CUP + exe::key_nation_index_of_nation(nation) as u32 * 0x48) as u32;
                             if cup == 0 && !crate::win::ambiente("CM_COMPARAR") {
                                 um() // our version: a playable nation of the hub's without a cup (the original asks again for ever)
                             } else if cup == 0 {
@@ -608,7 +608,7 @@ pub(crate) unsafe extern "thiscall" fn assign_uefa_cup_places(this: u32, clubs: 
                                         um()
                                     } else {
                                         let id = read_u32(cup);
-                                        let year = read_u16(key_table() + key_nation_record::SEASON_YEAR + (((exe::key_nation_index_of_nation(nation) as u32) as i8) as i32 * 0x48) as u32) as i32;
+                                        let year = read_u16(key_table() + key_nation_record::SEASON_YEAR + exe::key_nation_index_of_nation(nation) as u32 * 0x48) as i32;
                                         let comp = read_u32((read_u32(G_COMP_OBJECT_TABLE) as u32).wrapping_add(id as u32 * 4)) as u32;
                                         if read_i16(comp + cup::YEAR) as i32 == year || read_u32(nation.addr()) == read_u32(KEY_NATION_SPAIN) || read_u32(nation.addr()) == read_u32(KEY_NATION_BELGIUM) {
                                             um()
@@ -640,7 +640,7 @@ pub(crate) unsafe extern "thiscall" fn assign_uefa_cup_places(this: u32, clubs: 
                         if nation.league_selected() == 0 {
                             um()
                         } else {
-                            let cup = read_u32(key_table() + key_nation_record::LEAGUE_CUP + (((exe::key_nation_index_of_nation(nation) as u32) as i8) as i32 * 0x48) as u32) as u32;
+                            let cup = read_u32(key_table() + key_nation_record::LEAGUE_CUP + exe::key_nation_index_of_nation(nation) as u32 * 0x48) as u32;
                             if cup == 0 {
                                 um()
                             } else {

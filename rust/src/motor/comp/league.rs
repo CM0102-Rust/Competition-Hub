@@ -672,7 +672,7 @@ pub(crate) unsafe extern "thiscall" fn league_update_for_date(this: u32, data: u
     if !table.is_null() && (table.played() as u8) == 0 && this.stage_index() == stage_index::MAIN && full != 0 && !same_date(this.addr() + league::LAST_UPDATE_DATE, data) {
         let c = this.competition().addr();
         if read_usize(c + competition::NATION) != 0 {
-            let k = exe::key_nation_index_of_comp(c) as i8 as i32;
+            let k = exe::key_nation_index_of_comp(c) as i32;
             let mut day = (read_i16(key_row(k) + key_nation_record::SEASON_END_DAY) as u16).wrapping_add(1);
             if day > 0x16c {
                 day = 0;

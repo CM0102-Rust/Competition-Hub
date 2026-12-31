@@ -1398,7 +1398,7 @@ pub(crate) unsafe fn printout_text_length(s: u32) -> u32 {
 /// each, when the entry has its first dword and `SPLIT_SEASON_FLAG`): the last such day not after today (today before
 /// it: last year's); without them, day 0 of this year.
 pub(crate) unsafe fn printout_comp_period_start(comp: u32) -> (u32, u32) {
-    let entry = key_table() + exe::key_nation_index_of_comp(comp) as i8 as i32 as u32 * 0x48;
+    let entry = key_table() + exe::key_nation_index_of_comp(comp) as i32 as u32 * 0x48;
     let year = read_u16(G_CURRENT_DATE_YEAR) as u32;
     if read_usize(entry) != 0 && read_u32(entry + key_nation_record::SPLIT_SEASON_FLAG) != 0 {
         let day = read_u16(entry + key_nation_record::SEASON_END_DAY);
@@ -1621,7 +1621,7 @@ pub(crate) unsafe fn printout_player_stat(player: u32, scope: u32, stat: u32, ou
 /// club is no national team and the entry has `SPLIT_SEASON_FLAG`: the last such day not after today (today before
 /// it: last year's); otherwise day 0 of this year.
 pub(crate) unsafe fn printout_club_period_start(club: u32) -> (u32, u32) {
-    let entry = key_table() + exe::key_nation_index_of_club(club) as i8 as i32 as u32 * 0x48;
+    let entry = key_table() + exe::key_nation_index_of_club(club) as i32 as u32 * 0x48;
     let year = read_u16(G_CURRENT_DATE_YEAR) as u32;
     if exe::database_is_national_team(club) != 0 || read_u32(entry + key_nation_record::SPLIT_SEASON_FLAG) == 0 {
         return (0, year);

@@ -2576,7 +2576,7 @@ pub(crate) unsafe extern "thiscall" fn compare_club_records_end_season_for_natio
 
 /// Whether `club` belongs to the key nation `nation` (its row of `G_LEAGUE_TABLE`, `exe::key_nation_index_of_club`).
 pub(crate) unsafe fn club_of_key_nation(club: Club, nation: u32) -> bool {
-    key_table().wrapping_add((exe::key_nation_index_of_club(club) as i8 as i32 * 72) as u32) == nation
+    key_table().wrapping_add((exe::key_nation_index_of_club(club) as i32 * 72) as u32) == nation
 }
 
 /// One club's end of season in `club_records_end_season_for_nation`: folds the season into the all-time records, archives it and

@@ -1,7 +1,8 @@
 use super::*;
 
-/// The most rows the key nation table may have: the game keeps the row in signed bytes.
-pub(crate) const KEY_ROWS_MAX: u32 = 0x7f;
+/// The most rows the key nation table may have: the game keeps the row in a byte, and 0xff is none. (The original reads that byte with a sign,
+/// which stops at 127; here it is read whole.)
+pub(crate) const KEY_ROWS_MAX: u32 = 0xfe;
 
 /// Our version: where the key nation table is and how many rows it has. The original's place and its 35 rows
 /// (`G_LEAGUE_TABLE`) until `move_key_table` takes it to a block with room for the nations made of data, which come after
@@ -119,7 +120,7 @@ pub(crate) unsafe fn hits_key_nation_error(club: Club) -> bool {
 pub(crate) unsafe extern "C" fn key_nation_get_club_season_year(club: u32) -> u16 {
     let year = read_u16(G_CURRENT_DATE_YEAR);
     if club != 0 && exe::database_is_national_team(club) == 0 {
-        let k = exe::key_nation_index_of_club(club) as i8 as i32;
+        let k = exe::key_nation_index_of_club(club) as i32;
         let e = (key_table() as i32 + 72 * k) as u32;
         let start = read_u16(e + key_nation_record::SEASON_END_DAY);
         if (read_usize(e + key_nation_record::SPLIT_SEASON_FLAG) != 0 || start < 0x3c) && (read_i16(G_CURRENT_DATE) as i32) < start as i32 {
@@ -416,7 +417,7 @@ pub(crate) unsafe extern "C" fn key_nation_sorted_order(use_short: u32) -> u32 {
 /// with a continent and b without: -1; a without (a nation row) and b with: 1. Two nation rows: by the nations' names
 /// (+4), or their short names (`nation::SHORT_NAME`) when the flag at 0xb63d5c is set.
 /// Original: `key_nation_compare_entries` (0x66a100, key_nation.cpp, cdecl).
-pub(crate) unsafe extern "C" fn key_nation_compare_entries(a: *const i8, b: *const i8) -> i32 {
+pub(crate) unsafe extern "C" fn key_nation_compare_entries(a: *const u8, b: *const u8) -> i32 {
     if a.is_null() {
         return 1;
     }
@@ -527,8 +528,8 @@ pub(crate) unsafe extern "C" fn compare_key_nation_sorted_order(use_short: u32) 
 }
 
 /// Comparer for `key_nation_compare_entries`: the return, side by side (the routine only reads).
-pub(crate) unsafe extern "C" fn compare_key_nation_compare_entries(a: *const i8, b: *const i8) -> i32 {
-    let r = original_fn::<unsafe extern "C" fn(*const i8, *const i8) -> i32>(IDX_KEY_NATION_COMPARE_ENTRIES as u32)(a, b);
+pub(crate) unsafe extern "C" fn compare_key_nation_compare_entries(a: *const u8, b: *const u8) -> i32 {
+    let r = original_fn::<unsafe extern "C" fn(*const u8, *const u8) -> i32>(IDX_KEY_NATION_COMPARE_ENTRIES as u32)(a, b);
     let n = key_nation_compare_entries(a, b);
     SCOREBOARD.record(r == n, || format!("key_nation_compare_entries({:?}, {:?}) original {} rust {}",
         if a.is_null() { None } else { Some(*a) }, if b.is_null() { None } else { Some(*b) }, r, n));
@@ -601,10 +602,10 @@ pub(crate) unsafe extern "thiscall" fn nation_menu_split_construct(this: u32, se
         }
     }
     write_u8(this + 9, count);
-    let middle = (count as i8 as i32 + 1) / 2; // sx12_3: the middle nation
-    let mut seen: i8 = 0;
+    let middle = (count as i32 + 1) / 2; // sx12_3: the middle nation
+    let mut seen: u8 = 0;
     for k in 0..key_rows() {
-        let n = Nation(read_usize(key_table().wrapping_add((read_i8(order + k) as i32 * 72) as u32)));
+        let n = Nation(read_usize(key_table().wrapping_add((read_u8(order + k) as i32 * 72) as u32)));
         if !shown(n) {
             continue;
         }
@@ -1077,7 +1078,7 @@ pub(crate) unsafe extern "C" fn key_nation_format_club_season(year: u32, club: u
         return 0;
     }
     let row = if club != 0 && exe::database_is_national_team(club) == 0 {
-        Some(KeyNationRecord(key_table().wrapping_add((exe::key_nation_index_of_club(club) as i8 as i32 * 72) as u32)))
+        Some(KeyNationRecord(key_table().wrapping_add((exe::key_nation_index_of_club(club) as i32 * 72) as u32)))
     } else {
         None
     };
@@ -1097,7 +1098,7 @@ pub(crate) unsafe extern "C" fn key_nation_format_comp_season(year: u32, comp: u
         return 0;
     }
     let row = if comp != 0 {
-        match exe::key_nation_index_of_comp(comp) as i8 {
+        match exe::key_nation_index_of_comp(comp) {
             0 | 1 => None, // the world rows
             k => Some(KeyNationRecord(key_table().wrapping_add((k as i32 * 72) as u32))),
         }

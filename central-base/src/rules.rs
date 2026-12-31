@@ -40,7 +40,7 @@ fn tiebreaks(v: &Json) -> Option<u32> {
 
 /// The rules a file changes.
 pub const RULES: [Rule; 14] = [
-    rule("constructor.discipline", 0x50, 1, |v| within(v, 0, 127).or(within(v, 255, 255))),
+    rule("constructor.discipline", 0x50, 1, |v| within(v, 0, 255)),
     rule("constructor.importance", 0x51, 1, |v| within(v, 0, 20)),
     rule("constructor.ground_capacity", 0xe2, 2, ground),
     rule("constructor.ground_seated", 0xe4, 2, ground),
@@ -394,7 +394,7 @@ mod tests {
     fn only_what_the_player_changes() {
         let season = Season { year: 2001, ..Season::default() };
         let (was, now) = edited("eng_prm", r#"{"rules": {"points_win": 2, "points_draw": 1, "tiebreaks": ["wins", "goal_difference"], "legs": 1},
-            "constructor": {"discipline": 200}, "table": {"tv": 5, "clubs": 18}, "calendar": {"rounds": []}, "status": "x"}"#);
+            "constructor": {"discipline": 300}, "table": {"tv": 5, "clubs": 18}, "calendar": {"rounds": []}, "status": "x"}"#);
         let got: Vec<_> = changed(&was, &now, -1, true, &season).into_iter().map(|(r, _, raw)| (r.path, raw)).collect();
         assert_eq!(got, [("constructor.discipline", None), ("rules.points_win", Some(2)), ("rules.tiebreaks", Some(0x0103))]);
         assert_eq!(unread(&was, &now), ["rules.legs", "table.clubs"]);

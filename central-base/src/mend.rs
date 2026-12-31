@@ -17,6 +17,15 @@ pub fn places(list: &mut [usize], candidates: impl Fn(usize) -> Vec<usize>) -> V
     }).collect()
 }
 
+/// Which divisions of a new country cannot be played, by the clubs each one takes, from the top down, and how many clubs the country has: a
+/// division that lacks one, once the ones above it have theirs. Without the first one there is no country to play.
+pub fn without_clubs(takes: &[i64], clubs: i64) -> Vec<bool> {
+    takes.iter().scan(0, |above, takes| {
+        *above += takes;
+        Some(clubs < *above)
+    }).collect()
+}
+
 /// How many clubs still change places between two levels: as many as the tables above send down (`marked`) or as their
 /// rules say (`relegated`), up to the ones the level below may send up (`room`), without the ones that did (`up`) and the
 /// ones refused.
@@ -98,6 +107,13 @@ mod tests {
 
     fn library(id: &str) -> Json {
         Json::parse(LIBRARY.iter().find(|(k, _)| *k == id).unwrap().1).unwrap()
+    }
+
+    #[test]
+    fn a_country_without_clubs_for_its_divisions() {
+        // Nicaragua in 2001: a first division of ten and thirteen clubs in all, for two divisions of 10 and 12
+        assert_eq!(without_clubs(&[10, 12], 13), [false, true]);
+        assert_eq!((without_clubs(&[18], 18), without_clubs(&[18], 17), without_clubs(&[10, 12, 12], 22)), (vec![false], vec![true], vec![false, false, true]));
     }
 
     #[test]

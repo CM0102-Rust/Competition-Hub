@@ -180,8 +180,8 @@ pub(crate) unsafe extern "thiscall" fn archive_player_stats(this: u32, p: u32, v
     let mark = if club.is_null() || club.nation().addr() == 0 {
         true
     } else {
-        let k = (exe::key_nation_index_of_nation(club.nation().addr()) as u32) as i8;
-        if !(0..key_rows() as i8).contains(&k) {
+        let k = exe::key_nation_index_of_nation(club.nation().addr());
+        if !(0..key_rows() as u8).contains(&k) {
             true
         } else {
             let t = key_table() + key_nation_record::START_DATE + k as u32 * 0x48;
@@ -1236,7 +1236,7 @@ pub(crate) unsafe extern "thiscall" fn end_season_for_key_nation(this: u32, nati
         if injury_is_national_team(club) {
             break; // the first national team ends it
         }
-        let k = (exe::key_nation_index_of_club(club) as i8) as i32; // only al
+        let k = exe::key_nation_index_of_club(club) as i32; // only al
         if key_table().wrapping_add((k * 72) as u32) == nation {
             for s in 0..50u32 {
                 let p = Staff(club.squad(s));

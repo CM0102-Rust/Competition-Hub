@@ -4,6 +4,7 @@
 pub mod bracket;
 pub mod catalogue;
 pub mod changes;
+pub mod complete;
 pub mod country;
 pub mod dates;
 pub mod exchange;

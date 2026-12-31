@@ -1974,15 +1974,15 @@ pub(crate) unsafe fn set_retirement_dates(person: Staff, out: u32, away: unsafe 
     let out = RetirementEntry(out);
     let club = person.club_job();
     let k = if !club.is_null() {
-        exe::key_nation_index_of_club(club) as i8 
+        exe::key_nation_index_of_club(club)
     } else {
         let nation = person.nation();
         if nation.is_null() {
             return set_dates_tomorrow(out.addr());
         }
-        (exe::key_nation_index_of_nation(nation) as u32) as u8 as i8
+        exe::key_nation_index_of_nation(nation)
     };
-    if k < 0 || k as u32 >= key_rows() {
+    if k as u32 >= key_rows() {
         return away(out.addr());
     }
     covered!("cpr_8 dates by nation");

@@ -25,6 +25,7 @@ use crate::hub::schema;
 use crate::hub::validate::{Finding, Level};
 use crate::model::bracket::{bracket, counted};
 use crate::model::catalogue::Older;
+use crate::model::complete::{self, Lack};
 use crate::model::country::first_season;
 use crate::model::dates::by_stages;
 use crate::model::exchange;
@@ -118,6 +119,8 @@ pub struct App {
     catalogue: catalogue::CataloguePage,
     /// What came from the catalogue as it was before, by the name of its place, as of a revision of the project.
     older: Option<((u64, Lang), Vec<(String, Older)>)>,
+    /// The countries whose divisions ask for more clubs than the database has, for the project as it is.
+    lacking: Option<(u64, Vec<Lack>)>,
 }
 
 fn kind_of(key: &str) -> &'static str {
@@ -180,6 +183,7 @@ impl App {
             import: None,
             not_read: None,
             older: None,
+            lacking: None,
             pack: None,
             links: None,
             menus: Default::default(),
@@ -259,7 +263,7 @@ impl App {
         }
         (self.listed, self.checked, self.page) = (None, None, Page::Home);
         (self.competition, self.import, self.pack, self.links) = (None, None, None, None);
-        (self.not_read, self.older) = (None, None);
+        (self.not_read, self.older, self.lacking) = (None, None, None);
         (self.menus, self.catalogue, self.country, self.ready) = Default::default();
         self.lists = Lists::default();
         self.config.folder = self.project.folder.clone();
@@ -626,6 +630,7 @@ impl App {
                     Some(home::Asked::File(k)) => self.open_file(&k),
                     Some(home::Asked::Mine) => self.side.show_mine(),
                     Some(home::Asked::Renew(i)) => self.renew(i),
+                    Some(home::Asked::Complete(nation)) => self.complete(&nation),
                     None => {}
                 },
             }
@@ -858,6 +863,14 @@ impl App {
         }
     }
 
+    /// Gives the divisions of a country the clubs the database has for them.
+    fn complete(&mut self, nation: &str) {
+        if complete::set_right(&mut self.project, nation, self.lang) {
+            self.say(self.t("Set to the clubs of your database. Save to play; undo takes it back", "Ajustado aos clubes da sua base. Grave para jogar; desfazer volta atrás").to_string(), false);
+            self.refresh();
+        }
+    }
+
     /// Brings what came from an older catalogue up to date.
     fn renew(&mut self, at: usize) {
         let older = self.older.take().and_then(|(_, mut all)| (at < all.len()).then(|| all.swap_remove(at).1));
@@ -871,6 +884,9 @@ impl App {
     /// The names of the countries in the two languages, and what is of an older catalogue, once there is one.
     fn learn(&mut self) {
         let of = (self.project.revision, self.lang);
+        if self.page == Page::Home && self.lacking.as_ref().is_none_or(|l| l.0 != of.0) {
+            self.lacking = Some((of.0, complete::lacking(&self.project)));
+        }
         let Some(c) = self.catalogue.list_mut() else { return };
         if self.project.nations.is_empty() {
             self.project.nations = c.nation_names();

@@ -852,7 +852,7 @@ pub(crate) unsafe extern "thiscall" fn set_up_the_day(day: u32, data: u32, mode:
     };
     let mut comp_current = 0u32;
     let mut i = 0i32;
-    while i < read_i8(G_KEY_NATION_ACTIVE_COUNT) as i32 {
+    while i < read_u8(G_KEY_NATION_ACTIVE_COUNT) as i32 {
         let list = exe::fix_man_get_fixture_list_for_date(read_usize(G_FIXTURE_MANAGER + 0), data, mode, i as u32);
         if list != 0 && *(list as *const i16) > 0 {
             por(list, 0xa, read_usize(list + 2) as u32);
@@ -1153,7 +1153,7 @@ pub(crate) unsafe extern "C" fn match_without_human(fixture: u32) -> u32 {
             return 0;
         }
     }
-    if (x as i8) > -1 {
+    if x != 0xff {
         let e = g(key_table() + x as u32 * 0x48);
         if e != 0 && *((e + nation::LEAGUE_SELECTED) as *const u8) & 2 != 0 {
             return 0;

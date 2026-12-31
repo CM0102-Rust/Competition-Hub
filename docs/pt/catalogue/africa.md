@@ -96,7 +96,7 @@
 
 | Competição | Clubes | Formato | Como funciona |
 |---|---|---|---|
-| **Comorian First Division** | 12 | Duas fases de grupos | Trinta clubes em três ligas insulares. Caem 2. |
+| **Comorian First Division** | 12 | Duas fases de grupos | Trinta clubes em três ligas insulares. Caem 3, um de cada grupo. |
 | **Comoros Cup** | 30 | Copa em jogo único | Copa nacional em mata-mata, criada em 1982; o campeão disputa a Supercopa. |
 | **Comoros Super Cup** | 2 | Supercopa em jogo único | Um jogo entre o campeão da liga e o campeão da copa. |
 
@@ -464,7 +464,7 @@
 
 | Competição | Clubes | Formato | Como funciona |
 |---|---|---|---|
-| **Sudan Premier League** | 11 | Duas fases de grupos | 33 clubes em 3 grupos se enfrentam em turno e returno. O título sai numa fase final de 3 clubes. A guerra atrapalha a liga: Al-Hilal e Al-Merrikh jogam com os times principais em Ruanda e inscrevem reservas. Caem 2. |
+| **Sudan Premier League** | 11 | Duas fases de grupos | 33 clubes em 3 grupos se enfrentam em turno e returno. O título sai numa fase final de 3 clubes. A guerra atrapalha a liga: Al-Hilal e Al-Merrikh jogam com os times principais em Ruanda e inscrevem reservas. Caem 3, um de cada grupo. |
 
 ## Sudão do Sul
 

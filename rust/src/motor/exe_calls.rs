@@ -4305,8 +4305,8 @@ pub(crate) mod exe {
         f(a0.addr())
     }
     #[inline(always)]
-    pub(crate) unsafe fn key_nation_index_of_nation(a0: impl Addr) -> i8 {
-        let f: unsafe extern "C" fn(u32) -> i8 = core::mem::transmute(FN_KEY_NATION_INDEX_OF_NATION as usize);
+    pub(crate) unsafe fn key_nation_index_of_nation(a0: impl Addr) -> u8 {
+        let f: unsafe extern "C" fn(u32) -> u8 = core::mem::transmute(FN_KEY_NATION_INDEX_OF_NATION as usize);
         f(a0.addr())
     }
     #[inline(always)]

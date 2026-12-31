@@ -106,7 +106,7 @@
 
 | Competition | Clubs | Format | How it works |
 |---|---|---|---|
-| **Comorian First Division** | 12 | Two stages of groups | Thirty clubs in three island leagues. 2 go down. |
+| **Comorian First Division** | 12 | Two stages of groups | Thirty clubs in three island leagues. 3 go down, one from each group. |
 | **Comoros Cup** | 30 | Cup of single matches | National knockout cup, created in 1982; the winner plays the Super Cup. |
 | **Comoros Super Cup** | 2 | Super cup of one match | One match between the reigning league champion and the cup winner. |
 
@@ -485,7 +485,7 @@
 
 | Competition | Clubs | Format | How it works |
 |---|---|---|---|
-| **Sudan Premier League** | 11 | Two stages of groups | 33 clubs in 3 groups meet home and away. A final table of 3 clubs decides the title. The war disrupts the league: Al-Hilal and Al-Merrikh play their first teams in Rwanda and enter reserves. 2 go down. |
+| **Sudan Premier League** | 11 | Two stages of groups | 33 clubs in 3 groups meet home and away. A final table of 3 clubs decides the title. The war disrupts the league: Al-Hilal and Al-Merrikh play their first teams in Rwanda and enter reserves. 3 go down, one from each group. |
 
 ## São Tomé and Príncipe
 

@@ -1391,7 +1391,7 @@ pub(crate) unsafe extern "C" fn comp_screens_draw_league_table_tab(stage: u32, t
     // a screen takes 1199 items and refuses the rest without a word: the groups that do not fit go to other pages, with room
     // left for what comes after them (the chooser of stages, the menu of the other competitions of the country, Back and Next)
     let pages = ours.as_ref().filter(|_| all).map_or(Vec::new(), |o| {
-        let others = read_i32(key_row(exe::key_nation_index_of_comp(League(comp).competition()) as i8 as i32) + key_nation_record::COMP_COUNT).clamp(0, 400) as u32;
+        let others = read_i32(key_row(exe::key_nation_index_of_comp(League(comp).competition()) as i32) + key_nation_record::COMP_COUNT).clamp(0, 400) as u32;
         let of_the_list = groups.as_ref().map_or(0, |groups| groups.len());
         o.pages(1199u32.saturating_sub(read_i16(display + display_list::ITEM_COUNT).max(0) as u32 + of_the_list + 120 + 2 * others))
     });
@@ -4198,13 +4198,16 @@ pub(crate) unsafe extern "C" fn comp_screens_add_related_comps_menu(object: u32,
         return 0;
     }
     let mut area: u32 = u32::MAX;
-    let mut index = exe::key_nation_index_of_comp(object.competition().addr()) as i8 as i32;
+    let mut index = exe::key_nation_index_of_comp(object.competition().addr()) as i32;
     // fix (DEFEITOS_DO_ORIGINAL 0x6695ac): a competition with no nation and no continent (the Intercontinental Cup)
     // gets row 3 (Europe) and its menu listed the European competitions; it lists the world club group (row 2)
     let comp = object.competition();
     if index == 3 && comp.nation().is_null() && comp.continent() == 0 {
         fixed!("0x6695ac", "competition {:#x} without nation or continent: the world club group", comp.addr());
         index = 2;
+    }
+    if index == 2 && central_menu::of_africa(comp.addr()) {
+        index = central_menu::AFRICA; // (of_row has it: the table has no such row)
     }
     let entry = (key_table() as i32 + index * 0x48) as u32;
     let (c31aa, yellow, black) = (job_colour(JOB_COLOUR_31AA), job_colour(G_GUI_COLOUR_YELLOW), job_colour(G_GUI_COLOUR_BLACK));

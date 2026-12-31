@@ -133,7 +133,7 @@ unsafe fn due(row: u32, league: League, past: Option<&Past>) -> bool {
     let today = read_i16(G_CURRENT_DATE) as i32;
     let left = |end: u16| (end as i32 - today).rem_euclid(366);
     past.is_none_or(|p| p.year != league.year()) || (row as i32 + today) % 7 == 0
-        || left(read_u16(key_row(exe::key_nation_index_of_comp(league.competition()) as i8 as i32) + key_nation_record::SEASON_END_DAY)) < 2
+        || left(read_u16(key_row(exe::key_nation_index_of_comp(league.competition()) as i32) + key_nation_record::SEASON_END_DAY)) < 2
 }
 
 /// Whether the calendar holds this year in memory. The question for a day of another one would swap a block of the calendar

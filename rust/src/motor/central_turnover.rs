@@ -1188,6 +1188,11 @@ pub(crate) unsafe fn join(top: Option<League>, levels: &[Level], year: i32) {
     }
 }
 
+/// Whether a line of `entrants` is the list of all the clubs of a league of `wants` in some years (`from_year`, `until`).
+fn of_a_year(line: &Json, wants: i64) -> bool {
+    line.has("clubs") && !line.has("from") && (line.has("from_year") || line.has("until")) && 2 * line.get("clubs").arr().len() as i64 >= wants
+}
+
 /// Whether the clubs of a division are chosen anew every season: its file takes them from somewhere (`entrants[].from`).
 pub(crate) fn chosen(play: &Play) -> bool {
     play.value("entrants").arr().iter().any(|e| e.has("from"))
@@ -1199,7 +1204,17 @@ pub(crate) fn chosen(play: &Play) -> bool {
 pub(crate) unsafe fn choose(top: Option<League>, levels: &[Level], year: i32) {
     for (k, place) in levels.iter().enumerate().flat_map(|(k, l)| l.places.iter().map(move |p| (k, p))) {
         let record = club_comp_record(place.division as u32);
-        let Some(play) = central::class_of(record).and_then(|_| Play::of(record, year)).filter(chosen) else { continue };
+        let Some(mut play) = central::class_of(record).and_then(|_| Play::of(record, year)).filter(chosen) else { continue };
+        if top.is_some() && year > central_nation::first_calendar_year() {
+            // the clubs of a year are the real ones: once the player is in, the season is as it was played (as in `move_to_lists`)
+            let sources: Vec<Json> = play.value("entrants").arr().iter().filter(|e| !of_a_year(e, play.wants() as i64)).cloned().collect();
+            let mut file = (*play.file).clone();
+            file.set("entrants", sources);
+            let mut variants = file.get("variants").clone();
+            (0..variants.arr().len()).for_each(|k| { variants.remove(&format!("{k}.entrants")); });
+            file.set("variants", variants);
+            play.file = std::sync::Arc::new(file);
+        }
         let above: Vec<Place> = levels[..k].iter().flat_map(|l| l.places.iter().copied()).collect();
         let own: Vec<u32> = clubs().filter(|c| plays_at(*c, core::slice::from_ref(place))).map(|c| c.addr()).collect();
         if top.is_none() && own.len() == (play.wants() as usize) {
