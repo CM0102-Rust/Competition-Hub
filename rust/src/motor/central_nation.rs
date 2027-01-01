@@ -127,6 +127,23 @@ impl Made {
     }
 }
 
+/// The leagues of a country whose file names under-21 teams alone and of which the database has none: other clubs would leave their own division to
+/// fill it (the Série D ones in the under-20 league of Brazil, with the database of 2001).
+unsafe fn youth_leagues_without_teams() -> Vec<&'static str> {
+    let year = read_u16(G_CURRENT_DATE_YEAR) as i32;
+    central_store::edited_keys().into_iter().filter(|id| {
+        let play = central::row_of(id).and_then(|row| central_play::Play::of(club_comp_record(row as u32), year)).filter(|p| p.is_division() || p.value("class.type").str() == Some("league"));
+        let Some(play) = play else { return false };
+        let nation = play.value("identity.nation").str().and_then(central::nation_row);
+        let clubs: Vec<&Json> = play.value("entrants").arr().iter().flat_map(|e| e.get("clubs").arr()).collect();
+        let none = !clubs.is_empty() && clubs.iter().all(|c| central_names::names_of(c).iter().any(|n| cm0102_central::teams::by_age(n)) && central_names::club(c, nation).is_none());
+        if none {
+            central::announce(format!("central: {id}: the database has none of its {} youth teams: not played", clubs.len()));
+        }
+        none
+    }).collect()
+}
+
 /// The nations of the player's files that go in the table: the ones this database has, the game's own left out, and the ones without the
 /// clubs for their first division.
 unsafe fn made() -> Vec<Made> {
@@ -156,6 +173,7 @@ unsafe fn made() -> Vec<Made> {
         for made in &out {
             without.extend(made.without_clubs().into_iter().map(Json::from));
         }
+        without.extend(youth_leagues_without_teams().into_iter().map(Json::from));
         central_store::set_state(WITHOUT_CLUBS, without.into());
     }
     out.retain(|m| !has_no_clubs(m.key));

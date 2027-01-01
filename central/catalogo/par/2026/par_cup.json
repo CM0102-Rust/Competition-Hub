@@ -104,7 +104,7 @@
     },
     {
      "draw": {"date": "16/11", "year": 0, "weekday": "mon"},
-     "match": {"date": "06/12", "year": 0, "weekday": "sun", "slot": "afternoon"},
+     "match": {"date": "04/12", "year": 0, "weekday": "sun", "slot": "afternoon"},
      "home": 4,
      "name": 150,
      "bits": [0, 513, 0],

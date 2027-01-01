@@ -2,6 +2,7 @@
 //! the screens can move into the game.
 
 pub mod bracket;
+pub mod bring;
 pub mod catalogue;
 pub mod changes;
 pub mod complete;

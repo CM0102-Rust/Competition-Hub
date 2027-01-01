@@ -27,7 +27,7 @@
  "constructor": {"year": "game", "discipline": 3, "importance": 20},
  "rules": {"match_category": 6, "club_type": 1, "bench": 9, "subs": 5},
  "table": {"prize_fund": 0},
- "dates": {"setup": "14/12"},
+ "dates": {"setup": "15/12"},
  "stages": [
   {
    "type": "knockout",

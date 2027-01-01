@@ -52,6 +52,8 @@ pub struct Form<'a> {
     /// A place of this file to go to.
     pub show: Option<String>,
     pub message: Option<String>,
+    /// What was done, which is nothing wrong.
+    pub done: Option<String>,
     /// The game's folder is to be opened.
     pub folder: bool,
 }

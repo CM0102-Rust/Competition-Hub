@@ -48,6 +48,10 @@ What your folder has, what you changed, and where to begin.
 
 ![new competition](images/editor/07-new-competition.png)
 
+**To copy a part of the rules** into a competition you already have, open its page (Rules, Calendar, Stages or Entrants) and use **Bring from another competition…**. It offers the ones of the same kind. The leagues and cups of the other country become the ones of this: the first division, the second, the main cup. A line about something this country does not have stays out. Undo takes it back.
+
+**Undo** is the arrow at the top, or Ctrl+Z: one step at a time, until you save.
+
 ## Sharing
 
 A pack is one file with everything you choose. It names clubs by ID and by name, so it can work in another database too.

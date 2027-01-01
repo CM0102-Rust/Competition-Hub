@@ -17,6 +17,8 @@ struct Rule {
     falls: bool,
     out_of_cups: bool,
     takes_the_place: bool,
+    /// The file of the country says nothing: the rules are the usual ones, and a division is not left short for them (`room_below`).
+    silent: bool,
 }
 
 /// The pairs and the rules of the files in force: at the row of a club, the row of the other one of its pair and whether this is
@@ -50,10 +52,16 @@ unsafe fn known() -> &'static Known {
     let mut new = Known { of: now, ..Known::default() };
     for (key, file) in if central::any() { central_store::nations() } else { Vec::new() } {
         let said = file.get("b_teams");
-        let Some(nation) = central::nation_row(&key["nation:".len()..]).filter(|_| !said.members().is_empty()) else { continue };
+        let Some(nation) = central::nation_row(&key["nation:".len()..]) else { continue };
+        if said.members().is_empty() {
+            if said.is_null() && central::edited(&key) {
+                new.rules.insert(nation, Rule { never_above: true, falls: true, out_of_cups: true, takes_the_place: false, silent: true });
+            }
+            continue;
+        }
         let on = |member: &str| !said.has(member) || !said.get(member).is_null() && said.get(member).bool() != Some(false);
         new.rules.insert(nation, Rule { never_above: on("never_above"), falls: on("falls_with_first_team"), out_of_cups: said.get("in_cups").bool() != Some(true),
-            takes_the_place: on("first_team_without_league_takes_the_place") });
+            takes_the_place: on("first_team_without_league_takes_the_place"), silent: false });
         for pair in said.get("pairs").arr() {
             let rows: Vec<Option<u32>> = pair.arr().iter().map(|c| central_names::club(c, Some(nation))).collect();
             match rows[..] {
@@ -89,21 +97,37 @@ pub(crate) unsafe fn partner(club: Club) -> Option<(u32, bool)> {
     (*known().partners.get(read_u32(club.addr()) as u32 as usize)?).map(|(other, first)| (club_at(other as i32).addr(), first))
 }
 
+/// The other club of the pair the game or the file of the country has for a club, null for none, and whether `club` is the first team.
+unsafe fn pair_of(club: Club) -> (Club, bool) {
+    let mut is_first = 0u32;
+    let other = opt_club_youth::own_pairs(|| exe::club_get_linked_b_team(club, &mut is_first, 1));
+    (Club(other), is_first != 0)
+}
+
 /// The first team of a second one; null for any other club. In the leagues and the cups a second team is one even where it is its club's
 /// youth team too, with a squad of its own (option `youth_team_own_squad`: "PSV Eindhoven U21" plays in the second division).
 pub(crate) unsafe fn first_team(club: Club) -> Club {
-    let mut is_first = 0u32;
-    let other = Club(opt_club_youth::own_pairs(|| exe::club_get_linked_b_team(club, &mut is_first, 1)));
-    if is_first != 0 { Club(0) } else { other }
+    let (other, is_first) = pair_of(club);
+    if is_first {
+        return Club(0);
+    }
+    if !other.is_null() {
+        return other;
+    }
+    // (of one with no pair, the club its name says)
+    by_name().get(read_u32(club.addr()) as usize).copied().flatten().map_or(Club(0), |first| club_at(first as i32))
 }
 
 /// Whether a club is another's second team: by the pairs of the game and of the country's file, or by its name ("Ipswich Town U21", "Chicago Fire
 /// FC II"), of which a database has more than the files say.
 pub(crate) unsafe fn is_second(club: Club) -> bool {
-    by_name().get(read_u32(club.addr()) as usize).copied() == Some(true) || !first_team(club).is_null()
+    by_name().get(read_u32(club.addr()) as usize).copied().flatten().is_some() || !first_team(club).is_null()
 }
 
-static NAMED: Mutex<Option<(u64, std::sync::Arc<Vec<bool>>)>> = Mutex::new(None);
+/// At the row of a second team, the one of its first.
+type Firsts = std::sync::Arc<Vec<Option<u32>>>;
+
+static NAMED: Mutex<Option<(u64, Firsts)>> = Mutex::new(None);
 
 /// The second teams are looked for again: some clubs were given a country (`central_clubs::give_countries`).
 pub(crate) fn forget_names() {
@@ -111,7 +135,7 @@ pub(crate) fn forget_names() {
 }
 
 /// The second teams by their names, at their rows.
-unsafe fn by_name() -> std::sync::Arc<Vec<bool>> {
+unsafe fn by_name() -> Firsts {
     let now = now();
     let mut named = NAMED.lock().unwrap_or_else(|e| e.into_inner());
     if let Some((_, known)) = named.as_ref().filter(|n| n.0 == now) {
@@ -123,20 +147,32 @@ unsafe fn by_name() -> std::sync::Arc<Vec<bool>> {
         let club = club_at(k as i32);
         nations.entry(club.nation().addr()).or_default().push((k, central_names::text(club.addr() + club::NAME), central_names::text(club.addr() + club::SHORT_NAME)));
     }
-    let mut known = vec![false; count];
+    let mut known: Vec<Option<u32>> = vec![None; count];
     // (a first team the database has closed has no country, and its second one may be given one: "Eik Tønsberg B")
     let of_none = nations.get(&0).cloned().unwrap_or_default();
     for (nation, clubs) in &nations {
         let with_them = if *nation == 0 { clubs.clone() } else { [&clubs[..], &of_none[..]].concat() };
-        cm0102_central::teams::second_teams(&with_them).into_iter().filter(|k| club_at(*k as i32).nation().addr() == *nation).for_each(|k| known[k] = true);
+        cm0102_central::teams::second_teams(&with_them).into_iter().filter(|(k, _)| club_at(*k as i32).nation().addr() == *nation).for_each(|(k, first)| known[k] = Some(first as u32));
     }
     if central_check::on() {
-        let alone: Vec<String> = (0..count).filter(|k| known[*k] && first_team(club_at(*k as i32)).is_null()).map(|k| central_names::text(club_at(k as i32).addr() + club::NAME)).collect();
+        let alone: Vec<String> = (0..count).filter(|k| known[*k].is_some() && partner_club_alone(club_at(*k as i32))).map(|k| central_names::text(club_at(k as i32).addr() + club::NAME)).collect();
         central::announce(format!("central second teams by their names alone ({}): {}", alone.len(), alone.join("; ")));
     }
     let known = std::sync::Arc::new(known);
     *named = Some((now, known.clone()));
     known
+}
+
+/// Whether neither the game nor a file has a pair for a club.
+unsafe fn partner_club_alone(club: Club) -> bool {
+    pair_of(club).0.is_null()
+}
+
+/// Whether a second team may leave a level for the one below, where the file of the country says nothing of it or of any: a league is played
+/// there, or the country has a club in no league to come in its place. Without either the division would be short of a club.
+unsafe fn room_below(club: Club, k: u32, levels: &[Level], nation: u32) -> bool {
+    !partner_club_alone(club) && !rule_of(club).is_some_and(|r| r.silent) || levels.len() as u32 > k + 1 && played(Some(k + 1), levels)
+        || clubs().any(|c| c.nation().addr() == nation && !played(level_of(c, levels), levels) && !is_second(c))
 }
 
 unsafe fn rule_of(club: Club) -> Option<Rule> {
@@ -167,7 +203,8 @@ pub(crate) unsafe fn held_back(club: Club, record: u32, play: &Play) -> bool {
         return false;
     }
     let (_, levels) = ladder_of(record, play);
-    levels.iter().position(|l| l.has(record)).is_some_and(|k| k > 0 && level_of(first, &levels).is_none_or(|first| first + 1 >= (k as u32)))
+    // (a first team that is in no level of this ladder: one known by its name alone plays a league apart, of youth teams or of reserves)
+    levels.iter().position(|l| l.has(record)).is_some_and(|k| k > 0 && level_of(first, &levels).map_or(!partner_club_alone(club), |first| first + 1 >= (k as u32)))
 }
 
 /// Whether a second team may not come into a division, its first one not being above it.
@@ -177,7 +214,7 @@ pub(crate) unsafe fn kept_out(club: Club, record: u32, play: &Play) -> bool {
         return false;
     }
     let (_, levels) = ladder_of(record, play);
-    levels.iter().position(|l| l.has(record)).is_some_and(|k| level_of(first, &levels).is_none_or(|first| first >= (k as u32)))
+    levels.iter().position(|l| l.has(record)).is_some_and(|k| level_of(first, &levels).map_or(!partner_club_alone(club), |first| first >= (k as u32)))
 }
 
 /// The rows of the tables of a level, each with its table.
@@ -222,7 +259,7 @@ pub(crate) unsafe fn mend_marks(levels: &[Level]) {
             }
             let last = !all[at + 1..].iter().any(|r| read_usize(r.1) == club.addr());
             // (one that won its place from below during the season is still of that level: it only does not come up, `feed`)
-            if k <= (a as usize) && last && level_of(club, levels) == Some(k as u32) && to.get(&club.addr()).is_none_or(|own| *own <= a) && rule.falls {
+            if k <= (a as usize) && last && level_of(club, levels) == Some(k as u32) && to.get(&club.addr()).is_none_or(|own| *own <= a) && rule.falls && room_below(club, k as u32, levels, club.nation().addr()) {
                 if let Some(best) = of_table().find(|r| mark(*r) == 3 && !forced.contains(r)) {
                     write_u8(best + league_table_row::STATUS, 0xfe);
                 }
@@ -255,11 +292,11 @@ unsafe fn played(level: Option<u32>, levels: &[Level]) -> bool {
 }
 
 /// Before a career starts: a first team that is in no league while its second one is takes its place, and the second one goes
-/// where it was.
+/// where it was. Only of the pairs a file has: "Flamengo U21" is in a league of under-21 teams, and Flamengo took its place there (31/12/2026).
 pub(crate) unsafe fn first_day(levels: &[Level], of_nation: &[Club]) {
     for club in of_nation {
         let first = first_team(*club);
-        if first.is_null() || !rule_of(*club).is_some_and(|r| r.takes_the_place) || !played(level_of(*club, levels), levels) || played(level_of(first, levels), levels) {
+        if first.is_null() || partner_club_alone(*club) || !rule_of(*club).is_some_and(|r| r.takes_the_place) || !played(level_of(*club, levels), levels) || played(level_of(first, levels), levels) {
             continue;
         }
         for field in [club::DIVISION, club::RESERVE_DIVISION] {
@@ -282,7 +319,7 @@ pub(crate) unsafe fn put_below(top: Option<League>, levels: &[Level], of_nation:
             continue;
         }
         let (Some(b), Some(a)) = (level_of(*club, levels), level_of(first, levels)) else { continue };
-        if b > a || !played(Some(b), levels) {
+        if b > a || !played(Some(b), levels) || !room_below(*club, a, levels, club.nation().addr()) {
             continue;
         }
         put(top, *club, levels, a + 1);

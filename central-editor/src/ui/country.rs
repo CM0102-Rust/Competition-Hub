@@ -324,6 +324,24 @@ fn body(app: &App, page: &mut CountryPage, mut c: Option<&mut Catalogue>, ui: &m
         if ui.radio(on, t("From zero, with the clubs of your database", "Do zero, com os clubes da sua base")).clicked() && !on {
             *asked = Some(Asked::Start(Start::Bare));
         }
+        // whose numbers these are: the editor's, and people took them for the real ones (forum, 31/12/2026)
+        if !matches!(start, Start::Set(_)) {
+            let here = clubs(db).filter(|k| k.nation == nation).count() as i64;
+            let here = counted(here, t("club", "clube"), t("clubs", "clubes"));
+            ui.add_space(4.0);
+            ui.label(small(ui, match lang {
+                Lang::En => format!("Your database has {here} of this country. The number of divisions and the clubs of each are a suggestion made from them, not the real format: change them below."),
+                Lang::Pt => format!("A sua base tem {here} deste país. O número de divisões e os clubes de cada uma são uma sugestão feita com eles, e não o formato real: mude abaixo."),
+            }));
+            let real = match (c.as_deref(), sets.first()) {
+                (Some(c), Some(set)) => Some(format!("{} {}", t("For the real format, choose above:", "Para o formato real, escolha acima:"), c.title(*set, lang))),
+                (None, _) => Some(t("The catalogue, with the real formats of the countries, was not found: put the \"catalogo\" folder of the download beside this program, and open it again.", "O catálogo, com os formatos reais dos países, não foi encontrado: ponha a pasta \"catalogo\" do download ao lado deste programa, e abra de novo.").to_string()),
+                _ => None,
+            };
+            if let Some(real) = real {
+                ui.label(RichText::new(format!("⚠ {real}")).size(13.0).color(colors(ui).yellow));
+            }
+        }
     });
 
     if page.made.as_ref().is_none_or(|m| m.0 != start) {
@@ -401,7 +419,7 @@ fn part(d: &Project, lists: &Lists, found: &[Finding], year: i32, lang: Lang, ke
         goto: None,
         place: Default::default(),
         year,
-        edits: Vec::new(), resets: Vec::new(), files: Vec::new(), open: None, show: None, message: None, folder: false,
+        edits: Vec::new(), resets: Vec::new(), files: Vec::new(), open: None, show: None, message: None, done: None, folder: false,
     };
     let mut season = year;
     draw(&mut form, ui, &mut season);

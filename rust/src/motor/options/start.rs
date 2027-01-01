@@ -158,7 +158,8 @@ pub(crate) unsafe fn shift_database_years() {
 
 /// comphistory_datecalcpatch (0x539ae9, `database_prune_comp_history_table`): the competition history's years (+8) move
 /// by the shift, the national teams' rows at the end (`G_NATION_COMP_HISTORY_COUNT`) by the shift + 1, as the patcher's
-/// old method writes nation_comp_history.dat.
+/// old method writes nation_comp_history.dat, or by the shift alone when that is what puts the World Cups in their years: a database may
+/// have been made for either (some exes have the + 1 taken out, and Alan_v2's showed the World Cup of 2002 in 2003, 31/12/2026).
 pub(crate) unsafe fn shift_comp_history_years() {
     let shift = year_shift("the competition history's years");
     if shift == 0 {
@@ -166,10 +167,20 @@ pub(crate) unsafe fn shift_comp_history_years() {
     }
     let total = read_i32(G_CLUB_COMP_HISTORY_COUNT).max(0);
     let clubs = total - read_i32(G_NATION_COMP_HISTORY_COUNT);
+    let years = (clubs.max(0)..total).map(|k| read_usize(G_CLUB_COMP_HISTORY_TABLE) + k as u32 * 0x1a);
+    let world_cups: Vec<i16> = years.filter(|r| read_usize(r + 4) == award_world_cup()).map(|r| read_i16(r + 8)).collect();
+    let nations = nation_history_shift(&world_cups, shift);
+    linha(&format!("option start_year: the national teams' history shifted by {nations} years ({} World Cups in it)", world_cups.len()));
     for k in 0..total {
         let r = read_usize(G_CLUB_COMP_HISTORY_TABLE) + k as u32 * 0x1a + 8;
-        write_i16(r, read_i16(r).wrapping_add(if k < clubs { shift } else { shift + 1 }));
+        write_i16(r, read_i16(r).wrapping_add(if k < clubs { shift } else { nations }));
     }
+}
+
+/// How far the national teams' history moves: by the shift + 1, unless more of the World Cups are in a year of one (2002, 2006...) without the 1.
+fn nation_history_shift(world_cups: &[i16], shift: i16) -> i16 {
+    let right = |by: i16| world_cups.iter().filter(|y| (**y as i32 + by as i32).rem_euclid(4) == 2).count();
+    if right(shift) > right(shift + 1) { shift } else { shift + 1 }
 }
 
 /// The host table's nation keys (`HostCountry::init_default_table`, 0x5f9970) with `start_year` on: Yugoslavia's
@@ -1775,5 +1786,19 @@ pub(crate) unsafe fn welsh_menu_comp(entry: u32, k: u32) -> u32 {
         0..=4 => normal,
         5 => read_usize(read_usize(G_COMP_OBJECT_TABLE) + 4 * read_usize(KEY_CLUB_COMP_WELSH_PREMIER_DIVISION)),
         _ => read_usize(comps + (k - 1) * 4),
+    }
+}
+
+#[cfg(test)]
+mod history_tests {
+    use super::nation_history_shift;
+
+    #[test]
+    fn the_world_cups_are_in_their_years() {
+        assert_eq!(nation_history_shift(&[1989, 1993, 1997, 2001], 25), 25); // a database of 2026
+        assert_eq!(nation_history_shift(&[1987, 1991, 1995, 1999], 3), 3); // Alan_v2, 2004: 1990, 1994, 1998, 2002
+        assert_eq!(nation_history_shift(&[1986, 1990, 1994, 1998], 3), 4); // the same after he took one year off
+        assert_eq!(nation_history_shift(&[1990, 1994, 1998], 1), 2); // the original database moved: the patcher's
+        assert_eq!(nation_history_shift(&[], 5), 6);
     }
 }

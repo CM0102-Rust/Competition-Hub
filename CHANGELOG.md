@@ -6,6 +6,43 @@ A problem somebody reported says who did, how it showed and what was done. *Foun
 
 Unless a line says otherwise, a change in the rules is for a new career: careers in progress keep the rules they started with.
 
+## 1.0.9 (31 December 2026)
+
+**Reported**
+
+- **A new country with 10 or 12 clubs in each division, whatever its real format**, such as Algeria. Reported by Marino Stuparich (31 December, [topic](https://champman0102.co.uk/viewtopic.php?t=11274)).
+  - *Why:* a country made "From zero" shares the clubs of your database in one or two divisions of 12 at the most, and the editor did not say that it was a suggestion. It is also where a country starts when the "catalogo" folder is not beside the editor.
+  - *Now:* the page says whose numbers they are, points to the real format in the catalogue (Algeria: 16 clubs, three down), and tells when the catalogue was not found.
+
+- **The titles of the national teams one year ahead**, with a database of another year: Greece champions of Europe in 2005. Reported by Alan_v2 ([31 December](https://champman0102.co.uk/viewtopic.php?p=176875#p176875)).
+  - *Why:* "Year the career starts in" moves the history as NickPatcher does, and NickPatcher moves the national teams' one year more than the clubs'. That is right for the databases made for it, and wrong for one with the same years in both.
+  - *Now:* the game looks at the World Cups of the database and uses the one that puts them in their real years. A database that already took the year off stays right: nothing has to be changed. In a new career.
+- **A super cup with the wrong clubs** when the rule "Champion of both" was inside the line of the second champion. Reported by Alan_v2 ([31 December](https://champman0102.co.uk/viewtopic.php?p=176875#p176875)), in the Austrian Super Cup.
+  - *Why:* with that rule inside it, the whole line was only read when one club had won both. With two champions, the winner of the cup was left out and another club took the place.
+  - *Now:* it works inside the line or in a line of its own.
+- **A promoted club taken for one of the first of the division above.** Reported by Alan_v2 (the same post): with "1st to 4th of the Bundesliga" entering the Austrian Cup later, FC Tirol, champions of the second division, were the "1st".
+  - *Why:* the game looked at the division of today and at the place of last season, whatever division that place was in.
+  - *Now:* the clubs that came up have the last places of the division, and the ones that came down the first. It also holds for a club from a level that is not played, which has no place at all and was going in before the champion.
+
+**New in the editor**
+
+- **Bring from another competition**: who enters, the stages, the calendar or the rules of a competition in the place of another one's. The leagues and cups of its country become the ones of yours: "Champion: English Premier Division" is "Champion: Bundesliga" in Austria. What your country has nothing like stays out, and the editor says how many lines. Asked for by Alan_v2 ([31 December](https://champman0102.co.uk/viewtopic.php?p=176875#p176875)).
+
+**Found by us**
+
+- **A second team in the division of its first one**, in the countries of the catalogue the original game never had: Ludogorets Razgrad II came up to play beside Ludogorets Razgrad.
+  - *Why:* the rule that keeps a second team below asked for a list of them in the file of the country, and those files have none.
+  - *Now:* the name tells whose second team a club is, and the rule holds in every country. A file may turn it off (`b_teams`).
+- **A second team in the same cup as its first one**, when its name has a hyphen: FC Gomel-2 in the cup of Belarus, FC Orenburg-2 in the one of Russia.
+  - *Why:* the game looked for a space before the number.
+  - *Now:* "Gomel-2" is read as "Gomel 2" is.
+- **The Brazilian under-20 league played by senior clubs**, with a database that has no under-20 teams, such as the original one: Série D clubs left their division to fill it.
+  - *Why:* a league short of clubs took them from the lowest division of the country.
+  - *Now:* a league of youth teams is not played when the database has none of its teams.
+- **The wrong club in a cup that waits for the winner of another one**, in some years: the Copa Verde of 2001 took Paysandu in the place of the winners of the Copa Norte. It could also happen in the Super Cup of Paraguay and in the Trofeo de Campeones of Argentina.
+  - *Why:* each match goes to the nearest day of its week, and in about one year in six that took the last match past the day on which the other cup is set up.
+  - *Now:* the dates of the catalogue leave room for it. The days of 2026 and 2027 are the same.
+
 ## 1.0.8 (31 December 2026)
 
 **Reported**

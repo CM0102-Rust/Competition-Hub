@@ -89,7 +89,7 @@
    "rounds": [
     {
      "draw": {"date": "07/05", "year": 0, "weekday": "thu"},
-     "match": {"date": "20/05", "year": 0, "weekday": "wed", "slot": "evening"},
+     "match": {"date": "19/05", "year": 0, "weekday": "wed", "slot": "evening"},
      "home": 0,
      "name": 150,
      "bits": [8, 0, 5],

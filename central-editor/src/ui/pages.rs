@@ -2,6 +2,7 @@
 //! member of the format can be edited with nothing more than its line in the schema.
 
 use super::form::{add_button, read_only, At, Form};
+use super::picker;
 use super::theme::{self, colors, small};
 use super::{diagram, entrants, rounds, table};
 use crate::hub::json::{object, Json};
@@ -10,6 +11,7 @@ use crate::hub::rules::of_nations;
 use crate::hub::schema::{self, Field, Kind, Text2};
 use crate::hub::standing::Source;
 use crate::model::bracket::counted;
+use crate::model::bring;
 use crate::model::changes::{applied, differences, has_place, options_elsewhere};
 use crate::model::project::{clubs, Project, Status};
 use crate::model::say::Say;
@@ -130,6 +132,9 @@ pub fn show(form: &mut Form, ui: &mut Ui, tab: &str, year: &mut i32) -> Option<A
         let r = ui.scope(|ui| form.notes(ui, whole, false)).response.rect;
         form.mark(ui, whole, r);
     }
+    if form.kind == "competition" {
+        bring_from(form, ui, tab);
+    }
     match (form.kind, tab) {
         (_, "identity") => {
             let act = general(form, ui);
@@ -169,6 +174,31 @@ pub fn show(form: &mut Form, ui: &mut Ui, tab: &str, year: &mut i32) -> Option<A
         _ => member_cards(form, ui, members),
     }
     None
+}
+
+/// The same part of another competition in the place of this one's.
+fn bring_from(form: &mut Form, ui: &mut Ui, tab: &str) {
+    if !bring::PARTS.iter().any(|p| p.0 == tab) {
+        return;
+    }
+    let (p, key, lang, lists) = (form.p, form.key, form.lang, form.lists);
+    let tip = form.t("The same page of another competition, in the place of this one. A league or cup of another country becomes the one of this. Undo takes it back",
+        "A mesma página de outra competição, no lugar desta. Uma liga ou copa de outro país vira a deste. Desfazer volta atrás");
+    let r = add_button(ui, form.t("Bring from another competition…", "Trazer de outra competição…")).on_hover_text(tip);
+    let items = || std::rc::Rc::new(lists.comps.iter().filter(|x| bring::fits(p, tab, &x.value, key)).cloned().collect::<Vec<_>>());
+    let Some(from) = picker::open(ui, egui::Id::new((key, tab, "bring")), &r, lang, false, items) else { return };
+    match bring::bring(p, tab, &from.value, key, form.year, lang) {
+        Err(e) => form.message = Some(e),
+        Ok((file, left)) => {
+            form.replace(file);
+            let out = match (left, lang) {
+                (0, _) => String::new(),
+                (n, Lang::En) => format!(" Lines left out, with nothing like it in this country: {n}."),
+                (n, Lang::Pt) => format!(" Linhas que ficaram de fora, sem correspondente neste país: {n}."),
+            };
+            form.done = Some(format!("{}: {}.{out} {}", form.t("Brought from", "Veio de"), from.name, form.t("Undo takes it back.", "Desfazer volta atrás.")));
+        }
+    }
 }
 
 fn line(form: &Form, key: &str) -> Option<&'static Field> {

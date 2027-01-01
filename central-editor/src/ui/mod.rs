@@ -656,7 +656,7 @@ impl App {
             goto: self.goto.as_ref().map(|g| (g.path.as_str(), g.scroll > 0)),
             place: Default::default(),
             year: self.year,
-            edits: Vec::new(), resets: Vec::new(), files: Vec::new(), open: None, show: None, message: None, folder: false,
+            edits: Vec::new(), resets: Vec::new(), files: Vec::new(), open: None, show: None, message: None, done: None, folder: false,
         };
         let (mut act, mut to, mut year) = (None, tab, self.year);
 
@@ -746,7 +746,7 @@ impl App {
         });
 
         // what was asked, in the order it can be done
-        let Form { edits, resets, files, open, show, message, folder, .. } = form;
+        let Form { edits, resets, files, open, show, message, done, folder, .. } = form;
         self.set_year(year);
         if to != tab {
             self.page = Page::File(key.to_string(), to);
@@ -767,6 +767,9 @@ impl App {
         }
         if !files.is_empty() {
             self.project.change(files.into_iter().map(|(k, f)| (k, Some(f))).collect(), None, "");
+        }
+        if let Some(m) = done {
+            self.say(m, false);
         }
         if let Some(m) = message {
             self.say(m, true);

@@ -35,8 +35,8 @@ pub fn made(club: &str, most: usize) -> String {
 /// What the name of a second team has after its club's, besides the ones of a youth team.
 const OF_A_SECOND: [&str; 6] = ["2", "3", "iii", "c", "res", "reserves"];
 
-/// The second teams among the clubs of a country, by their names: "Ipswich Town U21" where there is an "Ipswich Town".
-pub fn second_teams(clubs: &[Named]) -> Vec<usize> {
+/// The second teams among the clubs of a country, by their names, each with its first one: "Ipswich Town U21" where there is an "Ipswich Town".
+pub fn second_teams(clubs: &[Named]) -> Vec<(usize, usize)> {
     let marks = [&MARKS[..], &OF_A_SECOND[..]].concat();
     // "(R)" is the reserves of a club and also a place: beside an "Argentino (M)", "Argentino (R)" is the club of Rosario, whatever else
     // is called "Argentino"
@@ -44,10 +44,10 @@ pub fn second_teams(clubs: &[Named]) -> Vec<usize> {
         let (n, club) = (n.trim().to_lowercase(), club.to_lowercase());
         n.strip_prefix(&club).map(str::trim).is_some_and(|rest| rest.len() > 2 && rest.starts_with('(') && rest.ends_with(')') && rest != "(r)")
     }));
-    let second = |c: &&Named| [&c.1, &c.2].iter().filter_map(|n| marked(n, &marks)).any(|(club, k)| {
-        !(marks[k] == "(r)" && a_place(club, c.0)) && clubs.iter().any(|o| o.0 != c.0 && [&o.1, &o.2].iter().any(|n| !n.trim().is_empty() && (same(n, club) || alike(n, club))))
-    });
-    clubs.iter().filter(second).map(|c| c.0).collect()
+    // (several clubs may be alike: the one of the very name first)
+    let first = |c: &Named, is: &dyn Fn(&str, &str) -> bool| [&c.1, &c.2].iter().filter_map(|n| marked(n, &marks)).filter(|(club, k)| !(marks[*k] == "(r)" && a_place(club, c.0)))
+        .find_map(|(club, _)| clubs.iter().find(|o| o.0 != c.0 && [&o.1, &o.2].iter().any(|n| !n.trim().is_empty() && is(n, club))).map(|o| o.0));
+    clubs.iter().filter_map(|c| Some((c.0, first(c, &same).or_else(|| first(c, &alike))?))).collect()
 }
 
 /// The name of the club whose youth team has this name, and how good a mark it has (0 the best); `None` for any other club.
@@ -58,6 +58,12 @@ pub fn club_of(name: &str) -> Option<(&str, usize)> {
 /// A name without the mark at its end, and which of `marks` it is.
 fn marked<'a>(name: &'a str, marks: &[&str]) -> Option<(&'a str, usize)> {
     let name = name.trim_end();
+    // "FC Gomel-2": the number may come with no space before it
+    if let Some((club, mark)) = name.rsplit_once('-').filter(|(club, mark)| ["2", "3"].contains(mark) && club.ends_with(char::is_alphanumeric)) {
+        if let Some(k) = marks.iter().position(|m| *m == mark) {
+            return Some((club, k));
+        }
+    }
     // "Santos U21", "Santos U-21", "Santos Sub 20"
     name.rmatch_indices(char::is_whitespace).take(2).find_map(|(at, _)| {
         let mark: String = name[at..].chars().filter(|c| !c.is_whitespace() && *c != '-').flat_map(char::to_lowercase).collect();
@@ -164,9 +170,9 @@ mod tests {
     fn second_teams_by_their_names() {
         let club = |(k, n): (usize, &&str)| (k, n.to_string(), String::new());
         let clubs: Vec<Named> = ["Ipswich Town", "Ipswich Town U21", "Chicago Fire FC", "Chicago Fire FC II", "Dom Pedro", "Dom Pedro II (DF)", "Rosenborg BK", "Rosenborg BK 2", "Schalke 04", "Santos FC", "Santos FC B",
-            "Argentino", "Argentino (M)", "Argentino (R)", "Norwich City", "Norwich City (R)"].iter().enumerate().map(club).collect();
+            "Argentino", "Argentino (M)", "Argentino (R)", "Norwich City", "Norwich City (R)", "FC Gomel", "FC Gomel-2", "Kolos-3"].iter().enumerate().map(club).collect();
         // (a name with a place after the number is a club of its own, and so is an "(R)" beside another place of the same name)
-        assert_eq!(second_teams(&clubs), [1, 3, 7, 10, 15]);
+        assert_eq!(second_teams(&clubs), [(1, 0), (3, 2), (7, 6), (10, 9), (15, 14), (17, 16)]);
     }
 
     #[test]

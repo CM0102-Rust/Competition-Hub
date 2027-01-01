@@ -6,6 +6,7 @@ use crate::pairs;
 use crate::rounds::THIRD_PLACE;
 use crate::season::{value, Season};
 use crate::sides::Side;
+use std::collections::HashMap;
 use std::ops::{Range, RangeInclusive};
 
 /// What a source asks of a club; the numbers are rows of the database, `u32::MAX` for none.
@@ -347,6 +348,31 @@ fn by_rank(s: &Json, world: &dyn World, already: &[Entrant]) -> Result<(Vec<usiz
     Ok((out, again))
 }
 
+/// The places, in the division they are in now, of the clubs that were in another one last season: the ones the others left. The clubs that
+/// came down take the first of them and the ones that came up the last, so that the champion of the second division is not
+/// one of the "1st to 4th" of the first (Alan_v2, 31/12/2026). `divided`: the divisions asked about.
+fn places_of_the_new(world: &dyn World, divided: &dyn Fn(u32) -> bool) -> HashMap<usize, i64> {
+    let mut divisions: HashMap<u32, (Vec<i64>, Vec<(i64, usize)>)> = HashMap::new();
+    for k in world.rows() {
+        let c = world.club(k);
+        if c.division != u32::MAX && divided(c.division) && !world.out(k) {
+            let (stayed, new) = divisions.entry(c.division).or_default();
+            let place = (c.last_position as i64).max(0);
+            // (no place at all: up from a level that is not played)
+            if place == 0 || ![c.division, u32::MAX].contains(&c.last_division) { new.push((place, k)) } else if c.last_division == c.division { stayed.push(place) }
+        }
+    }
+    let mut out = HashMap::new();
+    for (stayed, mut new) in divisions.into_values().filter(|d| !d.0.is_empty()) {
+        // ponytail: who came down is told by a place in the lower half; the level of a division is not known here
+        let half = (stayed.len() + new.len()) as i64 / 2;
+        new.sort_by_key(|(place, k)| (*place <= half, *place == 0, *place, *k));
+        let free = (1..).filter(|n| !stayed.contains(n));
+        out.extend(new.into_iter().zip(free).map(|((_, k), n)| (k, n)));
+    }
+    out
+}
+
 /// The clubs of one source, the ones that are `already` in left out, and whether it found any of these; `None` for a
 /// condition, which only looks.
 fn source(s: &Json, world: &dyn World, already: Option<&[Entrant]>) -> Result<(Vec<usize>, bool), String> {
@@ -392,7 +418,11 @@ fn source(s: &Json, world: &dyn World, already: Option<&[Entrant]>) -> Result<(V
         [one] if placed.is_none() && !ranked && !s.get("positions").is_null() && !s.has("clubs") && !of_a_place => world.final_table(competition(one)?),
         _ => None,
     };
-    let place_of = |k: usize| table.as_ref().map_or_else(|| place(k) as i64, |t| t.iter().position(|x| *x == k).map_or(0, |at| at as i64 + 1));
+    // the place last season is of the division the club was in: the ones that came up or down since have none in this one
+    let by_place = !s.get("positions").is_null() || matches!(s.get("order").str(), Some("position" | "worst"));
+    let of_now = by_place && table.is_none() && states.is_none() && placed.is_none() && !ranked && !divisions.is_null() && s.get("came_from").is_null() && !["last_season", "promoted", "relegated"].iter().any(|m| yes(s, m));
+    let moved_in = if of_now { places_of_the_new(world, &divided) } else { HashMap::new() };
+    let place_of = |k: usize| table.as_ref().map_or_else(|| moved_in.get(&k).copied().unwrap_or_else(|| place(k) as i64), |t| t.iter().position(|x| *x == k).map_or(0, |at| at as i64 + 1));
     let mut again = false;
     let mut clubs: Vec<usize> = match placed {
         _ if ranked => {
@@ -458,7 +488,12 @@ fn source(s: &Json, world: &dyn World, already: Option<&[Entrant]>) -> Result<(V
             world.order(&mut clubs, "reputation", None);
             clubs.sort_by_key(|k| (state_place(*k) - 1).rem_euclid(i32::MAX)); // the ones without a place are the last
         }
-        by if ORDERS.contains(&by) => world.order(&mut clubs, by, picks),
+        by if ORDERS.contains(&by) => {
+            world.order(&mut clubs, by, picks);
+            if picks.is_none() && !moved_in.is_empty() {
+                clubs.sort_by_key(|k| if by == "worst" { -place_of(*k) } else { place_of(*k) });
+            }
+        }
         _ => return Err(format!("\"order\": \"{}\"", by)),
     }
     if !ranked && !s.get("positions").arr().is_empty() {
@@ -738,7 +773,18 @@ pub fn entrants(file: &Json, season: &Season, world: &dyn World) -> (Vec<Entrant
     let taken: Vec<Entrant> = (0..if marked { world.clubs() } else { 0 }).filter(|k| marks(*k)).map(|club| Entrant { club, class: 0, round: 0 }).collect();
     let mut same = false; // the last source found a club that was already in
     let sources = value(file, "entrants", season).unwrap_or(&Json::Null).arr();
-    for (k, s) in sources.iter().enumerate() {
+    // (a line may say in itself who takes its place, `if_same_club` beside its own source: it is that line, and then the other)
+    let lines: Vec<(usize, Json)> = sources.iter().enumerate().flat_map(|(k, s)| {
+        let own = s.has("if_same_club") && ["from", "clubs", "places", "nations", "hosts"].iter().any(|m| !s.get(m).is_null());
+        let mut first = s.clone();
+        let mut second = Json::Null;
+        if own {
+            first.remove("if_same_club");
+            second = Json::Obj(s.members().iter().filter(|(m, _)| ["if_same_club", "if", "from_year", "until"].contains(&m.as_str())).cloned().collect());
+        }
+        [Some((k, first)), own.then_some((k, second))].into_iter().flatten()
+    }).collect();
+    for (k, s) in lines.iter().map(|(k, s)| (*k, s)) {
         if of_the_game(file, sources, k) {
             continue;
         }
@@ -1401,6 +1447,30 @@ mod tests {
         assert_eq!((one(&winner("..3")), one(&winner("..4"))), (vec![], vec![3]));
         let either = |of: &str| one(&format!(r#"{{"from": "kor_league", "max": 1, "if": {{"not": {}}}}}, {{"clubs": [{{"id": 7}}], "if": {}}}"#, of, of));
         assert_eq!((either(&winner("..3")), either(&winner("..4"))), (vec![0], vec![7]));
+        // the champion of the second division, up in the league, is no "1st" of it: the last place is his, and nobody else's changes
+        let mut up = korea();
+        up.clubs[9].2 = 2;
+        up.clubs[9].3 = 1;
+        let of_up = |line: &str| who(&file(&format!(r#"{{"entrants": [{line}]}}"#)), 2001, &up).0;
+        assert_eq!(of_up(r#"{"from": "kor_league", "positions": "1..4"}"#), [0, 1, 2, 3]);
+        assert_eq!(of_up(r#"{"from": "kor_league", "positions": "9.."}"#), [8, 9]);
+        assert_eq!(of_up(r#"{"from": "kor_league", "order": "position", "count": 2}"#), [0, 1]);
+        assert_eq!(of_up(r#"{"from": "kor_league", "order": "worst", "count": 2}"#), [9, 8]);
+        // nor is one from a level that is not played, which has no place at all
+        for last in [u32::MAX, 2] {
+            (up.clubs[9].2, up.clubs[9].3) = (last, 0);
+            assert_eq!(who(&file(r#"{"entrants": [{"from": "kor_league", "order": "position", "count": 2}]}"#), 2001, &up).0, [0, 1]);
+            assert_eq!(who(&file(r#"{"entrants": [{"from": "kor_league", "order": "worst", "count": 1}]}"#), 2001, &up).0, [9]);
+        }
+        // the clubs that came down have the first places of the ones that went up
+        let mut down = korea();
+        (down.clubs[0].2, down.clubs[0].3, down.clubs[1].2, down.clubs[1].3) = (3, 9, 3, 10);
+        assert_eq!(who(&file(r#"{"entrants": [{"from": "kor_league", "positions": "1..3"}]}"#), 2001, &down).0, [0, 1, 2]);
+        // if_same_club inside the line of the second champion is the same as in a line of its own
+        let inside = r#"{"entrants": [{"from": "kor_league", "winner": true}, {"from": "kor_fa_cup", "winner": true, "if_same_club": {"from": "kor_fa_cup", "runner_up": true}}]}"#;
+        assert_eq!(who(&file(inside), 2001, &korea()).0, [3, 7], "one club won both");
+        let two = Toy { placed: vec![(0, 0, 3), (0, 1, 4), (1, 0, 5), (1, 1, 7)], ..korea() };
+        assert_eq!(who(&file(inside), 2001, &two).0, [3, 5], "two champions");
         // if_same_club: only for a club that was already in
         let both = r#"{"from": "kor_league", "winner": true}, {"from": "kor_fa_cup", "winner": true}, {"if_same_club": {"from": "kor_fa_cup", "runner_up": true}}"#;
         assert_eq!((one(both), one(&both.replacen("winner", "runner_up", 1))), (vec![3, 7], vec![4, 3]));

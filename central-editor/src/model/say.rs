@@ -474,6 +474,11 @@ impl Say<'_> {
             })).unwrap_or_else(|| self.t("New line", "Linha nova").to_string());
         }
         let mut out = vec![head];
+        // (a line that says in itself who enters when one club won both)
+        if let Some(x) = v.find("if_same_club").filter(|_| !v.get("from").is_null() || !clubs.is_empty()) {
+            let who = self.placed(x).map_or(String::new(), |w| format!("{}: ", w.to_lowercase()));
+            out.push(format!("{} {who}{}", self.t("when one club won both,", "quando um clube venceu as duas,"), self.from(x.get("from"))));
+        }
         for (k, en, pt) in [("nation", "clubs of", "clubes de"), ("count", "how many:", "quantos:"), ("max", "at most", "no máximo"), ("fill_to", "up to", "até completar"), ("round", "enters in round", "entra na fase"), ("from_year", "from", "a partir de"), ("until", "until", "até"), ("if_year", "only in", "só em"), ("unless_year", "not in", "menos em")] {
             if v.has(k) && !v.get(k).is_null() {
                 let kind = ENTRANT.iter().find(|f| f.key == k).map_or(Kind::Fixed, |f| f.kind);
