@@ -745,6 +745,7 @@ fn names_here<'a>(db: &Database, files: &mut [Json], stay: impl Iterator<Item = 
     let by_name = |f: &Json| own_row(db, f).filter(|own| row(f) == Some(*own));
     let mut taken: BTreeSet<i32> = stay.filter_map(by_name).collect();
     taken.extend(files.iter().filter_map(by_name));
+    by_level(db, files, &mut taken);
     for f in files.iter_mut().filter(|f| f.get("kind").str() == Some("competition")) {
         let make = |f: &mut Json| if !f.has("new_competition") {
             f.set("new_competition", object([("name", name_of(f).into())]));
@@ -766,6 +767,36 @@ fn names_here<'a>(db: &Database, files: &mut [Json], stay: impl Iterator<Item = 
                 }
             },
             _ => {}
+        }
+    }
+}
+
+/// A division the database has by another name ("Liga Panameña" for "Panamanian First Division") is the one at the same level of the
+/// country there, and keeps its own name behind it: a league of its own would be made empty beside the one with the clubs.
+/// ponytail: only the divisions that are one league in the file and one in the database; parallel ones are still chosen by hand.
+fn by_level(db: &Database, files: &mut [Json], taken: &mut BTreeSet<i32>) {
+    let nations: BTreeMap<String, i32> = files.iter().filter(|f| f.get("kind").str() == Some("nation")).filter_map(|f| Some((f.get("id").str()?.to_string(), names(f).find_map(|n| db.nation(n))?.id))).collect();
+    for (id, nation) in nations {
+        let of_it = |f: &Json| f.at("identity.nation").str() == Some(&id) && f.at("class.type").str() == Some("league") && f.at("table.club_field").str() != Some("reserve_division");
+        let at = |key: &str| files.iter().position(|f| of_it(f) && f.get("id").str() == Some(key));
+        // the ladder, from the only league with none above
+        let tops: Vec<usize> = (0..files.len()).filter(|k| of_it(&files[*k]) && files[*k].at("rules.league_above").is_null()).collect();
+        let [top] = tops[..] else { continue };
+        let mut ladder = vec![top];
+        while let Some(next) = files[*ladder.last().unwrap()].at("rules.league_below").str().and_then(at).filter(|k| !ladder.contains(k)) {
+            ladder.push(next);
+        }
+        let levels = super::wizard::levels(db, nation);
+        for (k, level) in ladder.into_iter().zip(levels) {
+            let ([row], None) = (&level[..], db.comp(names(&files[k]))) else { continue };
+            // (one that only keeps clubs is no division: "Chinese Lower Division", "Korean Amateur League")
+            let list = ["lower division", "amateur"].iter().any(|w| row.name.to_lowercase().contains(w));
+            if !list && taken.insert(row.id) {
+                let others: Vec<Json> = names(&files[k]).map(Json::from).collect();
+                files[k].set("identity.db", row.name.as_str());
+                files[k].set("identity.db_aliases", others);
+                files[k].remove("new_competition"); // its name on the screens is the one the database gives it
+            }
         }
     }
 }
@@ -1031,6 +1062,29 @@ pub mod tests {
         assert_eq!(of("aut_cup"), "1ª fase → Final 5 true");
     }
 
+    /// A division of the database with a name nobody knows is the catalogue's at its level; a list of other clubs is none.
+    #[test]
+    fn a_division_by_its_level() {
+        use super::super::wizard::tests::with_database;
+        let folder = super::super::project::tests::Folder::new("by_level");
+        let mut db = with_database(&folder).db.clone().unwrap();
+        let nation = Json::parse(r#"{"kind": "nation", "id": "aut", "identity": {"db": "Austria"}}"#).unwrap();
+        let league = |id: &str, above: &str, below: &str| Json::parse(&format!(r#"{{"kind": "competition", "id": "{id}", "class": {{"type": "league"}}, "identity": {{"db": "Austrian {id}", "nation": "aut"}}, "new_competition": {{"name": "Austrian {id}"}}, "rules": {{"league_above": {above}, "league_below": {below}}}}}"#)).unwrap();
+        let mut add = |id: i32, name: &str, reputation: i32, clubs: std::ops::Range<usize>| {
+            let like = db.comps[0].clone();
+            db.comps.push(crate::hub::database::Comp { id, name: name.into(), nation: 2, reputation, ..like });
+            clubs.for_each(|k| db.clubs.iter_mut().filter(|c| c.nation == 2).nth(k).unwrap().division = id);
+        };
+        add(90, "Oberste Liga", 9, 0..12);
+        add(91, "Austrian Lower Division", 3, 12..30);
+        let mut files = vec![nation, league("first", "null", r#""second""#), league("second", r#""first""#, "null")];
+        by_level(&db, &mut files, &mut BTreeSet::new());
+        let of = |f: &Json| f.at("identity.db").str().unwrap().to_string();
+        assert_eq!((of(&files[1]), of(&files[2])), ("Oberste Liga".to_string(), "Austrian second".to_string()));
+        assert_eq!((files[1].has("new_competition"), files[2].has("new_competition")), (false, true));
+        assert_eq!(files[1].at("identity.db_aliases").text().replace(char::is_whitespace, ""), r#"["Austrianfirst"]"#);
+    }
+
     #[test]
     fn what_goes_with_a_competition() {
         let f = Folder::new("catalogue_use");
@@ -1147,6 +1201,24 @@ pub mod tests {
 
     /// Every set of a real catalogue saved in a folder, with a copy of the `Data` of `HUB_GAME` when there is one, and read again: it
     /// is all in use, as it is in the catalogue. What is not goes to the file `HUB_OUT`.
+    /// The divisions of the catalogue that the database of `HUB_GAME` has by another name, each with the one it takes.
+    #[test]
+    #[ignore = "HUB_GAME and HUB_CATALOGUE"]
+    fn divisions_by_their_level() {
+        let var = |k: &str| PathBuf::from(std::env::var(k).unwrap());
+        let (p, mut c) = (Project::open(&var("HUB_GAME")), Catalogue::read(&find(&var("HUB_CATALOGUE")).unwrap()));
+        for s in 0..c.sets.len() {
+            let open = c.open(s);
+            let plan = c.plan(&p, &open, None, Take::default());
+            for (k, f) in c.import(&p, &open, &plan, Lang::En).unwrap().files {
+                let was = open.files.get(&k).map_or("", |f| f.at("identity.db").str().unwrap_or(""));
+                if f.at("class.type").str() == Some("league") && f.at("identity.db").str() != Some(was) {
+                    println!("LEVEL {} {k}: {was} -> {}", c.sets[s].id, f.at("identity.db").str().unwrap_or(""));
+                }
+            }
+        }
+    }
+
     #[test]
     #[ignore = "needs the folder of a catalogue"]
     fn every_set_is_read_again() {
@@ -1281,5 +1353,46 @@ pub mod tests {
         }
         writeln!(log, "{bad} with errors; the slowest plan: {slowest:?}").unwrap();
         std::fs::write(var("HUB_OUT").expect("HUB_OUT is not set"), log).unwrap();
+    }
+
+    /// What each set of the catalogue becomes in the database of `HUB_GAME`, as it comes, with the fit button, and with the exchanges
+    /// between its divisions changed: one line for each file, to compare two versions of the editor (`HUB_DUMP`).
+    #[test]
+    #[ignore = "HUB_GAME, HUB_CATALOGUE and HUB_DUMP"]
+    fn the_whole_catalogue_written_down() {
+        use std::fmt::Write;
+        let var = |k: &str| PathBuf::from(std::env::var(k).unwrap());
+        let (mut p, mut c, mut out) = (Project::open(&var("HUB_GAME")), Catalogue::read(&find(&var("HUB_CATALOGUE")).unwrap()), String::new());
+        for s in 0..c.sets.len() {
+            let (open, id) = (c.open(s), c.sets[s].id.clone());
+            let plan = c.plan(&p, &open, None, Take::default());
+            if plan.goes.is_empty() { continue }
+            let Ok(import) = c.import(&p, &open, &plan, Lang::En) else { writeln!(out, "{id}\tREFUSED").unwrap(); continue };
+            import.put(&mut p);
+            let line = |p: &Project, what: &str, out: &mut String| {
+                for k in open.files.keys() { if let Some(f) = p.file(k) { writeln!(out, "{id}\t{what}\t{k}\t{}", f.text().split_whitespace().collect::<Vec<_>>().join(" ")).unwrap(); } }
+                let mut held: Vec<String> = p.findings(Lang::En).iter().filter(|f| p.blocks(f)).map(|f| format!("{} {} {}", f.file, f.path, f.message)).collect();
+                held.sort();
+                writeln!(out, "{id}\t{what}\tHELD\t{}", held.join(" | ")).unwrap();
+            };
+            line(&p, "set", &mut out);
+            let pairs: Vec<(String, String)> = open.files.keys().filter_map(|k| Some((p.file(k)?.at("rules.league_above").str()?.to_string(), k.clone()))).collect();
+            for (up, low) in pairs {
+                let now = super::super::country::exchanged(&p, &up, &low);
+                writeln!(out, "{id}\texchange\t{up}>{low}\t{now:?}").unwrap();
+                if now.is_some() {
+                    let files = super::super::country::exchange(&p, &up, &low, 1);
+                    let was = p.clone();
+                    p.change(files.into_iter().map(|(k, f)| (k, Some(f))).collect(), None, "");
+                    line(&p, &format!("one {up}>{low}"), &mut out);
+                    p = was;
+                }
+            }
+            if let Some(nation) = open.files.keys().find(|k| k.starts_with("nation:")) {
+                if super::super::complete::set_right(&mut p, nation, Lang::En) { line(&p, "right", &mut out); }
+            }
+            while p.undo().is_some() {}
+        }
+        std::fs::write(var("HUB_DUMP"), out).unwrap();
     }
 }

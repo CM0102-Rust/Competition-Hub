@@ -24,7 +24,7 @@
    }
   ]
  },
- "new_competition": {"name": "Puerto Rican First Division", "short_name": "Rican First Division", "abbreviation": "PRF"},
+ "new_competition": {"name": "Puerto Rican First Division", "short_name": "Puerto Rican First Div.", "abbreviation": "PRF"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

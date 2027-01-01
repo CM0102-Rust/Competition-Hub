@@ -33,7 +33,7 @@
    }
   ]
  },
- "new_competition": {"name": "Cape Verdean First Division", "short_name": "Verdean First Division", "abbreviation": "CVF"},
+ "new_competition": {"name": "Cape Verdean First Division", "short_name": "Cape Verdean First Div.", "abbreviation": "CVF"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

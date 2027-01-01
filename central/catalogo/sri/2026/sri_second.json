@@ -20,7 +20,7 @@
    {"pt": "As datas não foram achadas: aqui vão de 11/07 a 07/11.", "en": "The dates were not found: here they run from 11/07 to 07/11."}
   ]
  },
- "new_competition": {"name": "Sri Lanka Champions League", "short_name": "Lanka Champions League", "abbreviation": "SLC"},
+ "new_competition": {"name": "Sri Lanka Champions League", "short_name": "Champions League", "abbreviation": "SLC"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 1,

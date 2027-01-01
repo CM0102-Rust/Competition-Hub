@@ -25,7 +25,7 @@
    }
   ]
  },
- "new_competition": {"name": "Saint Lucian First Division", "short_name": "Lucian First Division", "abbreviation": "SLF"},
+ "new_competition": {"name": "Saint Lucian First Division", "short_name": "Saint Lucian First Div.", "abbreviation": "SLF"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

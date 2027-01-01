@@ -419,6 +419,25 @@ const DIVISION: std::ops::RangeInclusive<usize> = 6..=24;
 const ORDER: [(&str, &str); 6] = [("first", "First"), ("second", "Second"), ("third", "Third"), ("fourth", "Fourth"), ("fifth", "Fifth"), ("sixth", "Sixth")];
 pub const MAX_DIVISIONS: usize = ORDER.len();
 
+/// The competitions of a nation in the database, the most reputed first.
+fn comps_by_rank(db: &Database, nation: i32) -> Vec<&Comp> {
+    let all = clubs_of(db, nation);
+    let mut comps: Vec<_> = db.comps.iter().filter(|c| c.nation == nation).collect();
+    // a database may leave the reputation of its divisions at 0: the one of their clubs says the order
+    comps.sort_by_key(|c| {
+        let clubs: Vec<i32> = all.iter().filter(|k| k.division == c.id).map(|k| k.reputation).collect();
+        (-c.reputation, -clubs.iter().sum::<i32>() / clubs.len().max(1) as i32)
+    });
+    comps
+}
+
+/// The divisions the database has clubs of a nation in, from the top; the parallel ones together.
+pub fn levels(db: &Database, nation: i32) -> Vec<Vec<&Comp>> {
+    let all = clubs_of(db, nation);
+    let leagues: Vec<_> = comps_by_rank(db, nation).into_iter().filter(|c| DIVISION.contains(&all.iter().filter(|k| k.division == c.id).count())).collect();
+    leagues.chunk_by(|a, b| a.reputation == b.reputation && a.reputation > 0).map(<[_]>::to_vec).collect()
+}
+
 impl NewNation {
     /// A first proposal, to be taken as it is: the divisions the database has clubs in, or one or two made by reputation;
     /// the rules of the first nation whose season has room for them, those of the same continent before the others.
@@ -426,17 +445,11 @@ impl NewNation {
         let mut out = NewNation { nation, rules: String::new(), divisions: Vec::new(), exchanged: 2, cup: Some(Division::default()) };
         let Some(db) = &p.db else { return out };
         let continent = |id: Option<i32>| db.nations.iter().find(|n| Some(n.id) == id).map(|n| n.continent);
-        let mut comps: Vec<_> = db.comps.iter().filter(|c| c.nation == nation).collect();
+        let comps = comps_by_rank(db, nation);
         let all = clubs_of(db, nation);
-        // a database may leave the reputation of its divisions at 0: the one of their clubs says the order
-        comps.sort_by_key(|c| {
-            let clubs: Vec<i32> = all.iter().filter(|k| k.division == c.id).map(|k| k.reputation).collect();
-            (-c.reputation, -clubs.iter().sum::<i32>() / clubs.len().max(1) as i32)
-        });
-        let leagues: Vec<_> = comps.iter().filter(|c| DIVISION.contains(&all.iter().filter(|k| k.division == c.id).count())).collect();
-        for level in leagues.chunk_by(|a, b| a.reputation == b.reputation && a.reputation > 0).take(MAX_DIVISIONS) {
+        for level in levels(db, nation).into_iter().take(MAX_DIVISIONS) {
             let clubs = all.iter().filter(|k| level.iter().any(|c| c.id == k.division)).map(|k| k.id);
-            let (name, size) = match level {
+            let (name, size) = match &level[..] {
                 [one] => (one.name.as_str(), all.len()),
                 // a level in sections is one division here, with the most reputed clubs of all of them and what their names
                 // have in common ("Second Division North", "Second Division South")
@@ -1127,9 +1140,11 @@ pub mod tests {
                 // "NAME under NATION FROM N name": a new division under the last one
                 use super::super::country;
                 log += &format!("== {line}\n");
-                let n = NewCompetition { from: words[3].into(), nation: Some(words[2].into()), confederation: None, comp: None, name: words[5..].join(" "), short: String::new(), abbreviation: String::new(), reputation: None };
+                let name = words[5..].join(" ");
+                let comp = p.db.as_ref().unwrap().comp([name.as_str()]).map(|c| c.id);
+                let n = NewCompetition { from: words[3].into(), nation: Some(words[2].into()), confederation: None, comp, name, short: String::new(), abbreviation: String::new(), reputation: None };
                 competition(&p, &n, 2001, Lang::Pt).map(|mut files| {
-                    country::connect(&p, &mut files, &country::bottoms(&p, &format!("nation:{}", words[2]))[0], words[4].parse().unwrap());
+                    country::connect(&p, &mut files, &country::bottoms(&p, &format!("nation:{}", words[2]))[0], words[4].split(':').next().unwrap().parse().unwrap());
                     files
                 })
             } else {
@@ -1142,6 +1157,21 @@ pub mod tests {
             match made {
                 Ok(files) => p.change(files.into_iter().map(|(k, f)| (k, Some(f))).collect(), None, ""),
                 Err(e) => log += &format!("   REFUSED {e}\n"),
+            }
+            // ("under" with "2:14:2": two up and down, tables of fourteen, home and away)
+            if let Some(n) = words.get(4).and_then(|w| w.split_once(':')).filter(|_| words[1] == "under") {
+                let (own, of_it) = (p.file(&format!("nation:{}", words[2])).unwrap().clone(), super::super::country::comps_of(&p, &format!("nation:{}", words[2])));
+                let key = of_it.iter().find(|k| p.file(k).unwrap().at("identity.db").str() == Some(&words[5..].join(" "))).unwrap().clone();
+                let (clubs, legs) = n.1.split_once(':').unwrap();
+                p.edit(&key, &[super::super::project::Edit { path: "rules.legs".into(), value: Some(legs.parse::<i64>().unwrap().into()) }]);
+                super::super::complete::resize(&mut p, &key, &own, clubs.parse().unwrap(), Lang::En);
+            }
+            // as the button of the page does, when the database has fewer clubs
+            if words[1] == "country" {
+                let key = super::super::country::key_of_nation(&p, p.db.as_ref().unwrap().nations.iter().find(|n| n.code == words[2]).unwrap().id).unwrap();
+                if let Some(lack) = super::super::complete::lack(&p, &key) {
+                    log += &format!("   lacks: {}; set right: {}\n", lack.said(Lang::Pt), super::super::complete::set_right(&mut p, &key, Lang::Pt));
+                }
             }
             p.findings(Lang::Pt).iter().for_each(|f| log += &format!("   {:?} {} {}: {}\n", f.level, f.file, f.path, f.message));
             match p.save(Lang::Pt) {

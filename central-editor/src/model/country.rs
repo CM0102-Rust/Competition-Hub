@@ -393,10 +393,7 @@ pub fn connect(p: &Project, files: &mut Vec<(String, Json)>, above: &str, n: i64
     };
     change(above, &|f| {
         f.set("rules.league_below", key.as_str());
-        f.set("rules.promotion.relegated", n);
-        for i in deciding(f) {
-            f.set(&format!("stages.{i}.places.relegated"), n);
-        }
+        say(f, "relegated", n);
     });
     match ladder_of(p, above) {
         Some((top, at)) => change(top, &|f| {
@@ -413,17 +410,38 @@ fn deciding(f: &Json) -> Vec<usize> {
     f.at("stages").arr().iter().enumerate().filter(|(_, s)| s.at("decides").str() == Some("places") && !s.at("places").is_null()).map(|x| x.0).collect()
 }
 
+/// Where a league says how many go up ("direct") or down ("relegated"): in the rules, or, when the season ends in tables of its own, in the
+/// first of them for the ones of the top and the last for the ones of the bottom. Said in two places, they are counted twice.
+fn said_at(f: &Json, band: &str) -> String {
+    let tables = deciding(f);
+    match if band == "direct" { tables.first() } else { tables.last() } {
+        Some(i) => format!("stages.{i}.places.{band}"),
+        None => format!("rules.promotion.{band}"),
+    }
+}
+
+/// Every place of a league with a number for `band`.
+fn all_places(f: &Json, band: &str) -> Vec<String> {
+    deciding(f).into_iter().map(|i| format!("stages.{i}.places.{band}")).chain([format!("rules.promotion.{band}")]).collect()
+}
+
+fn say(f: &mut Json, band: &str, n: i64) {
+    let at = said_at(f, band);
+    for path in all_places(f, band) {
+        f.set(&path, if path == at { n } else { 0 });
+    }
+}
+
 /// How many clubs go down from the division `upper` and up from `lower`, where one number says it all. None: a play-off, a group or a
 /// final decides some of the places, and each league says how in its stages; or it is of each of several tables.
 pub fn exchanged(p: &Project, upper: &str, lower: &str) -> Option<i64> {
     let side = |k: &str, place: &str, playoff: &str, by: &str| {
         let f = p.file(k)?;
         let of = |j: &Json, at: String| j.at(&at).int().unwrap_or(0);
-        let n = of(f, format!("rules.promotion.{place}"));
-        let plain = of(f, format!("rules.promotion.{playoff}")) == 0 && f.at("stages").arr().iter().all(|s| {
-            let here = of(s, format!("places.{place}"));
-            s.at("decides").str() != Some(by) && here == if s.at("decides").str() == Some("places") && !s.at("places").is_null() { n } else { 0 }
-        });
+        let n = of(f, said_at(f, place));
+        // (a file of before may say the same number in each place)
+        let plain = all_places(f, playoff).into_iter().all(|at| of(f, at) == 0) && all_places(f, place).into_iter().all(|at| [0, n].contains(&of(f, at)))
+            && f.at("stages").arr().iter().all(|s| s.at("decides").str() != Some(by) && (s.at("decides").str() == Some("places") || of(s, format!("places.{place}")) == 0));
         // (nor where other seasons have numbers of their own)
         let same = !f.get("variants").text().contains("promotion") && !f.get("variants").text().contains("places");
         (plain && same && tables(f) == 1).then_some(n)
@@ -431,16 +449,12 @@ pub fn exchanged(p: &Project, upper: &str, lower: &str) -> Option<i64> {
     side(upper, "relegated", "playoff_down", "relegation").filter(|n| side(lower, "direct", "playoff_up", "promotion") == Some(*n))
 }
 
-/// `n` clubs go down from the division `upper` and as many come up from `lower` (`exchanged`): in the rules of the two and in the table that
+/// `n` clubs go down from the division `upper` and as many come up from `lower` (`exchanged`): in the rules of each, or in the table that
 /// decides who goes, where a season has more than one (Mexico's, of the Apertura and the Clausura together).
 pub fn exchange(p: &Project, upper: &str, lower: &str, n: i64) -> Vec<(String, Json)> {
     let (Some(mut up), Some(mut low)) = (p.file(upper).cloned(), p.file(lower).cloned()) else { return Vec::new() };
-    for (f, place) in [(&mut up, "relegated"), (&mut low, "direct")] {
-        let paths: Vec<_> = deciding(f).into_iter().map(|i| format!("stages.{i}.places.{place}")).chain([format!("rules.promotion.{place}")]).collect();
-        for path in paths {
-            f.set(&path, n);
-        }
-    }
+    say(&mut up, "relegated", n);
+    say(&mut low, "direct", n);
     vec![(upper.to_string(), up), (lower.to_string(), low)]
 }
 
@@ -450,6 +464,20 @@ mod tests {
     use super::super::wizard::tests::with_database;
     use super::super::wizard::NewCompetition;
     use super::*;
+
+    /// The sum of two halves decides who goes: the number is there alone, the top's in the first table and the bottom's in the last.
+    #[test]
+    fn who_goes_is_said_once() {
+        let mut f = Json::parse(r#"{"rules": {"promotion": {"direct": 0, "relegated": 0}}, "stages": [{"decides": "title"}, {"decides": "places", "places": {"direct": 0, "relegated": 0}}, {"decides": "places", "places": {"direct": 0, "relegated": 0}}]}"#).unwrap();
+        say(&mut f, "relegated", 2);
+        say(&mut f, "direct", 3);
+        let of = |at: &str| f.at(at).int().unwrap();
+        assert_eq!(["rules.promotion.relegated", "stages.1.places.relegated", "stages.2.places.relegated"].map(of), [0, 0, 2]);
+        assert_eq!(["rules.promotion.direct", "stages.1.places.direct", "stages.2.places.direct"].map(of), [0, 3, 0]);
+        let mut plain = Json::parse(r#"{"rules": {"promotion": {"relegated": 1}}}"#).unwrap();
+        say(&mut plain, "relegated", 4);
+        assert_eq!(plain.at("rules.promotion.relegated").int(), Some(4));
+    }
 
     /// A career starts in the season the files of the folder ask for, not in the original's.
     #[test]
@@ -544,7 +572,7 @@ mod tests {
         assert_eq!(bottoms(&p, "nation:eng"), ["eng_national_south"]);
         let wrong: Vec<_> = p.findings(Lang::En).into_iter().filter(|f| f.level == crate::hub::validate::Level::Error && f.path != "identity.db").collect(); // (the test's database has few competitions)
         assert!(wrong.is_empty(), "{wrong:?}");
-        // the number between two divisions is written on both sides, and in the table that decides
+        // the number between two divisions is written on both sides, in the table that decides when there is one
         let (key, mut south) = ("eng_national_south".to_string(), p.file("eng_national_south").unwrap().clone());
         south.set("stages", vec![Json::parse(r#"{"type": "league", "decides": "places", "places": {"direct": 3, "relegated": 0}}"#).unwrap()]);
         p.change(vec![(key.clone(), Some(south))], None, "");
@@ -552,6 +580,10 @@ mod tests {
         assert_eq!(exchanged(&p, "eng_third", "eng_conf"), Some(1));
         assert_eq!(exchanged(&p, "eng_second", "eng_third"), None); // a play-off gives one of the places
         let two = exchange(&p, "eng_conf", &key, 1);
-        assert_eq!((two[0].1.at("rules.promotion.relegated").int(), two[1].1.at("rules.promotion.direct").int(), two[1].1.at("stages.0.places.direct").int()), (Some(1), Some(1), Some(1)));
+        assert_eq!((two[0].1.at("rules.promotion.relegated").int(), two[1].1.at("rules.promotion.direct").int(), two[1].1.at("stages.0.places.direct").int()), (Some(1), Some(0), Some(1)));
+        p.change(two.into_iter().map(|(k, f)| (k, Some(f))).collect(), None, "");
+        assert_eq!(exchanged(&p, "eng_conf", &key), Some(1));
+        let wrong: Vec<_> = p.findings(Lang::En).into_iter().filter(|f| f.path.contains("promotion") || f.path.contains("places")).collect();
+        assert!(wrong.is_empty(), "{wrong:?}");
     }
 }

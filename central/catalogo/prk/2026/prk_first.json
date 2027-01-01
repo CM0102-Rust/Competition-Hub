@@ -24,7 +24,7 @@
    }
   ]
  },
- "new_competition": {"name": "North Korea Premier League", "short_name": "Korea Premier League", "abbreviation": "NKP"},
+ "new_competition": {"name": "North Korea Premier League", "short_name": "N. Korea Premier League", "abbreviation": "NKP"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

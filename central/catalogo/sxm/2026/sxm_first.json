@@ -24,7 +24,7 @@
    }
   ]
  },
- "new_competition": {"name": "Sint Maarten First Division", "short_name": "Maarten First Division", "abbreviation": "SMF"},
+ "new_competition": {"name": "Sint Maarten First Division", "short_name": "Sint Maarten First Div.", "abbreviation": "SMF"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

@@ -591,9 +591,48 @@ pub(crate) unsafe extern "thiscall" fn new_host_country(this: u32) -> u32 {
         return this;
     }
     init_default_table(this);
+    past_editions_to_the_start_year(this);
     exe::crt_qsort(read_usize(this), read_i16(this + 4) as i32 as u32, HOST_ENTRY_SIZE as u32, 0x5fb3f0u32); // sbI_2: sorted
     central_hosts::into_table(this); // our version: the hosts the player's files give
     this
+}
+
+/// The year of an edition once the ones before `start` are over, `every` so many years.
+pub(crate) fn edition_from(year: u16, every: i8, start: u16) -> u16 {
+    if year == 0 || every <= 0 || year >= start {
+        return year;
+    }
+    let every = every as u16;
+    year + (start - year).div_ceil(every) * every
+}
+
+/// Our version: the original's table is the one of 2001 (the World Cups of 1998 to 2026), and its editions that are over move on each 1 January,
+/// one step at a time. A career that starts in 2026 makes the World Cup of 2030 in its first summer: with no host for it, two places
+/// went to nobody, and the last nation to qualify found no room (world_cup.cpp 1110). The editions before the first year move at once.
+unsafe fn past_editions_to_the_start_year(this: u32) {
+    let start = opt_start::start_year() as u16;
+    if start <= 2001 {
+        return;
+    }
+    for e in host_entries(this) {
+        let year = read_u16(e + host_entry::YEAR);
+        let now = edition_from(year, read_i8(e + host_entry::EDITION_INTERVAL), start);
+        if now != year {
+            write_u16(e + host_entry::YEAR, now);
+            if read_u8(e + host_entry::CHOSEN_BID) != 0xfd {
+                write_u8(e + host_entry::CHOSEN_BID, 0xfe);
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod start_year {
+    #[test]
+    fn editions_that_are_over() {
+        let of = |y, every| super::edition_from(y, every, 2026);
+        assert_eq!([of(1998, 32), of(2002, 32), of(2026, 32), of(1999, 12), of(2000, 16), of(0, 4), of(2010, 0)], [2030, 2034, 2026, 2035, 2032, 0, 2010]);
+    }
 }
 
 /// Comparer for `new_host_country`: only the original runs (it allocates the table and draws the decision days); the

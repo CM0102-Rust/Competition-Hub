@@ -19,7 +19,7 @@
    }
   ]
  },
- "new_competition": {"name": "Papua New Guinea First Division", "short_name": "New Guinea First Division", "abbreviation": "PNG"},
+ "new_competition": {"name": "Papua New Guinea First Division", "short_name": "First Division", "abbreviation": "PNG"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

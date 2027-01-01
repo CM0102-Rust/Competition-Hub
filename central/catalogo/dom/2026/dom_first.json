@@ -18,7 +18,7 @@
    }
   ]
  },
- "new_competition": {"name": "Dominican Republic First Division", "short_name": "Republic First Division", "abbreviation": "DRF"},
+ "new_competition": {"name": "Dominican Republic First Division", "short_name": "First Division", "abbreviation": "DRF"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 3,

@@ -6,6 +6,25 @@ A problem somebody reported says who did, how it showed and what was done. *Foun
 
 Unless a line says otherwise, a change in the rules is for a new career: careers in progress keep the rules they started with.
 
+## 1.0.11 (1 January 2027)
+
+**Found with the database sent by Marino Stuparich** (1 January 2027), who added the leagues of Jamaica, El Salvador, Panama and Nicaragua
+
+- **A country of the catalogue did not use the divisions of a database that calls them something else**, such as "Liga Panameña de Fútbol" for "Panamanian First Division". It was so in the October 2026 update too, in Egypt, South Korea, Saudi Arabia and Tunisia.
+  - *Why:* the editor looked for each division by its name. Without it, it made a new league beside the one of the database, and the game filled it with the most reputed clubs of the country.
+  - *Now:* the division of the catalogue takes the one at the same level of the country in the database, and keeps its name. Add the country again with the editor; in a new career.
+- **A division added under a league with two halves, such as the Nicaraguan second division, could not be saved**: "Down from here: 4. Up from ...: 2. The numbers have to match."
+  - *Why:* the editor wrote the number of clubs that go down in two places, and they were added up.
+  - *Now:* it is written once, where the league decides who goes. The clubs that change places between two divisions can also be set in leagues that end in a championship and a relegation group, as Denmark's and Greece's, and between the Mexican second and third divisions.
+
+**Found by us**, in ten seasons with the same database
+
+- **"Error: world_cup..cpp 1110" in November 2029, in a career that starts in 2026.**
+  - *Why:* the game makes the World Cup of 2030 in the first summer of the career, and its list of hosts only got to 2030 in the next January. With no host, it kept two places for nobody, and the last nation to qualify found no room.
+  - *Now:* the list of hosts begins in the year of the career. A career in progress puts itself right when the next nation qualifies.
+- **Short names of leagues cut in the middle of the country**, in the news: "Rican First Division", "Zealand First Division", "and Tobago First Division".
+  - *Now:* "Puerto Rican First Div.", "New Zealand First Div.", "Trinidad First Division", and so on in 23 countries of the catalogue. For a country you already have: **Bring it up to date**, in the first page of the editor, and a new career.
+
 ## 1.0.10 (1 January 2027)
 
 **Found by us**

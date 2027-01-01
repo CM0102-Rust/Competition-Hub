@@ -13,7 +13,7 @@
   "regulation": "2026/27",
   "not_as_real": []
  },
- "new_competition": {"name": "South African Knockout Cup", "short_name": "African Knockout Cup", "abbreviation": "SAK", "reputation": 6},
+ "new_competition": {"name": "South African Knockout Cup", "short_name": "Knockout Cup", "abbreviation": "SAK", "reputation": 6},
  "optional": true,
  "constructor": {"year": "game", "discipline": "own", "importance": 12},
  "rules": {"bench": "nation", "subs": "nation", "club_type": 1},

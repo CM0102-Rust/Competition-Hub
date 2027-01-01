@@ -33,7 +33,7 @@
    }
   ]
  },
- "new_competition": {"name": "New Zealand Regional Leagues", "short_name": "Zealand Regional Leagues", "abbreviation": "NZR"},
+ "new_competition": {"name": "New Zealand Regional Leagues", "short_name": "NZ Regional Leagues", "abbreviation": "NZR"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

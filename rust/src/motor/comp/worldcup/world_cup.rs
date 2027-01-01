@@ -653,6 +653,24 @@ pub(crate) unsafe fn written_group_round_bytes(t: u32) -> Vec<u8> {
     v
 }
 
+/// Our version: takes the two places of nobody out of a World Cup that was made before its edition was in the host table
+/// (`world_cup_set_up_team_list` writes Iceland and Hungary there and counts them), in a career that began in 2026 before
+/// `past_editions_to_the_start_year`. The qualifiers were made without hosts too, and give 31 nations: with the holder, all there is room for.
+unsafe fn places_of_nobody(this: League) {
+    let (book, n) = (this.entrant_book(), this.entrant_count());
+    let nobody = [KEY_NATION_ICELAND, KEY_NATION_HUNGARY].map(|key| world_cup_team_of_key(key));
+    if n < 3 || [1, 2].map(|k| read_usize(book + k * 6)) != nobody {
+        return;
+    }
+    for k in 3..n as u32 {
+        let (from, to) = (book + k * 6, book + (k - 2) * 6);
+        write_usize(to, read_usize(from));
+        write_u16(to + 4, read_u16(from + 4));
+    }
+    this.set_entrant_count(n - 2);
+    fixed!("0x92e740", "the World Cup of {} was made without hosts: two places of nobody free again", this.year());
+}
+
 /// Adds a qualified nation to the World Cup nation table (status 6), or shows the box when the list is full.
 ///
 /// `WorldCup::add_qualified_team(club)`, from the qualifiers (0x90f4f0, 0x911e10, 0x91538e, 0x9184c0, 0x91e200,
@@ -662,6 +680,7 @@ pub(crate) unsafe fn written_group_round_bytes(t: u32) -> Vec<u8> {
 /// Original: `WorldCup::add_qualified_team` (0x92e740, world_cup.cpp, thiscall, ret 4).
 pub(crate) unsafe extern "thiscall" fn add_qualified_team(this: u32, club: u32) {
     let this = League(this);
+    places_of_nobody(this);
     let n = this.entrant_count();
     if n >= this.entrant_capacity() {
         // Packs: Saturn v8 "Error message suppression" (every yearly pack), or option start_year before 2001 (0x92e7a1): no box.

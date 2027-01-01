@@ -109,6 +109,24 @@ fn shorter_stage(stage: &Json, clubs: i64) -> Option<Json> {
     Some(new)
 }
 
+/// Gives each table of a division so many clubs, with the days for them where the file writes them; the game makes its own when they do
+/// not serve.
+pub(super) fn resize(p: &mut Project, key: &str, own: &Json, each: i64, lang: Lang) {
+    let year = first_season(p);
+    // (the tables side by side have their own numbers)
+    let beside = |f: &Json| f.get("stages").arr().iter().enumerate().filter(|(_, s)| is_beside(s) && !s.get("size").is_null()).map(|(k, _)| format!("stages.{k}.size")).collect::<Vec<_>>();
+    let sizes = p.file(key).map(beside).unwrap_or_default();
+    p.edit(key, &std::iter::once("table.clubs".to_string()).chain(sizes).map(|path| Edit { path, value: Some(each.into()) }).collect::<Vec<_>>());
+    let Some(file) = p.file(key).cloned() else { return };
+    let stages: Vec<Edit> = file.get("stages").arr().iter().enumerate().filter_map(|(k, s)| Some(Edit { path: format!("stages.{k}"), value: Some(shorter_stage(s, each)?) })).collect();
+    p.edit(key, &stages);
+    // the days for these clubs, where the file writes them; the game makes its own when they do not serve
+    for dates in [|f: &Json, n: &Json, y: i32, l: Lang| table_dates(f, n, y, l).map(|d| d.0), stage_dates] {
+        let edits = p.file(key).and_then(|f| dates(f, own, year, lang).ok()).unwrap_or_default();
+        p.edit(key, &edits);
+    }
+}
+
 /// Gives each division of a country the clubs the database has for it, from the top down, and turns off the ones left with too few. It
 /// is one step to undo for each division. False when there are not even the clubs of a first one.
 pub fn set_right(p: &mut Project, nation: &str, lang: Lang) -> bool {
@@ -133,18 +151,7 @@ pub fn set_right(p: &mut Project, nation: &str, lang: Lang) -> bool {
         }
         left -= each * parts;
         let was = p.file(key).cloned();
-        // (the tables side by side have their own numbers)
-        let beside = |f: &Json| f.get("stages").arr().iter().enumerate().filter(|(_, s)| is_beside(s) && !s.get("size").is_null()).map(|(k, _)| format!("stages.{k}.size")).collect::<Vec<_>>();
-        let sizes = p.file(key).map(beside).unwrap_or_default();
-        p.edit(key, &std::iter::once("table.clubs".to_string()).chain(sizes).map(|path| Edit { path, value: Some(each.into()) }).collect::<Vec<_>>());
-        let Some(file) = p.file(key).cloned() else { continue };
-        let stages: Vec<Edit> = file.get("stages").arr().iter().enumerate().filter_map(|(k, s)| Some(Edit { path: format!("stages.{k}"), value: Some(shorter_stage(s, each)?) })).collect();
-        p.edit(key, &stages);
-        // the days for these clubs, where the file writes them; the game makes its own when they do not serve
-        for dates in [|f: &Json, n: &Json, y: i32, l: Lang| table_dates(f, n, y, l).map(|d| d.0), stage_dates] {
-            let edits = p.file(key).and_then(|f| dates(f, &own, year, lang).ok()).unwrap_or_default();
-            p.edit(key, &edits);
-        }
+        resize(p, key, &own, each, lang);
         // so few clubs may not have the places its rules give: the first division is then played by its table alone, another one is not
         let held = |p: &Project| p.findings(lang).iter().any(|f| f.file == *key && p.blocks(f));
         if level == 0 && held(p) {

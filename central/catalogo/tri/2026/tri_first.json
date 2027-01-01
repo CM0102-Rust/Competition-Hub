@@ -18,7 +18,7 @@
    }
   ]
  },
- "new_competition": {"name": "Trinidad and Tobago First Division", "short_name": "and Tobago First Division", "abbreviation": "TAT"},
+ "new_competition": {"name": "Trinidad and Tobago First Division", "short_name": "Trinidad First Division", "abbreviation": "TAT"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,

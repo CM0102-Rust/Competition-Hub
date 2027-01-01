@@ -20,7 +20,7 @@
    }
   ]
  },
- "new_competition": {"name": "Cook Islands First Division", "short_name": "Islands First Division", "abbreviation": "CIF"},
+ "new_competition": {"name": "Cook Islands First Division", "short_name": "Cook Islands First Div.", "abbreviation": "CIF"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 3,

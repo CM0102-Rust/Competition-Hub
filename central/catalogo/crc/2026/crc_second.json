@@ -31,7 +31,7 @@
    }
   ]
  },
- "new_competition": {"name": "Costa Rican Second Division", "short_name": "Rican Second Division", "abbreviation": "CRS"},
+ "new_competition": {"name": "Costa Rican Second Division", "short_name": "Costa Rican Second Div.", "abbreviation": "CRS"},
  "constructor": {"year": "game", "discipline": "national", "importance": 20},
  "rules": {
   "legs": 2,
