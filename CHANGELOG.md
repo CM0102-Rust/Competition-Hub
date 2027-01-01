@@ -6,6 +6,20 @@ A problem somebody reported says who did, how it showed and what was done. *Foun
 
 Unless a line says otherwise, a change in the rules is for a new career: careers in progress keep the rules they started with.
 
+## 1.0.10 (1 January 2027)
+
+**Found by us**
+
+- **The button that fits a country to the clubs of the database could leave files that did not save.** Found while making the 23 countries of a list sent by Marino Stuparich (1 January 2027): Egypt and Morocco in the original database, and eight other countries of the catalogue.
+  - *Why:* the division got the clubs that were left, sometimes fewer than the places its rules give (promoted, relegated, play-offs), and the editor refused to save.
+  - *Now:* a lower division that does not fit so few clubs is turned off, and a first division is played by its table alone.
+- **A country that did not appear in the game after that button**, such as Libya, Sudan, Zambia and DR Congo in the original database, or whose second division was not played, such as Algeria's. Found in the same test.
+  - *Why:* in a league played in groups, the button changed the first group only. The game adds up the clubs of every group, found too few, and left the division out. The editor counted another way and said that all was right.
+  - *Now:* the button sets every group, and the editor counts as the game does. With too few clubs for the groups of a first division (Madagascar), they all play in one table. Use the button again in a country that did not appear.
+- **A third division played in the place of the second one** when the database has clubs for one of them only, as in Uruguay.
+  - *Why:* below the first division, the game filled the others by the order of their names.
+  - *Now:* it fills them from the top down. In a new career.
+
 ## 1.0.9 (31 December 2026)
 
 **Reported**

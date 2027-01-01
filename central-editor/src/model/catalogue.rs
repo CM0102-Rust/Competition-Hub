@@ -17,7 +17,7 @@ use crate::hub::calendar::Day;
 use crate::hub::database::Database;
 use crate::hub::json::{object, Json};
 use crate::hub::lang::{pick, Lang};
-use crate::hub::pack::{names, optional, original, tables, write_ids, FAMILIES};
+use crate::hub::pack::{clubs_taken, FAMILIES, names, optional, original, write_ids};
 use crate::hub::schema::words::CONFEDERATIONS;
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::hash::{DefaultHasher, Hash, Hasher};
@@ -931,7 +931,7 @@ pub fn in_the_database(p: &Project, import: &Import, year: i32) -> Here {
     let division = |k: &str, f: &Json| f.at("table.division").str() == Some(k) || f.at("class.type").str() == Some("league");
     let sizes = import.files.iter().filter(|(k, f)| is_comp(k) && division(k, f)).filter_map(|(k, f)| {
         let (now, row) = (in_year(f, year), db.comp(names(f))?);
-        let asked = now.at("table.clubs").int()? * tables(&now);
+        let asked = clubs_taken(&now)?;
         let state = now.at("table.club_field").str() == Some("reserve_division");
         let here = db.clubs.iter().filter(|c| if state { c.reserve_division == row.id } else { c.division == row.id }).count() as i64;
         (here > 0 && here != asked).then(|| (p.name_of(k, f), here, asked))

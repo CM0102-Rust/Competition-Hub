@@ -108,12 +108,20 @@ pub(crate) unsafe fn is_short(record: u32) -> bool {
     central::any() && central::id_of(record).is_some_and(has_no_clubs)
 }
 
+/// How many leagues are above one, by what each file says.
+fn steps_down(id: &'static str) -> usize {
+    let above = |id: &String| central::file(id).and_then(|f| f.at("rules.league_above").str().map(str::to_string));
+    core::iter::successors(Some(id.to_string()), above).take(20).count() // (a ring of files that name each other ends)
+}
+
 impl Made {
     /// Its divisions without clubs in this database, and the nation itself when the first one is of them.
     unsafe fn without_clubs(&self) -> Vec<&'static str> {
         let year = read_u16(G_CURRENT_DATE_YEAR) as i32;
-        let plays = self.competitions().into_iter().filter_map(|record| central_play::Play::of(record, year));
-        let leagues: Vec<(&'static str, i64)> = plays.filter(|p| (p.is_division() || p.value("class.type").str() == Some("league")) && !p.by_state()).map(|p| (p.id, p.clubs() as i64)).collect();
+        let mut plays: Vec<central_play::Play> = self.competitions().into_iter().filter_map(|record| central_play::Play::of(record, year)).collect();
+        // (from the top down by who is above whom: `competitions` has the ones below the first by their names, and the third would take the clubs of the second)
+        plays.sort_by_key(|p| steps_down(p.id));
+        let leagues: Vec<(&'static str, i64)> = plays.into_iter().filter(|p| (p.is_division() || p.value("class.type").str() == Some("league")) && !p.by_state()).map(|p| (p.id, p.clubs() as i64)).collect();
         let clubs = central_turnover::clubs().filter(|c| !c.nation().is_null() && read_u32(c.nation().addr()) == self.row && !central_b_teams::is_second(*c)).count() as i64;
         let short = cm0102_central::mend::without_clubs(&leagues.iter().map(|l| l.1).collect::<Vec<_>>(), clubs);
         let mut out: Vec<&'static str> = leagues.iter().zip(&short).filter(|(_, short)| **short).map(|(l, _)| l.0).collect();

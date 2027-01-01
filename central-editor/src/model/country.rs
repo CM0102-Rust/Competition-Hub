@@ -8,7 +8,7 @@ use super::tree::{cited, fold};
 use super::wizard::{self, other_comps, NewNation};
 use crate::hub::json::Json;
 use crate::hub::lang::{pick, Lang};
-use crate::hub::pack::{names, tables};
+use crate::hub::pack::{clubs_taken, names, tables};
 use crate::hub::validate::{down_and_up, has_source};
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -195,7 +195,7 @@ pub fn clubs_of(p: &Project, key: &str) -> (Option<i64>, Option<i64>) {
     let named: i64 = f.get("entrants").arr().iter().map(|e| e.get("clubs").arr().len() as i64).sum();
     let league = f.at("class.type").str() == Some("league");
     let row = p.db.as_ref().and_then(|db| Some(clubs(db).filter(|c| Some(c.division) == db.comp(names(f)).map(|c| c.id)).count() as i64)).filter(|n| *n > 0);
-    (f.at("table.clubs").int().map(|n| n * tables(f)), if named > 0 { Some(named) } else { row.filter(|_| league) })
+    (clubs_taken(f), if named > 0 { Some(named) } else { row.filter(|_| league) })
 }
 
 /// How many clubs the leagues of a country ask for, and how many the database has of it, when those are fewer: the game leaves the last
@@ -204,7 +204,7 @@ pub fn short<'a>(p: &Project, nation: i32, files: impl Iterator<Item = &'a Json>
     let db = p.db.as_ref()?;
     let asked: i64 = files.filter(|f| f.at("class.type").str() == Some("league")).map(|f| super::years::in_year(f, year))
         .filter(|f| f.at("table.club_field").str() != Some("reserve_division") && !f.at("identity.roles").arr().iter().any(|r| r.str() == Some("nation.state_league")))
-        .filter_map(|f| Some(f.at("table.clubs").int()? * tables(&f))).sum();
+        .filter_map(|f| clubs_taken(&f)).sum();
     let here = clubs(db).filter(|c| c.nation == nation).count() as i64;
     (asked > here).then_some((asked, here))
 }

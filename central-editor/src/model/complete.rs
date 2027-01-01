@@ -8,7 +8,7 @@ use super::years::in_year;
 use crate::hub::json::Json;
 use crate::hub::lang::{pick, Lang};
 use crate::hub::mend::without_clubs;
-use crate::hub::pack::{names, original, tables};
+use crate::hub::pack::{clubs_taken, is_beside, names, original, tables};
 use crate::hub::rounds::shorter;
 use crate::hub::sides::Side;
 use crate::hub::teams::second_teams;
@@ -66,7 +66,7 @@ pub fn lack(p: &Project, nation: &str) -> Option<Lack> {
     let leagues: Vec<(String, i64)> = comps_of(p, nation).into_iter().filter(|k| !p.off().contains(k)).filter_map(|k| {
         let f = in_year(p.file(&k)?, year);
         let division = f.at("class.type").str() == Some("league") && f.at("table.club_field").str() != Some("reserve_division") || f.at("table.division").str() == Some(&k);
-        let takes = f.at("table.clubs").int().filter(|_| division)? * tables(&f);
+        let takes = clubs_taken(&f).filter(|_| division)?;
         Some((k, takes))
     }).collect();
     let without = without_clubs(&leagues.iter().map(|l| l.1).collect::<Vec<_>>(), here);
@@ -115,19 +115,28 @@ pub fn set_right(p: &mut Project, nation: &str, lang: Lang) -> bool {
     let Some(lack) = lack(p, nation).filter(|l| l.clubs >= FEWEST) else { return false };
     let (year, own) = (first_season(p), p.file(nation).cloned().unwrap_or(Json::Null));
     let mut left = lack.clubs;
-    for (key, _, takes, without) in &lack.divisions {
+    for (level, (key, _, takes, without)) in lack.divisions.iter().enumerate() {
         if !without {
             left -= takes;
             continue;
         }
-        let parts = p.file(key).map_or(1, |f| tables(&in_year(f, year))).max(1);
+        let mut parts = p.file(key).map_or(1, |f| tables(&in_year(f, year))).max(1);
+        if level == 0 && left / parts < FEWEST {
+            // the country is not played without its first division: one table of all the clubs, without the groups nor what comes after them
+            parts = 1;
+            p.edit(key, &[Edit { path: "stages".into(), value: Some(Vec::<Json>::new().into()) }, Edit { path: "table.clubs_per".into(), value: None }]);
+        }
         let each = left / parts;
         if each < FEWEST {
             p.turn(key, false);
             continue;
         }
         left -= each * parts;
-        p.edit(key, &[Edit { path: "table.clubs".into(), value: Some(each.into()) }]);
+        let was = p.file(key).cloned();
+        // (the tables side by side have their own numbers)
+        let beside = |f: &Json| f.get("stages").arr().iter().enumerate().filter(|(_, s)| is_beside(s) && !s.get("size").is_null()).map(|(k, _)| format!("stages.{k}.size")).collect::<Vec<_>>();
+        let sizes = p.file(key).map(beside).unwrap_or_default();
+        p.edit(key, &std::iter::once("table.clubs".to_string()).chain(sizes).map(|path| Edit { path, value: Some(each.into()) }).collect::<Vec<_>>());
         let Some(file) = p.file(key).cloned() else { continue };
         let stages: Vec<Edit> = file.get("stages").arr().iter().enumerate().filter_map(|(k, s)| Some(Edit { path: format!("stages.{k}"), value: Some(shorter_stage(s, each)?) })).collect();
         p.edit(key, &stages);
@@ -135,6 +144,20 @@ pub fn set_right(p: &mut Project, nation: &str, lang: Lang) -> bool {
         for dates in [|f: &Json, n: &Json, y: i32, l: Lang| table_dates(f, n, y, l).map(|d| d.0), stage_dates] {
             let edits = p.file(key).and_then(|f| dates(f, &own, year, lang).ok()).unwrap_or_default();
             p.edit(key, &edits);
+        }
+        // so few clubs may not have the places its rules give: the first division is then played by its table alone, another one is not
+        let held = |p: &Project| p.findings(lang).iter().any(|f| f.file == *key && p.blocks(f));
+        if level == 0 && held(p) {
+            p.edit(key, &[Edit { path: "stages".into(), value: Some(Vec::<Json>::new().into()) }]);
+            let edits = p.file(key).and_then(|f| table_dates(f, &own, year, lang).ok()).map(|d| d.0).unwrap_or_default();
+            p.edit(key, &edits);
+            if held(p) {
+                // the stages said who goes down: now the last one does, and the league below goes along
+                p.edit(key, &[Edit { path: "rules.promotion.relegated".into(), value: Some(1i64.into()) }]);
+            }
+        } else if held(p) {
+            p.change(vec![(key.clone(), was)], None, "");
+            p.turn(key, false);
         }
     }
     true
@@ -184,6 +207,33 @@ mod tests {
         let wrong: Vec<String> = p.findings(Lang::En).into_iter().filter(|f| f.level == Level::Error && f.file == leagues[2]).map(|f| format!("{}: {}", f.path, f.message)).collect();
         assert!(wrong.is_empty(), "{wrong:?}");
         assert_eq!(p.file(&leagues[2]).unwrap().at("calendar.rounds").arr().len(), 18);
+    }
+
+    /// Every country of a catalogue, in the database of `HUB_GAME`, set right one at a time: nothing holds the save.
+    #[test]
+    #[ignore = "HUB_GAME and HUB_CATALOGUE"]
+    fn the_whole_catalogue_set_right() {
+        use super::super::catalogue::{find, Catalogue, Take};
+        let var = |k: &str| std::path::PathBuf::from(std::env::var(k).unwrap());
+        let (mut p, mut c) = (Project::open(&var("HUB_GAME")), Catalogue::read(&find(&var("HUB_CATALOGUE")).unwrap()));
+        let (mut short, mut held) = (0, Vec::new());
+        for s in 0..c.sets.len() {
+            let open = c.open(s);
+            let Some(nation) = open.files.keys().find(|k| k.starts_with("nation:")).cloned() else { continue };
+            let plan = c.plan(&p, &open, None, Take::default());
+            c.import(&p, &open, &plan, Lang::En).unwrap().put(&mut p);
+            if set_right(&mut p, &nation, Lang::En) {
+                short += 1;
+                if let Some(l) = lack(&p, &nation) {
+                    held.push(format!("{} still {}", c.sets[s].id, l.said(Lang::En)));
+                }
+                let off = p.off().iter().cloned().collect::<Vec<_>>().join(" ");
+                p.findings(Lang::En).iter().filter(|f| p.blocks(f)).for_each(|f| held.push(format!("{} {} {}: {} (off: {off})", c.sets[s].id, f.file, f.path, f.message)));
+            }
+            while p.undo().is_some() {}
+        }
+        println!("{short} countries set right; held:\n{}", held.join("\n"));
+        assert!(short > 0 && held.is_empty());
     }
 
     #[test]

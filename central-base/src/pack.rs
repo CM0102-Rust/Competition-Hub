@@ -61,8 +61,19 @@ pub fn tables(file: &Json) -> i64 {
     if file.get("id").str() == Some("pol_first") {
         return 2;
     }
-    let beside = |s: &&Json| s.get("type").str() == Some("league") && s.get("phase").int() == Some(0) && s.get("rounds_from_main").is_null();
-    1 + file.get("stages").arr().iter().filter(beside).count() as i64
+    1 + file.get("stages").arr().iter().filter(|s| is_beside(s)).count() as i64
+}
+
+/// Whether a stage of a league is a table of other clubs, side by side with the first one from the first day.
+pub fn is_beside(stage: &Json) -> bool {
+    stage.get("type").str() == Some("league") && stage.get("phase").int() == Some(0) && stage.get("rounds_from_main").is_null()
+}
+
+/// The clubs a league takes, as the game counts them: the ones of its first table and of each one beside it, which has its own number.
+pub fn clubs_taken(file: &Json) -> Option<i64> {
+    let first = file.at("table.clubs").int()?;
+    let beside: i64 = file.get("stages").arr().iter().filter(|s| is_beside(s)).map(|s| s.get("size").int().unwrap_or(first)).sum();
+    Some(if beside > 0 { first + beside } else { first * tables(file) })
 }
 
 /// Whether a league has other numbers of clubs than the original game's, or is not of it: the game's code of a cup takes so
